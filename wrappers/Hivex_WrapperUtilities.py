@@ -1,5 +1,7 @@
-from .Hivex_UnityGymWrapper import *
+from Gym.Hivex_UnityGymWrapper import *
 from mlagents_envs.environment import UnityEnvironment
+from typing import Tuple
+
 
 # TODO adjust to unity checker
 def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
@@ -29,7 +31,7 @@ def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
 
 def check_unity_environment(
     env: UnityEnvironment,
-) -> Tuple(str, Dict()):
+):  # -> Tuple(str, Dict()):
     # We will only consider the first Behavior
     behavior_name = list(env.behavior_specs)[0]
     print(f"Name of the behavior : {behavior_name}")
@@ -50,7 +52,7 @@ def check_unity_environment(
         print(f"There are {spec.action_spec.discrete_size} discrete actions")
 
     # How many actions are possible ?
-    print(f"There are {spec.action_size} action(s)")
+    # print(f"There are {spec.action_size} action(s)")
 
     # For discrete actions only : How many different options does each action has ?
     if spec.action_spec.discrete_size > 0:
@@ -61,4 +63,4 @@ def check_unity_environment(
 
     env.set_actions(behavior_name, spec.action_spec.empty_action(len(decision_steps)))
 
-    return Tuple(behavior_name, spec)
+    return (behavior_name, spec)

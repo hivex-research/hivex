@@ -49,7 +49,10 @@ grpcio==1.46.3
     #   mlagents-envs
     #   tensorboard
 gym==0.21
-    # via stable-baselines3
+    # via
+    #   -r requirements.in
+    #   pettingzoo
+    #   stable-baselines3
 h5py==3.7.0
     # via mlagents
 idna==3.3
@@ -76,6 +79,7 @@ numpy==1.22.4
     #   mlagents
     #   mlagents-envs
     #   pandas
+    #   pettingzoo
     #   stable-baselines3
     #   tensorboard
 oauthlib==3.2.0
@@ -86,6 +90,8 @@ pandas==1.4.2
     # via stable-baselines3
 pathspec==0.9.0
     # via black
+pettingzoo==1.18.1
+    # via -r requirements.in
 pillow==9.1.1
     # via
     #   matplotlib

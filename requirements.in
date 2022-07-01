@@ -5,5 +5,8 @@ mlagents_envs==0.28.0
 mlagents==0.28.0
 protobuf==3.20.0
 tqdm
-gym_unity
+gym
+pettingzoo
+ray
+#supersuit
 #gym_unity
