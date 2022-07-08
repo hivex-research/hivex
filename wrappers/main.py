@@ -68,13 +68,17 @@ if __name__ == "__main__":
         [128, 128, 128],
     ]
 
-    gammas = [0.8, 0.85, 0.9, 0.95, 0.99]
+    gammas = [0.8, 0.85, 0.9, 0.95, 0.99]  # 0.9
 
     net_default_list = [[20, 20, 20]]
 
-    gae_lambdas = [0.8, 0.85, 0.9, 0.95, 0.96, 0.97, 0.98, 0.99]
+    gae_lambdas = [0.8, 0.85, 0.9, 0.95, 0.96, 0.97, 0.98, 0.99]  # 0.95
 
-    for hyperparameter in gae_lambdas:
+    batch_sizes = [8, 16, 32, 64, 128, 256, 512]
+
+    n_epochss = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+    for hyperparameter in n_epochss:
         """policy = ActorCriticPolicy(
             net_arch=net_arch,
             observation_space=env.observation_space,
@@ -92,13 +96,13 @@ if __name__ == "__main__":
             env=env,
             verbose=1,
             n_steps=2000,
-            tensorboard_log="./experiments/SB3_test_6/"
+            tensorboard_log="./experiments/SB3_test_8/"
             + "_".join([str(s) for s in [hyperparameter]]),
             ###
-            batch_size=128,
-            gamma=0.999,
-            n_epochs=3,
-            gae_lambda=hyperparameter,  # Typical range: 0.9 - 0.95
+            batch_size=32,  # -> 32
+            gamma=0.9,
+            n_epochs=hyperparameter,  # 3
+            gae_lambda=0.95,  # Typical range: 0.9 - 0.95
             clip_range=0.2,
             # use_sde=True,
             # sde_sample_freq=4,
