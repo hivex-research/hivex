@@ -1,1 +1,1 @@
-from StableBaselines.HivexVecEnvWrapper import HivexVecEnv
+from .HivexVecEnvWrapper import *

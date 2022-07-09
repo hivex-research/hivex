@@ -1,4 +1,4 @@
-import Hivex_Unity_test
+# import Hivex_Unity_test
 
 # import Hivex_UnityGymWrapper_test
 # import HivexPettingZooWrapper_test
@@ -12,7 +12,7 @@ from mlagents_envs.environment import UnityEnvironment
 from mlagents.trainers.cli_utils import parser
 
 
-import StableBaselines
+from .StableBaselines import *
 
 # import supersuit
 
@@ -54,7 +54,7 @@ if __name__ == "__main__":
     )
     learn.run_training(run_seed=0, options=options, num_areas=8)"""
 
-    env = StableBaselines.HivexVecEnv(env=unity_env)
+    env = HivexVecEnv(env=unity_env)
 
     net_arch_list = [
         [32],

@@ -59,8 +59,14 @@ idna==3.3
     # via requests
 kiwisolver==1.4.2
     # via matplotlib
+mako==1.2.1
+    # via pdoc3
 markdown==3.3.7
-    # via tensorboard
+    # via
+    #   pdoc3
+    #   tensorboard
+markupsafe==2.1.1
+    # via mako
 matplotlib==3.5.2
     # via stable-baselines3
 mlagents==0.28.0
@@ -90,6 +96,8 @@ pandas==1.4.2
     # via stable-baselines3
 pathspec==0.9.0
     # via black
+pdoc3==0.10.0
+    # via -r requirements.in
 pettingzoo==1.18.1
     # via -r requirements.in
 pillow==9.1.1

@@ -1,4 +1,4 @@
-from Hivex_WrapperUtilities import *
+from .Hivex_WrapperUtilities import *
 
 
 def run():

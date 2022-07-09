@@ -1,4 +1,4 @@
-from Hivex_WrapperUtilities import *
+from ..Hivex_WrapperUtilities import *
 from pettingzoo.utils.env import ParallelEnv
 from mlagents_envs.environment import UnityEnvironment
 

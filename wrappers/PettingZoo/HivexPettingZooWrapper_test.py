@@ -1,5 +1,5 @@
 from torch import rand
-from HivexPettingZooWrapper import HivexPettingZooEnv
+from .HivexPettingZooWrapper import HivexPettingZooEnv
 from mlagents_envs.environment import UnityEnvironment
 import numpy as np
 import random

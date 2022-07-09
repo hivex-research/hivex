@@ -1,4 +1,5 @@
-from Gym.Hivex_UnityGymWrapper import *
+from .Gym import *
+
 from mlagents_envs.environment import UnityEnvironment
 from typing import Tuple
 

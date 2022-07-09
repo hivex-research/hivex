@@ -10,7 +10,7 @@ from pettingzoo.utils.conversions import (
 )
 from pettingzoo.utils.wrappers import BaseWrapper
 
-from HivexPettingZooWrapper_api_test import missing_attr_warning
+from .HivexPettingZooWrapper_api_test import missing_attr_warning
 
 
 def sample_action(env, obs, agent):

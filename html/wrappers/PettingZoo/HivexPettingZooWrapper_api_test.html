@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.10.0" />
+<title>wrappers.PettingZoo.HivexPettingZooWrapper_api_test API documentation</title>
+<meta name="description" content="" />
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/sanitize.min.css" integrity="sha256-PK9q560IAAa6WVRRh76LtCaI8pjTJ2z11v0miyNNjrs=" crossorigin>
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/typography.min.css" integrity="sha256-7l/o7C8jubJiy74VsKTidCy1yBkRtiUGbVkYBylBqUg=" crossorigin>
+<link rel="stylesheet preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/styles/github.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:30px;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#e82}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900}pre code{background:#f8f8f8;font-size:.8em;line-height:1.4em}code{background:#f2f2f1;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#f8f8f8;border:0;border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0;padding:1ex}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-weight:bold;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.item .name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/highlight.min.js" integrity="sha256-Uv3H6lx7dJmRfRvH8TH6kJD1TSK1aFcwgx+mdg3epi8=" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => hljs.initHighlighting())</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>wrappers.PettingZoo.HivexPettingZooWrapper_api_test</code></h1>
+</header>
+<section id="section-intro">
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">import random
+import re
+import warnings
+from collections import defaultdict
+
+import gym
+import numpy as np
+
+import pettingzoo
+from pettingzoo.utils.conversions import (
+    aec_to_parallel_wrapper,
+    parallel_to_aec_wrapper,
+)
+from pettingzoo.utils.wrappers import BaseWrapper
+
+missing_attr_warning = &#34;&#34;&#34;This environment does not have {name} defined.
+This is not a required part &#39;of the API as environments with procedurally
+generated agents cannot always have this property defined. However, this is
+very uncommon and these features should be included whenever possible as all
+standard learning code requires these properties. Also not that if you do not
+have {name} it should also not be possible for you to expose the possible_agents
+list and observation_spaces, action_spaces dictionaries.&#34;&#34;&#34;
+
+
+def test_observation(observation, observation_0):
+    if isinstance(observation, np.ndarray):
+        if np.isinf(observation).any():
+            warnings.warn(
+                &#34;Observation contains infinity (np.inf) or negative infinity (-np.inf)&#34;
+            )
+        if np.isnan(observation).any():
+            warnings.warn(&#34;Observation contains NaNs&#34;)
+        if len(observation.shape) &gt; 3:
+            warnings.warn(&#34;Observation has more than 3 dimensions&#34;)
+        if observation.shape == (0,):
+            assert False, &#34;Observation can not be an empty array&#34;
+        if observation.shape == (1,):
+            warnings.warn(&#34;Observation is a single number&#34;)
+        if not isinstance(observation, observation_0.__class__):
+            warnings.warn(&#34;Observations between agents are different classes&#34;)
+        if (observation.shape != observation_0.shape) and (
+            len(observation.shape) == len(observation_0.shape)
+        ):
+            warnings.warn(&#34;Observations are different shapes&#34;)
+        if len(observation.shape) != len(observation_0.shape):
+            warnings.warn(&#34;Observations have different number of dimensions&#34;)
+        if not np.can_cast(observation.dtype, np.dtype(&#34;float64&#34;)):
+            warnings.warn(&#34;Observation numpy array is not a numeric dtype&#34;)
+        if np.array_equal(observation, np.zeros(observation.shape)):
+            warnings.warn(&#34;Observation numpy array is all zeros.&#34;)
+        if not np.all(observation &gt;= 0) and (
+            (len(observation.shape) == 2)
+            or (len(observation.shape) == 3 and observation.shape[2] == 1)
+            or (len(observation.shape) == 3 and observation.shape[2] == 3)
+        ):
+            warnings.warn(
+                &#34;The observation contains negative numbers and is in the shape of a graphical observation. This might be a bad thing.&#34;
+            )
+    else:
+        warnings.warn(&#34;Observation is not NumPy array&#34;)
+
+
+def test_observation_action_spaces(env, agent_0):
+    for agent in env.agents:
+        assert isinstance(
+            env.observation_space(agent), gym.spaces.Space
+        ), &#34;Observation space for each agent must extend gym.spaces.Space&#34;
+        assert isinstance(
+            env.action_space(agent), gym.spaces.Space
+        ), &#34;Agent space for each agent must extend gym.spaces.Space&#34;
+        assert env.observation_space(agent) is env.observation_space(
+            agent
+        ), &#34;observation_space should return the exact same space object (not a copy) for an agent. Consider decorating your observation_space(self, agent) method with @functools.lru_cache(maxsize=None)&#34;
+        assert env.action_space(agent) is env.action_space(
+            agent
+        ), &#34;action_space should return the exact same space object (not a copy) for an agent (ensures that action space seeding works as expected). Consider decorating your action_space(self, agent) method with @functools.lru_cache(maxsize=None)&#34;
+        if not (
+            isinstance(env.observation_space(agent), gym.spaces.Box)
+            or isinstance(env.observation_space(agent), gym.spaces.Discrete)
+        ):
+            warnings.warn(
+                &#34;Observation space for each agent probably should be gym.spaces.box or gym.spaces.discrete&#34;
+            )
+        if not (
+            isinstance(env.action_space(agent), gym.spaces.Box)
+            or isinstance(env.action_space(agent), gym.spaces.Discrete)
+        ):
+            warnings.warn(
+                &#34;Action space for each agent probably should be gym.spaces.box or gym.spaces.discrete&#34;
+            )
+        if (not isinstance(agent, str)) and agent != &#34;env&#34;:
+            warnings.warn(
+                &#34;Agent&#39;s are recommended to have numbered string names, like player_0&#34;
+            )
+        if not isinstance(agent, str) or not re.match(
+            &#34;[a-z]+_[0-9]+&#34;, agent
+        ):  # regex for ending in _&lt;integer&gt;
+            warnings.warn(
+                &#39;We recommend agents to be named in the format &lt;descriptor&gt;_&lt;number&gt;, like &#34;player_0&#34;&#39;
+            )
+        if not isinstance(
+            env.observation_space(agent), env.observation_space(agent_0).__class__
+        ):
+            warnings.warn(
+                &#34;The class of observation spaces is different between two agents&#34;
+            )
+        if not isinstance(env.action_space(agent), env.action_space(agent).__class__):
+            warnings.warn(&#34;The class of action spaces is different between two agents&#34;)
+        if env.observation_space(agent) != env.observation_space(agent_0):
+            warnings.warn(&#34;Agents have different observation space sizes&#34;)
+        if env.action_space(agent) != env.action_space(agent):
+            warnings.warn(&#34;Agents have different action space sizes&#34;)
+
+        if isinstance(env.action_space(agent), gym.spaces.Box):
+            if np.any(np.equal(env.action_space(agent).low, -np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s minimum action space value is -infinity. This is probably too low.&#34;
+                )
+            if np.any(np.equal(env.action_space(agent).high, np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s maxmimum action space value is infinity. This is probably too high&#34;
+                )
+            if np.any(
+                np.equal(env.action_space(agent).low, env.action_space(agent).high)
+            ):
+                warnings.warn(
+                    &#34;Agent&#39;s maximum and minimum action space values are equal&#34;
+                )
+            if np.any(
+                np.greater(env.action_space(agent).low, env.action_space(agent).high)
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s minimum action space value is greater than it&#39;s maximum&#34;
+            if env.action_space(agent).low.shape != env.action_space(agent).shape:
+                assert (
+                    False
+                ), &#34;Agent&#39;s action_space.low and action_space have different shapes&#34;
+            if env.action_space(agent).high.shape != env.action_space(agent).shape:
+                assert (
+                    False
+                ), &#34;Agent&#39;s action_space.high and action_space have different shapes&#34;
+
+        if isinstance(env.observation_space(agent), gym.spaces.Box):
+            if np.any(np.equal(env.observation_space(agent).low, -np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s minimum observation space value is -infinity. This is probably too low.&#34;
+                )
+            if np.any(np.equal(env.observation_space(agent).high, np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s maxmimum observation space value is infinity. This is probably too high&#34;
+                )
+            if np.any(
+                np.equal(
+                    env.observation_space(agent).low, env.observation_space(agent).high
+                )
+            ):
+                warnings.warn(
+                    &#34;Agent&#39;s maximum and minimum observation space values are equal&#34;
+                )
+            if np.any(
+                np.greater(
+                    env.observation_space(agent).low, env.observation_space(agent).high
+                )
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s minimum observation space value is greater than it&#39;s maximum&#34;
+            if (
+                env.observation_space(agent).low.shape
+                != env.observation_space(agent).shape
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s observation_space.low and observation_space have different shapes&#34;
+            if (
+                env.observation_space(agent).high.shape
+                != env.observation_space(agent).shape
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s observation_space.high and observation_space have different shapes&#34;
+
+
+def test_reward(reward):
+    if (
+        not (isinstance(reward, int) or isinstance(reward, float))
+        and not isinstance(np.dtype(reward), np.dtype)
+        and not isinstance(reward, np.ndarray)
+    ):
+        warnings.warn(&#34;Reward should be int, float, NumPy dtype or NumPy array&#34;)
+    if isinstance(reward, np.ndarray):
+        if isinstance(reward, np.ndarray) and not reward.shape == (1,):
+            assert False, &#34;Rewards can only be one number&#34;
+        if np.isinf(reward):
+            assert False, &#34;Reward must be finite&#34;
+        if np.isnan(reward):
+            assert False, &#34;Rewards cannot be NaN&#34;
+        if not np.can_cast(reward.dtype, np.dtype(&#34;float64&#34;)):
+            assert False, &#34;Reward NumPy array is not a numeric dtype&#34;
+
+
+def test_rewards_dones(env, agent_0):
+    for agent in env.agents:
+        assert isinstance(
+            env.dones[agent], bool
+        ), &#34;Agent&#39;s values in dones must be True or False&#34;
+        float(
+            env.rewards[agent]
+        )  # &#34;Rewards for each agent must be convertible to float
+        test_reward(env.rewards[agent])
+
+
+def play_test(env, observation_0, num_cycles):
+    &#34;&#34;&#34;
+    plays through environment and does dynamic checks to make
+    sure the state returned by the environment is
+    consistent. In particular it checks:
+
+    * Whether the reward returned by last is the accumulated reward
+    * Whether the agents list shrinks when agents are done
+    * Whether the keys of the rewards, dones, infos are equal to the agents list
+    * tests that the observation is in bounds.
+    &#34;&#34;&#34;
+    env.reset()
+
+    done = {agent: False for agent in env.agents}
+    live_agents = set(env.agents[:])
+    has_finished = set()
+    generated_agents = set()
+    accumulated_rewards = defaultdict(int)
+    for agent in env.agent_iter(env.num_agents * num_cycles):
+        generated_agents.add(agent)
+        assert (
+            agent not in has_finished
+        ), &#34;agents cannot resurect! Generate a new agent with a new name.&#34;
+        assert isinstance(
+            env.infos[agent], dict
+        ), &#34;an environment agent&#39;s info must be a dictionary&#34;
+        prev_observe, reward, done, info = env.last()
+        if done:
+            action = None
+        elif isinstance(prev_observe, dict) and &#34;action_mask&#34; in prev_observe:
+            action = random.choice(np.flatnonzero(prev_observe[&#34;action_mask&#34;]))
+        else:
+            action = env.action_space(agent).sample()
+
+        if agent not in live_agents:
+            live_agents.add(agent)
+
+        assert live_agents.issubset(
+            set(env.agents)
+        ), &#34;environment must delete agents as the game continues&#34;
+
+        if done:
+            live_agents.remove(agent)
+            has_finished.add(agent)
+
+        assert (
+            accumulated_rewards[agent] == reward
+        ), &#34;reward returned by last is not the accumulated rewards in its rewards dict&#34;
+        accumulated_rewards[agent] = 0
+
+        env.step(action)
+
+        for a, rew in env.rewards.items():
+            accumulated_rewards[a] += rew
+
+        assert env.num_agents == len(
+            env.agents
+        ), &#34;env.num_agents is not equal to len(env.agents)&#34;
+        assert set(env.rewards.keys()) == (
+            set(env.agents)
+        ), &#34;agents should not be given a reward if they were done last turn&#34;
+        assert set(env.dones.keys()) == (
+            set(env.agents)
+        ), &#34;agents should not be given a done if they were done last turn&#34;
+        assert set(env.infos.keys()) == (
+            set(env.agents)
+        ), &#34;agents should not be given an info if they were done last turn&#34;
+        if hasattr(env, &#34;possible_agents&#34;):
+            assert set(env.agents).issubset(
+                set(env.possible_agents)
+            ), &#34;possible agents should always include all agents, if it exists&#34;
+
+        if not env.agents:
+            break
+
+        if isinstance(env.observation_space(agent), gym.spaces.Box):
+            assert env.observation_space(agent).dtype == prev_observe.dtype
+        assert env.observation_space(agent).contains(
+            prev_observe
+        ), &#34;Out of bounds observation: &#34; + str(prev_observe)
+
+        assert env.observation_space(agent).contains(
+            prev_observe
+        ), &#34;Agent&#39;s observation is outside of it&#39;s observation space&#34;
+        test_observation(prev_observe, observation_0)
+        if not isinstance(env.infos[env.agent_selection], dict):
+            warnings.warn(
+                &#34;The info of each agent should be a dict, use {} if you aren&#39;t using info&#34;
+            )
+
+    if not env.agents:
+        assert (
+            has_finished == generated_agents
+        ), &#34;not all agents finished, some were skipped over&#34;
+
+    env.reset()
+    for agent in env.agent_iter(env.num_agents * 2):
+        obs, reward, done, info = env.last()
+        if done:
+            action = None
+        elif isinstance(obs, dict) and &#34;action_mask&#34; in obs:
+            action = random.choice(np.flatnonzero(obs[&#34;action_mask&#34;]))
+        else:
+            action = env.action_space(agent).sample()
+        assert isinstance(done, bool), &#34;Done from last is not True or False&#34;
+        assert (
+            done == env.dones[agent]
+        ), &#34;Done from last() and dones[agent] do not match&#34;
+        assert (
+            info == env.infos[agent]
+        ), &#34;Info from last() and infos[agent] do not match&#34;
+        float(
+            env.rewards[agent]
+        )  # &#34;Rewards for each agent must be convertible to float
+        test_reward(reward)
+        observation = env.step(action)
+        assert observation is None, &#34;step() must not return anything&#34;
+
+
+def test_action_flexibility(env):
+    env.reset()
+    agent = env.agent_selection
+    action_space = env.action_space(agent)
+    if isinstance(action_space, gym.spaces.Discrete):
+        obs, reward, done, info = env.last()
+        if done:
+            action = None
+        elif isinstance(obs, dict) and &#34;action_mask&#34; in obs:
+            action = random.choice(np.flatnonzero(obs[&#34;action_mask&#34;]))
+        else:
+            action = 0
+        env.step(action)
+        env.reset()
+        env.step(np.int32(action))
+    elif isinstance(action_space, gym.spaces.Box):
+        env.step(np.zeros_like(action_space.low))
+        env.reset()
+        env.step(np.zeros_like(action_space.low))
+
+
+def api_test(env, num_cycles=1000, verbose_progress=False):
+    def progress_report(msg):
+        if verbose_progress:
+            print(msg)
+
+    print(&#34;Starting API test&#34;)
+    if not hasattr(env, &#34;possible_agents&#34;):
+        warnings.warn(missing_attr_warning.format(name=&#34;possible_agents&#34;))
+
+    # checks that reset takes arguments called seed and options
+    env.reset(seed=0, return_info=True, options={&#34;options&#34;: 1})
+
+    assert isinstance(
+        env, pettingzoo.AECEnv
+    ), &#34;Env must be an instance of pettingzoo.AECEnv&#34;
+
+    env.reset()
+    assert not any(env.dones.values()), &#34;dones must all be False after reset&#34;
+
+    assert isinstance(env.num_agents, int), &#34;num_agents must be an integer&#34;
+    assert env.num_agents != 0, &#34;An environment should have a nonzero number of agents&#34;
+    assert env.num_agents &gt; 0, &#34;An environment should have a positive number of agents&#34;
+
+    env.reset()
+    observation_0, _, _, _ = env.last()
+    test_observation(observation_0, observation_0)
+
+    non_observe, _, _, _ = env.last(observe=False)
+    assert non_observe is None, &#34;last must return a None when observe=False&#34;
+
+    progress_report(&#34;Finished test_observation&#34;)
+
+    agent_0 = env.agent_selection
+
+    test_observation_action_spaces(env, agent_0)
+
+    progress_report(&#34;Finished test_observation_action_spaces&#34;)
+
+    play_test(env, observation_0, num_cycles)
+
+    progress_report(&#34;Finished play test&#34;)
+
+    assert isinstance(env.rewards, dict), &#34;rewards must be a dict&#34;
+    assert isinstance(env.dones, dict), &#34;dones must be a dict&#34;
+    assert isinstance(env.infos, dict), &#34;infos must be a dict&#34;
+
+    assert (
+        len(env.rewards) == len(env.dones) == len(env.infos) == len(env.agents)
+    ), &#34;rewards, dones, infos and agents must have the same length&#34;
+
+    test_rewards_dones(env, agent_0)
+
+    test_action_flexibility(env)
+
+    progress_report(&#34;Finished test_rewards_dones&#34;)
+
+    # checks unwrapped attribute
+    assert not isinstance(env.unwrapped, aec_to_parallel_wrapper)
+    assert not isinstance(env.unwrapped, parallel_to_aec_wrapper)
+    assert not isinstance(env.unwrapped, BaseWrapper)
+
+    # Test that if env has overridden render(), they must have overridden close() as well
+    base_render = pettingzoo.utils.env.AECEnv.render
+    base_close = pettingzoo.utils.env.AECEnv.close
+    if base_render != env.__class__.render:
+        assert (
+            base_close != env.__class__.close
+        ), &#34;If render method defined, then close method required&#34;
+    else:
+        warnings.warn(&#34;Environment has not defined a render() method&#34;)
+
+    print(&#34;Passed API test&#34;)</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.api_test"><code class="name flex">
+<span>def <span class="ident">api_test</span></span>(<span>env, num_cycles=1000, verbose_progress=False)</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def api_test(env, num_cycles=1000, verbose_progress=False):
+    def progress_report(msg):
+        if verbose_progress:
+            print(msg)
+
+    print(&#34;Starting API test&#34;)
+    if not hasattr(env, &#34;possible_agents&#34;):
+        warnings.warn(missing_attr_warning.format(name=&#34;possible_agents&#34;))
+
+    # checks that reset takes arguments called seed and options
+    env.reset(seed=0, return_info=True, options={&#34;options&#34;: 1})
+
+    assert isinstance(
+        env, pettingzoo.AECEnv
+    ), &#34;Env must be an instance of pettingzoo.AECEnv&#34;
+
+    env.reset()
+    assert not any(env.dones.values()), &#34;dones must all be False after reset&#34;
+
+    assert isinstance(env.num_agents, int), &#34;num_agents must be an integer&#34;
+    assert env.num_agents != 0, &#34;An environment should have a nonzero number of agents&#34;
+    assert env.num_agents &gt; 0, &#34;An environment should have a positive number of agents&#34;
+
+    env.reset()
+    observation_0, _, _, _ = env.last()
+    test_observation(observation_0, observation_0)
+
+    non_observe, _, _, _ = env.last(observe=False)
+    assert non_observe is None, &#34;last must return a None when observe=False&#34;
+
+    progress_report(&#34;Finished test_observation&#34;)
+
+    agent_0 = env.agent_selection
+
+    test_observation_action_spaces(env, agent_0)
+
+    progress_report(&#34;Finished test_observation_action_spaces&#34;)
+
+    play_test(env, observation_0, num_cycles)
+
+    progress_report(&#34;Finished play test&#34;)
+
+    assert isinstance(env.rewards, dict), &#34;rewards must be a dict&#34;
+    assert isinstance(env.dones, dict), &#34;dones must be a dict&#34;
+    assert isinstance(env.infos, dict), &#34;infos must be a dict&#34;
+
+    assert (
+        len(env.rewards) == len(env.dones) == len(env.infos) == len(env.agents)
+    ), &#34;rewards, dones, infos and agents must have the same length&#34;
+
+    test_rewards_dones(env, agent_0)
+
+    test_action_flexibility(env)
+
+    progress_report(&#34;Finished test_rewards_dones&#34;)
+
+    # checks unwrapped attribute
+    assert not isinstance(env.unwrapped, aec_to_parallel_wrapper)
+    assert not isinstance(env.unwrapped, parallel_to_aec_wrapper)
+    assert not isinstance(env.unwrapped, BaseWrapper)
+
+    # Test that if env has overridden render(), they must have overridden close() as well
+    base_render = pettingzoo.utils.env.AECEnv.render
+    base_close = pettingzoo.utils.env.AECEnv.close
+    if base_render != env.__class__.render:
+        assert (
+            base_close != env.__class__.close
+        ), &#34;If render method defined, then close method required&#34;
+    else:
+        warnings.warn(&#34;Environment has not defined a render() method&#34;)
+
+    print(&#34;Passed API test&#34;)</code></pre>
+</details>
+</dd>
+<dt id="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.play_test"><code class="name flex">
+<span>def <span class="ident">play_test</span></span>(<span>env, observation_0, num_cycles)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>plays through environment and does dynamic checks to make
+sure the state returned by the environment is
+consistent. In particular it checks:</p>
+<ul>
+<li>Whether the reward returned by last is the accumulated reward</li>
+<li>Whether the agents list shrinks when agents are done</li>
+<li>Whether the keys of the rewards, dones, infos are equal to the agents list</li>
+<li>tests that the observation is in bounds.</li>
+</ul></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def play_test(env, observation_0, num_cycles):
+    &#34;&#34;&#34;
+    plays through environment and does dynamic checks to make
+    sure the state returned by the environment is
+    consistent. In particular it checks:
+
+    * Whether the reward returned by last is the accumulated reward
+    * Whether the agents list shrinks when agents are done
+    * Whether the keys of the rewards, dones, infos are equal to the agents list
+    * tests that the observation is in bounds.
+    &#34;&#34;&#34;
+    env.reset()
+
+    done = {agent: False for agent in env.agents}
+    live_agents = set(env.agents[:])
+    has_finished = set()
+    generated_agents = set()
+    accumulated_rewards = defaultdict(int)
+    for agent in env.agent_iter(env.num_agents * num_cycles):
+        generated_agents.add(agent)
+        assert (
+            agent not in has_finished
+        ), &#34;agents cannot resurect! Generate a new agent with a new name.&#34;
+        assert isinstance(
+            env.infos[agent], dict
+        ), &#34;an environment agent&#39;s info must be a dictionary&#34;
+        prev_observe, reward, done, info = env.last()
+        if done:
+            action = None
+        elif isinstance(prev_observe, dict) and &#34;action_mask&#34; in prev_observe:
+            action = random.choice(np.flatnonzero(prev_observe[&#34;action_mask&#34;]))
+        else:
+            action = env.action_space(agent).sample()
+
+        if agent not in live_agents:
+            live_agents.add(agent)
+
+        assert live_agents.issubset(
+            set(env.agents)
+        ), &#34;environment must delete agents as the game continues&#34;
+
+        if done:
+            live_agents.remove(agent)
+            has_finished.add(agent)
+
+        assert (
+            accumulated_rewards[agent] == reward
+        ), &#34;reward returned by last is not the accumulated rewards in its rewards dict&#34;
+        accumulated_rewards[agent] = 0
+
+        env.step(action)
+
+        for a, rew in env.rewards.items():
+            accumulated_rewards[a] += rew
+
+        assert env.num_agents == len(
+            env.agents
+        ), &#34;env.num_agents is not equal to len(env.agents)&#34;
+        assert set(env.rewards.keys()) == (
+            set(env.agents)
+        ), &#34;agents should not be given a reward if they were done last turn&#34;
+        assert set(env.dones.keys()) == (
+            set(env.agents)
+        ), &#34;agents should not be given a done if they were done last turn&#34;
+        assert set(env.infos.keys()) == (
+            set(env.agents)
+        ), &#34;agents should not be given an info if they were done last turn&#34;
+        if hasattr(env, &#34;possible_agents&#34;):
+            assert set(env.agents).issubset(
+                set(env.possible_agents)
+            ), &#34;possible agents should always include all agents, if it exists&#34;
+
+        if not env.agents:
+            break
+
+        if isinstance(env.observation_space(agent), gym.spaces.Box):
+            assert env.observation_space(agent).dtype == prev_observe.dtype
+        assert env.observation_space(agent).contains(
+            prev_observe
+        ), &#34;Out of bounds observation: &#34; + str(prev_observe)
+
+        assert env.observation_space(agent).contains(
+            prev_observe
+        ), &#34;Agent&#39;s observation is outside of it&#39;s observation space&#34;
+        test_observation(prev_observe, observation_0)
+        if not isinstance(env.infos[env.agent_selection], dict):
+            warnings.warn(
+                &#34;The info of each agent should be a dict, use {} if you aren&#39;t using info&#34;
+            )
+
+    if not env.agents:
+        assert (
+            has_finished == generated_agents
+        ), &#34;not all agents finished, some were skipped over&#34;
+
+    env.reset()
+    for agent in env.agent_iter(env.num_agents * 2):
+        obs, reward, done, info = env.last()
+        if done:
+            action = None
+        elif isinstance(obs, dict) and &#34;action_mask&#34; in obs:
+            action = random.choice(np.flatnonzero(obs[&#34;action_mask&#34;]))
+        else:
+            action = env.action_space(agent).sample()
+        assert isinstance(done, bool), &#34;Done from last is not True or False&#34;
+        assert (
+            done == env.dones[agent]
+        ), &#34;Done from last() and dones[agent] do not match&#34;
+        assert (
+            info == env.infos[agent]
+        ), &#34;Info from last() and infos[agent] do not match&#34;
+        float(
+            env.rewards[agent]
+        )  # &#34;Rewards for each agent must be convertible to float
+        test_reward(reward)
+        observation = env.step(action)
+        assert observation is None, &#34;step() must not return anything&#34;</code></pre>
+</details>
+</dd>
+<dt id="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_action_flexibility"><code class="name flex">
+<span>def <span class="ident">test_action_flexibility</span></span>(<span>env)</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def test_action_flexibility(env):
+    env.reset()
+    agent = env.agent_selection
+    action_space = env.action_space(agent)
+    if isinstance(action_space, gym.spaces.Discrete):
+        obs, reward, done, info = env.last()
+        if done:
+            action = None
+        elif isinstance(obs, dict) and &#34;action_mask&#34; in obs:
+            action = random.choice(np.flatnonzero(obs[&#34;action_mask&#34;]))
+        else:
+            action = 0
+        env.step(action)
+        env.reset()
+        env.step(np.int32(action))
+    elif isinstance(action_space, gym.spaces.Box):
+        env.step(np.zeros_like(action_space.low))
+        env.reset()
+        env.step(np.zeros_like(action_space.low))</code></pre>
+</details>
+</dd>
+<dt id="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_observation"><code class="name flex">
+<span>def <span class="ident">test_observation</span></span>(<span>observation, observation_0)</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def test_observation(observation, observation_0):
+    if isinstance(observation, np.ndarray):
+        if np.isinf(observation).any():
+            warnings.warn(
+                &#34;Observation contains infinity (np.inf) or negative infinity (-np.inf)&#34;
+            )
+        if np.isnan(observation).any():
+            warnings.warn(&#34;Observation contains NaNs&#34;)
+        if len(observation.shape) &gt; 3:
+            warnings.warn(&#34;Observation has more than 3 dimensions&#34;)
+        if observation.shape == (0,):
+            assert False, &#34;Observation can not be an empty array&#34;
+        if observation.shape == (1,):
+            warnings.warn(&#34;Observation is a single number&#34;)
+        if not isinstance(observation, observation_0.__class__):
+            warnings.warn(&#34;Observations between agents are different classes&#34;)
+        if (observation.shape != observation_0.shape) and (
+            len(observation.shape) == len(observation_0.shape)
+        ):
+            warnings.warn(&#34;Observations are different shapes&#34;)
+        if len(observation.shape) != len(observation_0.shape):
+            warnings.warn(&#34;Observations have different number of dimensions&#34;)
+        if not np.can_cast(observation.dtype, np.dtype(&#34;float64&#34;)):
+            warnings.warn(&#34;Observation numpy array is not a numeric dtype&#34;)
+        if np.array_equal(observation, np.zeros(observation.shape)):
+            warnings.warn(&#34;Observation numpy array is all zeros.&#34;)
+        if not np.all(observation &gt;= 0) and (
+            (len(observation.shape) == 2)
+            or (len(observation.shape) == 3 and observation.shape[2] == 1)
+            or (len(observation.shape) == 3 and observation.shape[2] == 3)
+        ):
+            warnings.warn(
+                &#34;The observation contains negative numbers and is in the shape of a graphical observation. This might be a bad thing.&#34;
+            )
+    else:
+        warnings.warn(&#34;Observation is not NumPy array&#34;)</code></pre>
+</details>
+</dd>
+<dt id="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_observation_action_spaces"><code class="name flex">
+<span>def <span class="ident">test_observation_action_spaces</span></span>(<span>env, agent_0)</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def test_observation_action_spaces(env, agent_0):
+    for agent in env.agents:
+        assert isinstance(
+            env.observation_space(agent), gym.spaces.Space
+        ), &#34;Observation space for each agent must extend gym.spaces.Space&#34;
+        assert isinstance(
+            env.action_space(agent), gym.spaces.Space
+        ), &#34;Agent space for each agent must extend gym.spaces.Space&#34;
+        assert env.observation_space(agent) is env.observation_space(
+            agent
+        ), &#34;observation_space should return the exact same space object (not a copy) for an agent. Consider decorating your observation_space(self, agent) method with @functools.lru_cache(maxsize=None)&#34;
+        assert env.action_space(agent) is env.action_space(
+            agent
+        ), &#34;action_space should return the exact same space object (not a copy) for an agent (ensures that action space seeding works as expected). Consider decorating your action_space(self, agent) method with @functools.lru_cache(maxsize=None)&#34;
+        if not (
+            isinstance(env.observation_space(agent), gym.spaces.Box)
+            or isinstance(env.observation_space(agent), gym.spaces.Discrete)
+        ):
+            warnings.warn(
+                &#34;Observation space for each agent probably should be gym.spaces.box or gym.spaces.discrete&#34;
+            )
+        if not (
+            isinstance(env.action_space(agent), gym.spaces.Box)
+            or isinstance(env.action_space(agent), gym.spaces.Discrete)
+        ):
+            warnings.warn(
+                &#34;Action space for each agent probably should be gym.spaces.box or gym.spaces.discrete&#34;
+            )
+        if (not isinstance(agent, str)) and agent != &#34;env&#34;:
+            warnings.warn(
+                &#34;Agent&#39;s are recommended to have numbered string names, like player_0&#34;
+            )
+        if not isinstance(agent, str) or not re.match(
+            &#34;[a-z]+_[0-9]+&#34;, agent
+        ):  # regex for ending in _&lt;integer&gt;
+            warnings.warn(
+                &#39;We recommend agents to be named in the format &lt;descriptor&gt;_&lt;number&gt;, like &#34;player_0&#34;&#39;
+            )
+        if not isinstance(
+            env.observation_space(agent), env.observation_space(agent_0).__class__
+        ):
+            warnings.warn(
+                &#34;The class of observation spaces is different between two agents&#34;
+            )
+        if not isinstance(env.action_space(agent), env.action_space(agent).__class__):
+            warnings.warn(&#34;The class of action spaces is different between two agents&#34;)
+        if env.observation_space(agent) != env.observation_space(agent_0):
+            warnings.warn(&#34;Agents have different observation space sizes&#34;)
+        if env.action_space(agent) != env.action_space(agent):
+            warnings.warn(&#34;Agents have different action space sizes&#34;)
+
+        if isinstance(env.action_space(agent), gym.spaces.Box):
+            if np.any(np.equal(env.action_space(agent).low, -np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s minimum action space value is -infinity. This is probably too low.&#34;
+                )
+            if np.any(np.equal(env.action_space(agent).high, np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s maxmimum action space value is infinity. This is probably too high&#34;
+                )
+            if np.any(
+                np.equal(env.action_space(agent).low, env.action_space(agent).high)
+            ):
+                warnings.warn(
+                    &#34;Agent&#39;s maximum and minimum action space values are equal&#34;
+                )
+            if np.any(
+                np.greater(env.action_space(agent).low, env.action_space(agent).high)
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s minimum action space value is greater than it&#39;s maximum&#34;
+            if env.action_space(agent).low.shape != env.action_space(agent).shape:
+                assert (
+                    False
+                ), &#34;Agent&#39;s action_space.low and action_space have different shapes&#34;
+            if env.action_space(agent).high.shape != env.action_space(agent).shape:
+                assert (
+                    False
+                ), &#34;Agent&#39;s action_space.high and action_space have different shapes&#34;
+
+        if isinstance(env.observation_space(agent), gym.spaces.Box):
+            if np.any(np.equal(env.observation_space(agent).low, -np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s minimum observation space value is -infinity. This is probably too low.&#34;
+                )
+            if np.any(np.equal(env.observation_space(agent).high, np.inf)):
+                warnings.warn(
+                    &#34;Agent&#39;s maxmimum observation space value is infinity. This is probably too high&#34;
+                )
+            if np.any(
+                np.equal(
+                    env.observation_space(agent).low, env.observation_space(agent).high
+                )
+            ):
+                warnings.warn(
+                    &#34;Agent&#39;s maximum and minimum observation space values are equal&#34;
+                )
+            if np.any(
+                np.greater(
+                    env.observation_space(agent).low, env.observation_space(agent).high
+                )
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s minimum observation space value is greater than it&#39;s maximum&#34;
+            if (
+                env.observation_space(agent).low.shape
+                != env.observation_space(agent).shape
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s observation_space.low and observation_space have different shapes&#34;
+            if (
+                env.observation_space(agent).high.shape
+                != env.observation_space(agent).shape
+            ):
+                assert (
+                    False
+                ), &#34;Agent&#39;s observation_space.high and observation_space have different shapes&#34;</code></pre>
+</details>
+</dd>
+<dt id="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_reward"><code class="name flex">
+<span>def <span class="ident">test_reward</span></span>(<span>reward)</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def test_reward(reward):
+    if (
+        not (isinstance(reward, int) or isinstance(reward, float))
+        and not isinstance(np.dtype(reward), np.dtype)
+        and not isinstance(reward, np.ndarray)
+    ):
+        warnings.warn(&#34;Reward should be int, float, NumPy dtype or NumPy array&#34;)
+    if isinstance(reward, np.ndarray):
+        if isinstance(reward, np.ndarray) and not reward.shape == (1,):
+            assert False, &#34;Rewards can only be one number&#34;
+        if np.isinf(reward):
+            assert False, &#34;Reward must be finite&#34;
+        if np.isnan(reward):
+            assert False, &#34;Rewards cannot be NaN&#34;
+        if not np.can_cast(reward.dtype, np.dtype(&#34;float64&#34;)):
+            assert False, &#34;Reward NumPy array is not a numeric dtype&#34;</code></pre>
+</details>
+</dd>
+<dt id="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_rewards_dones"><code class="name flex">
+<span>def <span class="ident">test_rewards_dones</span></span>(<span>env, agent_0)</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def test_rewards_dones(env, agent_0):
+    for agent in env.agents:
+        assert isinstance(
+            env.dones[agent], bool
+        ), &#34;Agent&#39;s values in dones must be True or False&#34;
+        float(
+            env.rewards[agent]
+        )  # &#34;Rewards for each agent must be convertible to float
+        test_reward(env.rewards[agent])</code></pre>
+</details>
+</dd>
+</dl>
+</section>
+<section>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="wrappers.PettingZoo" href="index.html">wrappers.PettingZoo</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.api_test" href="#wrappers.PettingZoo.HivexPettingZooWrapper_api_test.api_test">api_test</a></code></li>
+<li><code><a title="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.play_test" href="#wrappers.PettingZoo.HivexPettingZooWrapper_api_test.play_test">play_test</a></code></li>
+<li><code><a title="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_action_flexibility" href="#wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_action_flexibility">test_action_flexibility</a></code></li>
+<li><code><a title="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_observation" href="#wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_observation">test_observation</a></code></li>
+<li><code><a title="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_observation_action_spaces" href="#wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_observation_action_spaces">test_observation_action_spaces</a></code></li>
+<li><code><a title="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_reward" href="#wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_reward">test_reward</a></code></li>
+<li><code><a title="wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_rewards_dones" href="#wrappers.PettingZoo.HivexPettingZooWrapper_api_test.test_rewards_dones">test_rewards_dones</a></code></li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.10.0</a>.</p>
+</footer>
+</body>
+</html>
