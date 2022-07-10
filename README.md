@@ -9,9 +9,13 @@
 
 ## About
 
-The motivation of the HiveX environment suite is to provide advanced  reinforcement learning benchmarking environments with an emphasis on: (1) ***real-world*** scenarios, (2) ***multi-agent*** systems, (3) investigating problems and solutions with ***high impact on society***, (4) ***cooperation and communication*** mechanisms.
+The motivation of the HiveX suite is to provide advanced  reinforcement learning benchmarking environments with an emphasis on: (1) ***real-world*** scenarios, (2) ***multi-agent*** systems, (3) investigating problems and solutions with ***high impact on society***, (4) ***cooperation and communication*** mechanisms.
 
-HiveX is a suite of multi-agent reinforcement learning environments simluating real world scenarios. The motivation of this suite is to provide researchers with high impact real world problems. 
+## Environments
+
+- [x] Windfarm Orientation Optimisation
+- [x] Wildfire-Management Resource Distribution
+- [ ] Reforestation
 
 ## Installation
 
