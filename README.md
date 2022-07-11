@@ -13,11 +13,14 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 
 ## Environments ()
 
-- [x] available, - [ ] coming soon
-
 - [x] Windfarm Orientation Optimisation
 - [x] Wildfire-Management Resource Distribution
 - [ ] Reforestation
+
+|Thumbnail|Title|Domain|
+| |Windfarm Orientation Optimisation|Distributed Energy Grid Optimisation|
+| |Wildfire-Management Resource Distribution|Catastrophe Management|
+|-----|-----|-----|
 
 ## Installation
 
