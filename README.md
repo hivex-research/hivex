@@ -22,10 +22,10 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 
 ## Installation
 
-### Windows
+### Manual install
 
 The installation steps are
-as follows (see [`install.sh`](https://github.com/deepmind/meltingpot/blob/main/install.sh)
+as follows (see [`install.sh`](https://github.com/philippds/HiveX/blob/main/install.sh)
 for an example installation script):
 
 1. Create and activate a virtual environment, e.g.:
@@ -55,14 +55,62 @@ for an example installation script):
     ```
 
 ## Example Usage
-### Training agents
-#### PettingZoo and Stable-Baselines3
-#### PettingZoo and Stable-Baselines3
+### Training agents with [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) (Environment Interface | Learning Framework)
+
+```shell
+cd <hivex_root>
+pip install -e .[stable-baselines3]
+```
+
+#### Stable-Baselines3 VecEnv | Stable-Baselines3
+
+```shell
+cd <hivex_root>/examples/sb3
+python sb3_train.py
+```
+
+#### Gym | Stable-Baselines3
+
+```shell
+cd <hivex_root>/examples/gym
+python gym_train.py
+```
+
+#### SuperSuit | Stable-Baselines3
+
+```shell
+cd <hivex_root>/examples/sb3
+python super_suit_train.py
+```
+
+### Training agents with [ML Agents](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
+
+#### UnityEnvironment | ML Agents
+
+```shell
+cd <hivex_root>/examples/mlagents
+python mlagents_train.py
+```
+
+### Training agents with RLLib (Linux) (Environment Interface | Learning Framework)
+
+```shell
+cd <hivex_root>
+pip install -e .[rllib]
+pip install -e .[pettingzoo]
+```
+
+#### PettingZoo ParallelEnv (AEC) | RLLib
+
+```shell
+cd <hivex_root>/examples/pettingzoo
+python pettingzoo_rllib_train.py
+```
 
 ## Documentation
 
 Full documentation is available
-[here](hivex/docs/index.md)
+[here](hivex/docs/html/wrappers/index.html)
 
 ## Citing HiveX
 

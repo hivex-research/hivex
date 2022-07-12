@@ -35,14 +35,15 @@ setup(
     install_requires=[
         "black",
         "typer",
-        "stable-baselines3==1.5.0",
         "mlagents_envs==0.28.0",
         "mlagents==0.28.0",
         "protobuf==3.20.0",
         "tqdm",
         "gym==0.21",
-        "pettingzoo==1.18.1",
-        "pdoc3",
     ],
-    extras_require={},
+    extras_require={
+        "stable-baselines3": "stable-baselines3==1.5.0",
+        "rllib": "ray",
+        "pettingzoo": "pettingzoo==1.18.1",
+    },
 )
