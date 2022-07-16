@@ -3,7 +3,7 @@ from ..Hivex_WrapperUtilities import *
 
 def run():
     unity_env = UnityEnvironment(
-        "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        "./environments/windows/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
     )
 

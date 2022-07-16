@@ -22,7 +22,7 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 
 ## Installation
 
-### Manual install
+### Manual install (Windows)
 
 The installation steps are
 as follows (see [`install.sh`](https://github.com/philippds/HiveX/blob/main/install.sh)
@@ -65,34 +65,34 @@ pip install -e .[stable-baselines3]
 #### Stable-Baselines3 VecEnv | Stable-Baselines3
 
 ```shell
-cd <hivex_root>/examples/sb3
+cd <hivex_root>/examples/stable_baselines3
 python sb3_train.py
 ```
 
-#### Gym | Stable-Baselines3
+#### [Gym](https://github.com/openai/gym) | Stable-Baselines3
 
 ```shell
 cd <hivex_root>/examples/gym
 python gym_train.py
 ```
 
-#### SuperSuit | Stable-Baselines3
+#### [SuperSuit](https://github.com/Farama-Foundation/SuperSuit) | Stable-Baselines3
 
 ```shell
-cd <hivex_root>/examples/sb3
+cd <hivex_root>/examples/super_suit
 python super_suit_train.py
 ```
 
-### Training agents with [ML Agents](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
+### Training agents with [ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
 
-#### UnityEnvironment | ML Agents
+#### UnityEnvironment | ML-Agents
 
 ```shell
-cd <hivex_root>/examples/mlagents
+cd <hivex_root>/examples/ml_agents
 python mlagents_train.py
 ```
 
-### Training agents with RLLib (Linux) (Environment Interface | Learning Framework)
+### Training agents with [RLLib](https://github.com/ray-project/ray) (Linux) (Environment Interface | Learning Framework)
 
 ```shell
 cd <hivex_root>
@@ -100,7 +100,7 @@ pip install -e .[rllib]
 pip install -e .[pettingzoo]
 ```
 
-#### PettingZoo ParallelEnv (AEC) | RLLib
+#### [PettingZoo ParallelEnv (AEC)](https://github.com/Farama-Foundation/PettingZoo) | RLLib
 
 ```shell
 cd <hivex_root>/examples/pettingzoo
