@@ -1,33 +1,4 @@
-from .Gym import *
-
 from mlagents_envs.environment import UnityEnvironment
-from typing import Tuple
-
-
-# TODO adjust to unity checker
-def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
-    obs = env.reset()
-    assert isinstance(obs, np.ndarray)
-    print(f"Name of the behavior : {env.name}")
-
-    actions = np.array([env.action_space[i].sample() for i in range(env.n_agents)])
-    obs, rew, done, info = env.step(actions)
-
-    assert isinstance(obs, np.ndarray)
-    assert isinstance(rew, np.ndarray)
-    assert isinstance(done, (bool, np.bool_))
-    assert isinstance(info, dict)
-
-    # Examine the number of observations per Agent
-    # print("Number of observations : ", len(spec.observation_specs))
-
-    # print("Is there a visual observation ?", vis_obs)
-    # How many actions are possible ?
-    # print(f"There are {spec.action_size} action(s)")
-
-    print(
-        f"Check complete. Environment sample specs: actions: {actions};  observations: {obs}; rewards: {rew}, done: {done}"
-    )
 
 
 def check_unity_environment(

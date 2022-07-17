@@ -1,4 +1,4 @@
-from .Hivex_WrapperUtilities import *
+from hivex.python.Hivex_WrapperUtilities import *
 
 
 def run():
@@ -6,10 +6,9 @@ def run():
         "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
     )
-
     unity_env.reset()
-
     behavior_name, spec = check_unity_environment(env=unity_env)
+    print_per_step_results = False
 
     for episode in range(3):
         unity_env.reset()
@@ -17,6 +16,7 @@ def run():
         tracked_agent = -1  # -1 indicates not yet tracking
         done = False  # For the tracked_agent
         episode_rewards = 0  # For the tracked_agent
+        step = 0
         while not done:
             # Track the first agent we see if not tracking
             # Note : len(decision_steps) = [number of agents that requested a decision]
@@ -24,21 +24,35 @@ def run():
                 tracked_agent = decision_steps.agent_id[0]
 
             # Generate an action for all agents
-            action = spec.action_spec.random_action(len(decision_steps))
+            actions = spec.action_spec.random_action(len(decision_steps))
 
             # Set the actions
-            unity_env.set_actions(behavior_name, action)
+            unity_env.set_actions(behavior_name, actions)
 
             # Move the simulation forward
             unity_env.step()
 
             # Get the new simulation results
             decision_steps, terminal_steps = unity_env.get_steps(behavior_name)
+
+            # TODO: double check if decision_steps and terminal steps both give rewards, observations and dones
             if tracked_agent in decision_steps:  # The agent requested a decision
                 episode_rewards += decision_steps[tracked_agent].reward
+                rew = decision_steps[tracked_agent].reward
+                obs = decision_steps[tracked_agent].obs
             if tracked_agent in terminal_steps:  # The agent terminated its episode
                 episode_rewards += terminal_steps[tracked_agent].reward
+                rew = terminal_steps[tracked_agent].reward
+                obs = terminal_steps[tracked_agent].obs
                 done = True
+
+            # Per step print
+            if print_per_step_results:
+                # TODO: we don't have a step info from unity env directily?
+                step += 1
+                print(
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs}; reward: {rew}, done: {done}"
+                )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
     unity_env.close()
