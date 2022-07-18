@@ -33,7 +33,7 @@ class HivexException(error.Error):
     pass
 
 
-class HivexVecEnv(VecEnv):
+class HivexVecEnvWrapper(VecEnv):
     """ """
 
     def __init__(

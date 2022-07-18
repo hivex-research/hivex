@@ -1,1 +1,1 @@
-from .HivexPettingZooWrapper import *
+from .Hivex_pettingzoo_ParallelEnv_wrapper import *

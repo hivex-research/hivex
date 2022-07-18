@@ -168,4 +168,4 @@ cython_debug/
 
 /hivex/docs/images/hivex_HX_logo.png
 
-/requirements
+# /requirements

@@ -1,4 +1,4 @@
-from hivex.python.Hivex_WrapperUtilities import *
+from hivex.python.Hivex_wrapper_utilities import *
 from hivex.python.gym import *
 
 
@@ -8,7 +8,7 @@ def run():
         no_graphics=True,
     )
 
-    gym_env = HivexUnityToGymWrapper(unity_env)
+    gym_env = HivexGymWrapper(unity_env)
 
     check_unity_gym_environment(env=gym_env)
 

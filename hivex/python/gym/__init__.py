@@ -1,1 +1,1 @@
-from .Hivex_UnityGymWrapper import *
+from .Hivex_gym_wrapper import *

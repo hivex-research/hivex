@@ -42,7 +42,7 @@ logging_util.set_log_level(logging_util.INFO)
 GymStepResult = Tuple[np.ndarray, float, bool, Dict]
 
 
-class HivexUnityToGymWrapper(gym.Env):
+class HivexGymWrapper(gym.Env):
     """
     Provides Gym wrapper for Unity Learning Environments.
     """
