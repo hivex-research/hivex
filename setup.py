@@ -45,5 +45,6 @@ setup(
         "stable-baselines3": "stable-baselines3==1.5.0",
         "rllib": "ray",
         "pettingzoo": "pettingzoo==1.18.1",
+        "dm-env": "dm-env"
     },
 )

@@ -3,7 +3,7 @@ import numpy as np
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import gym
-from gym import error, spaces
+from gym import spaces
 
 from mlagents_envs.base_env import ActionTuple, BaseEnv
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps
@@ -12,7 +12,6 @@ from mlagents_envs import logging_util
 from hivex.python.gym import HivexUnityToGymWrapper
 
 
-# TODO adjust print outs to unity checker
 def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
     obs = env.reset()
     assert isinstance(obs, np.ndarray)
@@ -22,28 +21,19 @@ def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
     obs, rew, done, info = env.step(actions)
 
     assert isinstance(obs, np.ndarray)
+    print("Number of observations : ", len(obs))
+
     assert isinstance(rew, np.ndarray)
     assert isinstance(done, (bool, np.bool_))
     assert isinstance(info, dict)
 
-    # Examine the number of observations per Agent
-    # print("Number of observations : ", len(spec.observation_specs))
+    #TODO: visual observations?
 
-    # print("Is there a visual observation ?", vis_obs)
-    # How many actions are possible ?
-    # print(f"There are {spec.action_size} action(s)")
+    print(f"There are {len(actions)} actions")
 
     print(
         f"Check complete. Environment sample specs: actions: {actions};  observations: {obs}; rewards: {rew}, done: {done}"
     )
-
-
-class HivexUnityGymException(error.Error):
-    """
-    Any error related to the gym wrapper of ml-agents.
-    """
-
-    pass
 
 
 logger = logging_util.get_logger(__name__)

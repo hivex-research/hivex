@@ -4,8 +4,6 @@ from mlagents_envs.environment import UnityEnvironment
 
 from abc import ABC, abstractmethod
 
-# from pettingzoo.utils import ObsDict
-
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple, TypeVar
 from gym import spaces
 import functools

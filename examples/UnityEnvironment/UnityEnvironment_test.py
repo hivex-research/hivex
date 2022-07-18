@@ -35,7 +35,7 @@ def run():
             # Get the new simulation results
             decision_steps, terminal_steps = unity_env.get_steps(behavior_name)
 
-            # TODO: double check if decision_steps and terminal steps both give rewards, observations and dones
+            # TODO: check if decision_steps and terminal steps both give rewards, observations and dones
             if tracked_agent in decision_steps:  # The agent requested a decision
                 episode_rewards += decision_steps[tracked_agent].reward
                 rew = decision_steps[tracked_agent].reward
@@ -48,7 +48,7 @@ def run():
 
             # Per step print
             if print_per_step_results:
-                # TODO: we don't have a step info from unity env directily?
+                # TODO: we don't have a step info from unity env?
                 step += 1
                 print(
                     f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs}; reward: {rew}, done: {done}"
