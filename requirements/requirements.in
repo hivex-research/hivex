@@ -1,0 +1,13 @@
+black
+typer
+stable-baselines3
+mlagents_envs==0.28.0
+mlagents==0.28.0
+protobuf==3.20.0
+tqdm
+gym
+pettingzoo
+#ray
+pdoc3
+#supersuit
+#gym_unity

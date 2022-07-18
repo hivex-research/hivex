@@ -10,7 +10,7 @@ def run():
         no_graphics=True,
     )
     
-    env = HivexVecEnv(env=unity_env)
+    env = HivexVecEnvWrapper(env=unity_env)
 
     model = PPO("MlpPolicy", env, verbose=1)
     model.learn(total_timesteps=6000)

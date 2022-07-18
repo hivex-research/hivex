@@ -15,6 +15,9 @@
 # ============================================================================
 """Catch reinforcement learning environment."""
 
+from hivex.python.Hivex_wrapper_utilities import *
+from typing import List, Any
+
 import dm_env
 from dm_env import specs
 import numpy as np
@@ -22,7 +25,8 @@ import numpy as np
 _ACTIONS = (-1, 0, 1)  # Left, no-op, right.
 
 # TODO: ADJUST EVERYTHING! THIS IS JUST COPY PASTE!
-class Catch(dm_env.Environment):
+class HivexDmEnvWrapper(dm_env.Environment):
+  #TODO:
   """A Catch environment built on the `dm_env.Environment` class.
 
   The agent must move a paddle to intercept falling balls. Falling balls only
@@ -37,7 +41,7 @@ class Catch(dm_env.Environment):
   The episode terminates when the ball reaches the bottom of the screen.
   """
 
-  def __init__(self, rows: int = 10, columns: int = 5, seed: int = 1):
+  def __init__(self, env: UnityEnvironment, seed: int = 1):
     """Initializes a new Catch environment.
 
     Args:
@@ -45,22 +49,18 @@ class Catch(dm_env.Environment):
       columns: number of columns.
       seed: random seed for the RNG.
     """
-    self._rows = rows
-    self._columns = columns
+    self.env = env
+    self.env.reset()
+    self.name = list(self.env.behavior_specs.keys())[0]
+
+
     self._rng = np.random.RandomState(seed)
-    self._board = np.zeros((rows, columns), dtype=np.float32)
-    self._ball_x = None
-    self._ball_y = None
-    self._paddle_x = None
-    self._paddle_y = self._rows - 1
     self._reset_next_step = True
 
   def reset(self) -> dm_env.TimeStep:
     """Returns the first `TimeStep` of a new episode."""
+    self.env.reset()
     self._reset_next_step = False
-    self._ball_x = self._rng.randint(self._columns)
-    self._ball_y = 0
-    self._paddle_x = self._columns // 2
     return dm_env.restart(self._observation())
 
   def step(self, action: int) -> dm_env.TimeStep:
@@ -99,7 +99,8 @@ class Catch(dm_env.Environment):
         dtype=int, num_values=len(_ACTIONS), name="action")
 
   def _observation(self) -> np.ndarray:
-    self._board.fill(0.)
-    self._board[self._ball_y, self._ball_x] = 1.
-    self._board[self._paddle_y, self._paddle_x] = 1.
-    return self._board.copy()
+    decision_step, terminal_step = self.env.get_steps(behavior_name=self.name)
+    if any(terminal_step.interrupted):
+      return terminal_step.obs
+    else:
+      return decision_step.obs

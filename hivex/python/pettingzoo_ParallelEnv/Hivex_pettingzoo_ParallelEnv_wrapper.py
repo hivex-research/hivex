@@ -1,4 +1,4 @@
-from ..Hivex_WrapperUtilities import *
+from ..Hivex_wrapper_utilities import *
 from pettingzoo.utils.env import ParallelEnv
 from mlagents_envs.environment import UnityEnvironment
 
@@ -18,7 +18,7 @@ ActionDict = Dict[AgentID, ActionType]
 PLAYER_STR_FORMAT = "player_{index}"
 
 
-class HivexPettingZooEnv(ParallelEnv):
+class HivexParallelEnvWrapper(ParallelEnv):
     """
     The Parallel environment steps every live agent at once. If you are unsure if you
     have implemented a ParallelEnv correctly, try running the `parallel_api_test` in

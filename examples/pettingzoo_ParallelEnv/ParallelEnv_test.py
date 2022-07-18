@@ -1,5 +1,5 @@
 from torch import rand
-from hivex.python.pettingzoo_ParallelEnv import HivexPettingZooEnv
+from hivex.python.pettingzoo_ParallelEnv import HivexParallelEnvWrapper
 from mlagents_envs.environment import UnityEnvironment
 import numpy as np
 import random
@@ -13,7 +13,7 @@ def run():
         no_graphics=True,
     )
 
-    env = HivexPettingZooEnv(unity_env=unity_env, max_cycles=100)
+    env = HivexParallelEnvWrapper(unity_env=unity_env, max_cycles=100)
 
     model = PPO("MlpPolicy", env, verbose=1)
     model.learn(total_timesteps=6000)
