@@ -9,5 +9,6 @@ gym
 pettingzoo
 #ray
 pdoc3
+dm-env
 #supersuit
 #gym_unity
