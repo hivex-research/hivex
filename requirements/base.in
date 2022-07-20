@@ -1,0 +1,8 @@
+#black
+typer
+tqdm
+#stable-baselines3
+mlagents_envs==0.28.0
+mlagents==0.28.0
+#protobuf
+#gym

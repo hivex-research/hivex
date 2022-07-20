@@ -39,6 +39,7 @@ for an example installation script):
     ```shell
     conda install pip
     pip install pip-tools
+    pip install pathlib
     ```
 
 3.  Install HiveX:
@@ -92,7 +93,7 @@ cd <hivex_root>/examples/ml_agents
 python mlagents_train.py
 ```
 
-### Training agents with [RLLib](https://github.com/ray-project/ray) (Linux) (Environment Interface | Learning Framework)
+### Training agents with [RLLib](https://github.com/ray-project/ray) (Linux Only) (Environment Interface | Learning Framework)
 
 ```shell
 cd <hivex_root>

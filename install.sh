@@ -35,6 +35,12 @@ function install_utils() {
 
   echo -e "\nInstalling pip-tools..."
   pip install pip-tools
+
+  echo -e "\nInstalling pathlib..."
+  pip install pathlib
+
+  echo -e "\nInstalling pytest..."
+  pip install pytest
 }
 
 function install_hivex() {
@@ -42,6 +48,7 @@ function install_hivex() {
   git clone https://github.com/philippds/HiveX
 
   echo -e "\nInstalling HiveX requirements..."
+  cd HiveX
   pip install .
 }
 

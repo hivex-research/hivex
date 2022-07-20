@@ -10,6 +10,7 @@ from mlagents_envs.base_env import DecisionSteps, TerminalSteps
 from mlagents_envs import logging_util
 
 from hivex.python.gym import HivexUnityToGymWrapper
+from hivex.python.Hivex_wrapper_utilities import *
 
 
 def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
@@ -27,7 +28,7 @@ def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
     assert isinstance(done, (bool, np.bool_))
     assert isinstance(info, dict)
 
-    #TODO: visual observations?
+    # TODO: visual observations?
 
     print(f"There are {len(actions)} actions")
 
