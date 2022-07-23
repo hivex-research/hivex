@@ -13,9 +13,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
+# Taken and modified for HiveX from:
+# https://github.com/deepmind/dm_env/blob/master/examples/catch.py
+
+
 """Catch reinforcement learning environment."""
 
-from hivex.python.Hivex_wrapper_utilities import *
+# from hivex.python.Hivex_wrapper_utilities import *
+from mlagents_envs.environment import UnityEnvironment
+from mlagents_envs.base_env import ActionTuple
 from typing import List, Any
 
 import dm_env
@@ -63,55 +69,109 @@ class HivexDmEnvWrapper(dm_env.Environment):
         decision_steps, _ = self.env.get_steps(self.name)
         self.n_agents = len(decision_steps)
 
+        # Set action spaces
+        # Set discrete action space
+        if self.group_spec.action_spec.is_discrete():
+            self.action_size = self.group_spec.action_spec.discrete_size
+
+        # Set continous action space
+        # TODO test with continous actions
+        elif self.group_spec.action_spec.is_continuous():
+            self.action_size = self.group_spec.action_spec.continuous_size
+
+        self.observation_space = np.zeros((8, self.n_agents), dtype=np.float32)
+
         self._rng = np.random.RandomState(seed)
         self._reset_next_step = True
 
     def reset(self) -> dm_env.TimeStep:
-        """Returns the first `TimeStep` of a new episode."""
+        """Starts a new sequence and returns the first `TimeStep` of this sequence.
+
+        Returns:
+        A `TimeStep` namedtuple containing:
+            step_type: A `StepType` of `FIRST`.
+            reward: `None`, indicating the reward is undefined.
+            discount: `None`, indicating the discount is undefined.
+            observation: A NumPy array, or a nested dict, list or tuple of arrays.
+            Scalar values that can be cast to NumPy arrays (e.g. Python floats)
+            are also valid in place of a scalar array. Must conform to the
+            specification returned by `observation_spec()`.
+        """
+
         self.env.reset()
         self._reset_next_step = False
         return dm_env.restart(self._observation())
 
-    def step(self, action: int) -> dm_env.TimeStep:
+    def step(self, action: List[Any]) -> dm_env.TimeStep:
         """Updates the environment according to the action."""
         if self._reset_next_step:
             return self.reset()
 
-        # Move the paddle.
-        dx = _ACTIONS[action]
-        self._paddle_x = np.clip(self._paddle_x + dx, 0, self._columns - 1)
+        print("")
 
-        # Drop the ball.
-        self._ball_y += 1
+        action = np.array(action).reshape((len(action), self.action_size))
+
+        action_tuple = ActionTuple()
+        if self.group_spec.action_spec.is_continuous():
+            action_tuple.add_continuous(action)
+        else:
+            action_tuple.add_discrete(action)
+
+        self.env.set_actions(self.name, action_tuple)
+        self.env.step()
+        decision_step, terminal_step = self.env.get_steps(self.name)
 
         # Check for termination.
-        if self._ball_y == self._paddle_y:
-            reward = 1.0 if self._paddle_x == self._ball_x else -1.0
+        if len(terminal_step) != 0:
+            # The agent is done
             self._reset_next_step = True
-            return dm_env.termination(reward=reward, observation=self._observation())
+            return dm_env.termination(
+                reward=terminal_step.reward, observation=terminal_step.obs
+            )
         else:
-            return dm_env.transition(reward=0.0, observation=self._observation())
+            return dm_env.transition(
+                reward=decision_step.reward, observation=decision_step.obs
+            )
 
     def observation_spec(self) -> specs.BoundedArray:
         """Returns the observation spec."""
-        return specs.BoundedArray(
-            shape=self._board.shape,
-            dtype=self._board.dtype,
-            name="board",
-            minimum=0,
-            maximum=1,
+
+        observation_spec = specs.BoundedArray(
+            shape=(self.n_agents, self.group_spec.observation_specs[0].shape[0]),
+            dtype=self.observation_space.dtype,
+            minimum=-np.inf,
+            maximum=np.inf,
         )
 
-    def action_spec(self) -> specs.DiscreteArray:
-        """Returns the action spec."""
-        return specs.DiscreteArray(dtype=int, num_values=len(_ACTIONS), name="action")
+        print("")
 
-    def _observation(self) -> np.ndarray:
+        return observation_spec
+
+    def action_spec(self) -> specs.BoundedArray:
+        """Returns the action spec."""
+        action_spec = specs.BoundedArray(
+            shape=(self.n_agents,),  # len(self.group_spec.action_spec[1])
+            dtype=int,
+            minimum=0,
+            maximum=self.group_spec.action_spec[1][0],
+            name="action",
+        )
+
+        print("")
+
+        return action_spec
+
+    def _observation(self) -> np.array:
         decision_step, terminal_step = self.env.get_steps(behavior_name=self.name)
+
         if any(terminal_step.interrupted):
-            return terminal_step.obs
+            observation = np.array(terminal_step.obs[0])
         else:
-            return decision_step.obs
+            observation = np.array(decision_step.obs[0])
+
+        print("")
+
+        return observation
 
     def _get_vec_obs_size(self) -> int:
         result = 0
@@ -119,3 +179,24 @@ class HivexDmEnvWrapper(dm_env.Environment):
             if len(obs_spec.shape) == 1:
                 result += obs_spec.shape[0]
         return result
+
+    def reward_spec(self):
+        """Describes the reward returned by the environment.
+
+        By default this is assumed to be a single float.
+
+        Returns:
+        An `Array` spec, or a nested dict, list or tuple of `Array` specs.
+        """
+
+        reward_spec = specs.BoundedArray(
+            shape=(self.n_agents,),
+            dtype=np.float32,
+            name="reward",
+            minimum=-np.inf,
+            maximum=np.inf,
+        )
+
+        print("")
+
+        return reward_spec

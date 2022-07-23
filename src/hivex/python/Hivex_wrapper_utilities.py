@@ -3,6 +3,7 @@ from typing import Tuple, Dict
 
 from gym import error
 
+
 class HivexUnityGymException(error.Error):
     """
     Any error related to the gym wrapper of ml-agents.
