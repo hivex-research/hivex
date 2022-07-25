@@ -22,7 +22,7 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 
 ## Installation
 
-### Manual install (Windows)
+### Manual install
 
 The installation steps are
 as follows (see [`install.sh`](https://github.com/philippds/HiveX/blob/main/install.sh)
@@ -31,7 +31,7 @@ for an example installation script):
 1. Create and activate a virtual environment, e.g.:
 
     ```shell
-    conda create -n hivex python=3.10
+    conda create -n hivex python=3.9
     conda activate hivex
     ```
 
@@ -56,15 +56,33 @@ for an example installation script):
     ```
 
 ## Example Usage
+
+### Training agents with [UnityEnvironment](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
+
+#### UnityEnvironment | Random
+
+```shell
+cd <hivex_root>/tests/examples/UnityEnvironment
+python UnityEnvironment_train.py
+```
+
+### Training agents with [ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
+
+#### UnityEnvironment | ML-Agents
+
+```shell
+cd <hivex_root>/tests/examples/ml_agents
+mlagents-learn config/WindFarm.yaml --env=<hivex_root>/src/hivex/environments/hivex_WindFarm_x86_64 --run-id="WindFarm_Test_01"
+```
+
 ### Training agents with [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) (Environment Interface | Learning Framework)
+
+#### Stable-Baselines3 VecEnv | Stable-Baselines3
 
 ```shell
 cd <hivex_root>
 pip install -e .[stable-baselines3]
 ```
-
-#### Stable-Baselines3 VecEnv | Stable-Baselines3
-
 ```shell
 cd <hivex_root>/examples/stable_baselines3
 python sb3_train.py
@@ -75,22 +93,6 @@ python sb3_train.py
 ```shell
 cd <hivex_root>/examples/gym
 python gym_train.py
-```
-
-#### [SuperSuit](https://github.com/Farama-Foundation/SuperSuit) | Stable-Baselines3
-
-```shell
-cd <hivex_root>/examples/super_suit
-python super_suit_train.py
-```
-
-### Training agents with [ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
-
-#### UnityEnvironment | ML-Agents
-
-```shell
-cd <hivex_root>/examples/ml_agents
-python mlagents_train.py
 ```
 
 ### Training agents with [RLLib](https://github.com/ray-project/ray) (Linux Only) (Environment Interface | Learning Framework)

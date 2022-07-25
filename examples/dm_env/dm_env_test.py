@@ -1,0 +1,58 @@
+"""Tests for dm_env.examples.catch."""
+
+import random
+from src.hivex.python.dm_env import *
+from mlagents_envs.environment import UnityEnvironment
+from src.hivex.python.dm_env.Hivex_dm_env_wrapper import *
+
+
+def train():
+    unity_env = UnityEnvironment(
+        "./src/hivex/environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        no_graphics=True,
+    )
+
+    dm_env_env = HivexDmEnvWrapper(env=unity_env)
+    StepType = dm_env._environment.StepType
+
+    action_spec = dm_env_env.action_spec()
+
+    print_per_step_results = False
+    for episode in range(3):
+        dm_env_env.reset()
+        tracked_agent = 0
+        done = False  # For the tracked_agent
+        episode_rewards = 0  # For the tracked_agent
+        step = 0
+        while not done:
+            # Generate an action for all agents
+            actions = np.array(
+                [
+                    random.randint(action_spec.minimum, action_spec.maximum - 1)
+                    for _ in range(dm_env_env.n_agents)
+                ]
+            )
+
+            # Get the new simulation results
+            time_step = dm_env_env.step(action=actions)
+
+            obs = time_step.observation
+            rew = time_step.reward
+            done = time_step.step_type == StepType.LAST
+
+            episode_rewards += rew
+
+            # Per step print
+            if print_per_step_results:
+                step += 1
+                print(
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs[tracked_agent]}; reward: {rew[tracked_agent]}, done: {done}"
+                )
+        print(f"Total rewards for episode {episode} is {episode_rewards}")
+
+    dm_env_env.env.close()
+    print("Closed environment")
+
+
+if __name__ == "__main__":
+    train()

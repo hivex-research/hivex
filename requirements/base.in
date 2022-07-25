@@ -1,8 +1,7 @@
-#black
 typer
 tqdm
-#stable-baselines3
-mlagents_envs==0.28.0
+pathlib
+pip
+pip-tools
+torch==1.7.1
 mlagents==0.28.0
-#protobuf
-#gym

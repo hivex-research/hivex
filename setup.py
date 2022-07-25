@@ -7,11 +7,12 @@ requirements_base = (reqs_dir / "base.txt").read_text().splitlines()
 requirements_stable_baselines3 = (
     (reqs_dir / "stable_baselines3.txt").read_text().splitlines()
 )
+requirements_pettingzoo = (reqs_dir / "pettingzoo.txt").read_text().splitlines()
+requirements_dm_env = (reqs_dir / "dm_env.txt").read_text().splitlines()
+requirements_dev = (reqs_dir / "dev.txt").read_text().splitlines()
+
 # TODO: rllib
 # requirements_rllib = (reqs_dir / "rllib.txt").read_text().splitlines()
-requirements_pettingzoo = (reqs_dir / "pettingzoo.txt").read_text().splitlines()
-requirements_supersuit = (reqs_dir / "supersuit.txt").read_text().splitlines()
-requirements_dm_env = (reqs_dir / "dm_env.txt").read_text().splitlines()
 
 setup(
     name="hivex",
@@ -45,13 +46,13 @@ setup(
     package_data={
         "hivex": [],
     },
-    python_requires=">=3.10",
+    python_requires=">=3.9",
     install_requires=requirements_base,
     extras_require={
         "stable_baselines3": requirements_stable_baselines3,
         "pettingzoo": requirements_pettingzoo,
-        "requirements_supersuit": requirements_supersuit,
         "dm_env": requirements_dm_env,
+        "dev": requirements_dev,
     },
 )
 

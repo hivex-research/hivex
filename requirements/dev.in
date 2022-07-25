@@ -1,0 +1,3 @@
+black
+pip-compile-multi
+twine
