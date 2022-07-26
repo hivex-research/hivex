@@ -1,7 +1,7 @@
 from hivex.python.Hivex_wrapper_utilities import *
 
 
-def run():
+def train():
     unity_env = UnityEnvironment(
         "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
@@ -57,3 +57,7 @@ def run():
 
     unity_env.close()
     print("Closed environment")
+
+
+if __name__ == "__main__":
+    train()

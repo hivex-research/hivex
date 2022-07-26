@@ -3,5 +3,6 @@ tqdm
 pathlib
 pip
 pip-tools
+pytest
 torch==1.7.1
 mlagents==0.28.0

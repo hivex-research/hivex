@@ -7,7 +7,7 @@ import random
 from stable_baselines3 import PPO
 
 
-def run():
+def train():
     unity_env = UnityEnvironment(
         "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
@@ -18,7 +18,11 @@ def run():
     model = PPO("MlpPolicy", env, verbose=1)
     model.learn(total_timesteps=6000)
 
-    #TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
-    
+    # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
+
     env.close()
     print("Closed environment")
+
+
+if __name__ == "__main__":
+    train()

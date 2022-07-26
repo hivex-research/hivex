@@ -22,11 +22,16 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 
 ## Installation
 
-### Manual install
+`hivex` can be installed from PyPI using `pip`:
+
+```shell
+pip install hivex
+```
+
+### Manual install using conda virtual environment
 
 The installation steps are
-as follows (see [`install.sh`](https://github.com/philippds/HiveX/blob/main/install.sh)
-for an example installation script):
+as follows:
 
 1. Create and activate a virtual environment, e.g.:
 
@@ -35,24 +40,17 @@ for an example installation script):
     conda activate hivex
     ```
 
-2. Install pip and pip-tools:
-    ```shell
-    conda install pip
-    pip install pip-tools
-    pip install pathlib
-    ```
-
-3.  Install HiveX:
+2.  Install `hivex`:
     ```shell
     git clone -b main https://github.com/philippds/HiveX
     cd HiveX
     pip install .
     ```
 
-4. Test the HiveX installation:
+3. Test the `hivex` installation:
     ```shell
-    pip install pytest
-    pytest hivex
+    cd <hivex_root>/hivex/python/pytest
+    pytest test.py
     ```
 
 ## Example Usage
@@ -62,7 +60,7 @@ for an example installation script):
 #### UnityEnvironment | Random
 
 ```shell
-cd <hivex_root>/tests/examples/UnityEnvironment
+cd <hivex_root>/examples/UnityEnvironment
 python UnityEnvironment_train.py
 ```
 
@@ -71,8 +69,8 @@ python UnityEnvironment_train.py
 #### UnityEnvironment | ML-Agents
 
 ```shell
-cd <hivex_root>/tests/examples/ml_agents
-mlagents-learn config/WindFarm.yaml --env=<hivex_root>/src/hivex/environments/hivex_WindFarm_x86_64 --run-id="WindFarm_Test_01"
+cd <hivex_root>/examples/ml_agents
+mlagents-learn config/WindFarm.yaml --env=<hivex_root>/hivex/environments/hivex_WindFarm_x86_64 --run-id="WindFarm_Test_01"
 ```
 
 ### Training agents with [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) (Environment Interface | Learning Framework)
@@ -85,7 +83,7 @@ pip install -e .[stable-baselines3]
 ```
 ```shell
 cd <hivex_root>/examples/stable_baselines3
-python sb3_train.py
+python VecEnv_train.py
 ```
 
 #### [Gym](https://github.com/openai/gym) | Stable-Baselines3
@@ -93,6 +91,20 @@ python sb3_train.py
 ```shell
 cd <hivex_root>/examples/gym
 python gym_train.py
+```
+
+#### [dm_env](https://github.com/deepmind/dm_env) | Random
+
+
+```shell
+cd <hivex_root>/examples/dm_env
+python dm_env_train.py
+```
+
+Interface Test (Optional)
+```shell
+cd <hivex_root>/examples/dm_env/utilities
+python dm_env_test.py
 ```
 
 ### Training agents with [RLLib](https://github.com/ray-project/ray) (Linux Only) (Environment Interface | Learning Framework)
@@ -106,8 +118,15 @@ pip install -e .[pettingzoo]
 #### [PettingZoo ParallelEnv (AEC)](https://github.com/Farama-Foundation/PettingZoo) | RLLib
 
 ```shell
-cd <hivex_root>/examples/pettingzoo
-python pettingzoo_rllib_train.py
+cd <hivex_root>/examples/pettingzoo_ParallelEnv
+python ParallelEnv_train.py
+```
+
+[Interface Test](https://github.com/Farama-Foundation/PettingZoo/tree/master/pettingzoo/test) (Optional)
+```shell
+cd <hivex_root>/examples/pettingzoo_ParallelEnv/utilities
+python api_test.py
+python parallel_api_test.py
 ```
 
 ## Documentation

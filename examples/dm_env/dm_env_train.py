@@ -1,9 +1,9 @@
-"""Tests for dm_env.examples.catch."""
+"""UnityEnvironment to dm_env environment interface example usage"""
 
 import random
-from src.hivex.python.dm_env import *
+from hivex.python.dm_env import *
 from mlagents_envs.environment import UnityEnvironment
-from src.hivex.python.dm_env.Hivex_dm_env_wrapper import *
+from hivex.python.dm_env.Hivex_dm_env_wrapper import *
 
 
 def train():
