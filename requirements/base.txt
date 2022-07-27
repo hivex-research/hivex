@@ -6,13 +6,10 @@
 #
 absl-py==1.2.0
     # via tensorboard
-atomicwrites==1.4.1
-    # via pytest
 attrs==21.4.0
     # via
     #   cattrs
     #   mlagents
-    #   pytest
 build==0.8.0
     # via pip-tools
 cachetools==5.2.0
@@ -33,7 +30,6 @@ colorama==0.4.5
     # via
     #   build
     #   click
-    #   pytest
     #   tqdm
 google-auth==2.9.1
     # via
@@ -52,8 +48,6 @@ idna==3.3
     # via requests
 importlib-metadata==4.12.0
     # via markdown
-iniconfig==1.1.1
-    # via pytest
 markdown==3.4.1
     # via tensorboard
 mlagents==0.28.0
@@ -70,9 +64,7 @@ numpy==1.23.1
 oauthlib==3.2.0
     # via requests-oauthlib
 packaging==21.3
-    # via
-    #   build
-    #   pytest
+    # via build
 pathlib==1.0.1
     # via -r base.in
 pep517==0.12.0
@@ -83,15 +75,11 @@ pillow==9.2.0
     #   mlagents-envs
 pip-tools==6.8.0
     # via -r base.in
-pluggy==1.0.0
-    # via pytest
 protobuf==3.19.4
     # via
     #   mlagents
     #   mlagents-envs
     #   tensorboard
-py==1.11.0
-    # via pytest
 pyasn1==0.4.8
     # via
     #   pyasn1-modules
@@ -102,8 +90,6 @@ pyparsing==3.0.9
     # via packaging
 pypiwin32==223
     # via mlagents
-pytest==7.1.2
-    # via -r base.in
 pywin32==304
     # via pypiwin32
 pyyaml==6.0
@@ -132,7 +118,6 @@ tomli==2.0.1
     # via
     #   build
     #   pep517
-    #   pytest
 torch==1.7.1
     # via -r base.in
 tqdm==4.64.0

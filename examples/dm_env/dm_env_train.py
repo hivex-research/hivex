@@ -8,7 +8,7 @@ from hivex.python.dm_env.Hivex_dm_env_wrapper import *
 
 def train():
     unity_env = UnityEnvironment(
-        "./src/hivex/environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
     )
 
