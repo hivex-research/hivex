@@ -1,17 +1,30 @@
-from typing import Any, Tuple, Dict, Optional, List, Union, Sequence, Iterable, Type
-from enum import Enum
-import random
-import logging
+# Copyright 2022 The HiveX Authors. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or  implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ============================================================================
+"""HiveX UnityEnvironment to baselines3 VecEnv wrapper."""
 
+from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
+import logging
 import itertools
+import numpy as np
+
 import gym
 from gym import error, spaces
 from stable_baselines3.common.vec_env import VecEnv
 
-import numpy as np
-
 from mlagents_envs.environment import UnityEnvironment
-from mlagents_envs.base_env import ActionTuple, BaseEnv
+from mlagents_envs.base_env import ActionTuple
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps
 
 # Define type aliases here to avoid circular import

@@ -1,3 +1,4 @@
 black
 pip-compile-multi
 twine
+pdoc3

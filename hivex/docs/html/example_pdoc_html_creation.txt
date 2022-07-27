@@ -1,3 +1,0 @@
-create html: pdoc --html wrappers/
-local host: python -m http.server --directory html 8000
-http://localhost:8000/wrappers/

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="hivex/docs/images/hivex_thumbnail.jpg"
+  <img src="docs/images/hivex_thumbnail.jpg"
       style="border-radius:20px"
       alt="HiveX header image"/>
 </div>
@@ -28,6 +28,12 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 pip install hivex
 ```
 
+Installation flags:
+
+```shell
+pip install hivex[stable_baselines3, pettingzoo, dm_env, rllib, dev]
+```
+
 ### Manual install using conda virtual environment
 
 The installation steps are
@@ -50,7 +56,7 @@ as follows:
 3. Test the `hivex` installation:
     ```shell
     cd <hivex_root>/hivex/python/pytest
-    pytest test.py
+    python UnityEnvironment_train.py
     ```
 
 ## Example Usage

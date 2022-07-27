@@ -1,5 +1,4 @@
-# pylint: disable=g-bad-file-header
-# Copyright 2019 The dm_env Authors. All Rights Reserved.
+# Copyright 2022 The HiveX Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""HiveX reinforcement learning environment."""
+# Basis for this script was the catch example from the dm_env repository.
+# Docstrings have been copied for ease of development.
+# https://github.com/deepmind/dm_env/blob/master/examples/catch.py
+# https://github.com/deepmind/dm_env/blob/master/dm_env/_environment.py
+"""HiveX UnityEnvironment to dm_env wrapper."""
 
 from mlagents_envs.environment import UnityEnvironment
 from mlagents_envs.base_env import ActionTuple
@@ -25,57 +28,58 @@ import numpy as np
 
 
 class HivexDmEnvWrapper(dm_env.Environment):
-    # TODO:
-    """A HiveX environment built on the `dm_env.Environment` class.
+    """UnityEnvironment to dm_env wrapper class."""
 
-    The agent must move a paddle to intercept falling balls. Falling balls only
-    move downwards on the column they are in.
+    def __init__(self, env: UnityEnvironment, seed: int = 0):
+        """Construct an HivexDmEnvWrapper environment.
 
-    The observation is an array shape (rows, columns), with binary values:
-    zero if a space is empty; 1 if it contains the paddle or a ball.
-
-    The actions are discrete, and by default there are three available:
-    stay, move left, and move right.
-
-    The episode terminates when the ball reaches the bottom of the screen.
-    """
-
-    def __init__(self, env: UnityEnvironment, seed: int = 1):
-        """Initializes a new Catch environment.
-
-        Args:
-          rows: number of rows.
-          columns: number of columns.
-          seed: random seed for the RNG.
+        Attributes:
+            env: `UnityEnvironment` environment.
+            seed: A `int` value, default is 0.
         """
         self.env = env
+        """Unity environment."""
 
         # Take a single step so that the brain information will be sent over
         if not self.env.behavior_specs:
             self.env.step()
+            """Step the environment once to get specs."""
 
+        # Get name of behavior and environment specs
         self.name = list(self.env.behavior_specs.keys())[0]
+        """Behavior name."""
         self.group_spec = self.env.behavior_specs[self.name]
+        """Environment specs."""
 
         # Check for number of agents in scene.
         self.env.reset()
         decision_steps, _ = self.env.get_steps(self.name)
+        """Next non-terminal step(s)."""
         self.n_agents = len(decision_steps)
+        """Number of agent(s)."""
 
         # Set action spaces
         # Set discrete action space
         if self.group_spec.action_spec.is_discrete():
             self.action_size = self.group_spec.action_spec.discrete_size
+            """Discrete action space size."""
 
         # Set continous action space
-        # TODO test with continous actions
+        # TODO: test with continous actions
         elif self.group_spec.action_spec.is_continuous():
             self.action_size = self.group_spec.action_spec.continuous_size
+            """Continous action space size."""
 
+        # Define observation space
+        # TODO: replace 8
         self.observation_space = np.zeros((8, self.n_agents), dtype=np.float32)
+        """Observation space size."""
 
+        # Initialize environment states at random
         self._rng = np.random.RandomState(seed)
+        """Random for initialization."""
         self._reset_next_step = True
+        """Indicate initial step."""
 
     def reset(self) -> dm_env.TimeStep:
         """Starts a new sequence and returns the first `TimeStep` of this sequence.
@@ -96,20 +100,43 @@ class HivexDmEnvWrapper(dm_env.Environment):
         return dm_env.restart(self._observation())
 
     def step(self, action: List[Any]) -> dm_env.TimeStep:
-        """Updates the environment according to the action."""
+        """Updates the environment according to the action and returns a `TimeStep`.
+        
+        Args:
+            action: A NumPy array, or a nested dict, list or tuple of arrays
+                corresponding to `action_spec()`.
+
+        Returns:
+            A `TimeStep` namedtuple containing:
+                step_type: A `StepType` value.
+                reward: Reward at this timestep, or None if step_type is
+                `StepType.FIRST`. Must conform to the specification returned by
+                `reward_spec()`.
+                discount: A discount in the range [0, 1], or None if step_type is
+                `StepType.FIRST`. Must conform to the specification returned by
+                `discount_spec()`.
+                observation: A NumPy array, or a nested dict, list or tuple of arrays.
+                Scalar values that can be cast to NumPy arrays (e.g. Python floats)
+                are also valid in place of a scalar array. Must conform to the
+                specification returned by `observation_spec()`.
+        """
         if self._reset_next_step:
             return self.reset()
 
         action = np.array(action).reshape((len(action), self.action_size))
 
+        # Construct an `ActionTuple` as this is the action format for the `UnityEnvironment` environment.
         action_tuple = ActionTuple()
         if self.group_spec.action_spec.is_continuous():
             action_tuple.add_continuous(action)
         else:
             action_tuple.add_discrete(action)
 
+        # Set action(s)
         self.env.set_actions(self.name, action_tuple)
+        # Step environment with new action(s)
         self.env.step()
+        # Return new state(s)
         decision_step, terminal_step = self.env.get_steps(self.name)
 
         # Check for termination.

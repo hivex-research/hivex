@@ -1,4 +1,4 @@
-from ..Hivex_wrapper_utilities import *
+from Hivex_wrapper_utilities import *
 from pettingzoo.utils.env import ParallelEnv
 from mlagents_envs.environment import UnityEnvironment
 
@@ -6,7 +6,19 @@ from abc import ABC, abstractmethod
 
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple, TypeVar
 from gym import spaces
-import functools
+import gym
+import numpy as np
+from typing import Union
+
+from mlagents_envs.base_env import (
+    DecisionSteps,
+    TerminalSteps,
+    ActionTuple,
+)
+
+from mlagents_envs import logging_util
+
+logger = logging_util.get_logger(__name__)
 
 ObsType = TypeVar("ObsType")
 ActionType = TypeVar("ActionType")
@@ -196,7 +208,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
 
         return (observations, rewards, dones, infos)
 
-    def render(self, mode="human") -> None | np.ndarray | str:
+    def render(self, mode="human") -> None:
         """
         Displays a rendered frame from the environment, if supported.
         Alternate render modes in the default environments are `'rgb_array'`

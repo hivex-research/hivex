@@ -166,6 +166,8 @@ cython_debug/
 /environments/3DBall_x86_64
 /environments/Banana_Windows_x86_64
 /hivex/docs/images/hivex_HX_logo.png
-dev/
+/dev
+
+example_pdoc_html_creation.txt
 
 # /requirements

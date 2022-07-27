@@ -1,4 +1,19 @@
-import itertools
+# Copyright 2022 The HiveX Authors. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or  implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ============================================================================
+"""HiveX UnityEnvironment to gym wrapper."""
+
 import numpy as np
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -9,33 +24,7 @@ from mlagents_envs.base_env import ActionTuple, BaseEnv
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps
 from mlagents_envs import logging_util
 
-from hivex.python.gym import HivexUnityToGymWrapper
-from hivex.python.Hivex_wrapper_utilities import *
-
-
-def check_unity_gym_environment(env: HivexUnityToGymWrapper) -> None:
-    obs = env.reset()
-    assert isinstance(obs, np.ndarray)
-    print(f"Name of the behavior : {env.name}")
-
-    actions = np.array([env.action_space[i].sample() for i in range(env.n_agents)])
-    obs, rew, done, info = env.step(actions)
-
-    assert isinstance(obs, np.ndarray)
-    print("Number of observations : ", len(obs))
-
-    assert isinstance(rew, np.ndarray)
-    assert isinstance(done, (bool, np.bool_))
-    assert isinstance(info, dict)
-
-    # TODO: visual observations?
-
-    print(f"There are {len(actions)} actions")
-
-    print(
-        f"Check complete. Environment sample specs: actions: {actions};  observations: {obs}; rewards: {rew}, done: {done}"
-    )
-
+from Hivex_wrapper_utilities import *
 
 logger = logging_util.get_logger(__name__)
 logging_util.set_log_level(logging_util.INFO)
@@ -350,40 +339,25 @@ class HivexGymWrapper(gym.Env):
         return self._observation_space
 
 
-class ActionFlattener:
-    """
-    Flattens branched discrete action spaces into single-branch discrete action spaces.
-    """
+def check_unity_gym_environment(env: HivexGymWrapper) -> None:
+    obs = env.reset()
+    assert isinstance(obs, np.ndarray)
+    print(f"Name of the behavior : {env.name}")
 
-    def __init__(self, branched_action_space):
-        """
-        Initialize the flattener.
-        :param branched_action_space: A List containing the sizes of each branch of the action
-        space, e.g. [2,3,3] for three branches with size 2, 3, and 3 respectively.
-        """
-        self._action_shape = branched_action_space
-        self.action_lookup = self._create_lookup(self._action_shape)
-        self.action_space = spaces.Discrete(len(self.action_lookup))
+    actions = np.array([env.action_space[i].sample() for i in range(env.n_agents)])
+    obs, rew, done, info = env.step(actions)
 
-    @classmethod
-    def _create_lookup(self, branched_action_space):
-        """
-        Creates a Dict that maps discrete actions (scalars) to branched actions (lists).
-        Each key in the Dict maps to one unique set of branched actions, and each value
-        contains the List of branched actions.
-        """
-        possible_vals = [range(_num) for _num in branched_action_space]
-        all_actions = [list(_action) for _action in itertools.product(*possible_vals)]
-        # Dict should be faster than List for large action spaces
-        action_lookup = {
-            _scalar: _action for (_scalar, _action) in enumerate(all_actions)
-        }
-        return action_lookup
+    assert isinstance(obs, np.ndarray)
+    print("Number of observations : ", len(obs))
 
-    def lookup_action(self, action):
-        """
-        Convert a scalar discrete action into a unique set of branched actions.
-        :param: action: A scalar value representing one of the discrete actions.
-        :return: The List containing the branched actions.
-        """
-        return self.action_lookup[action]
+    assert isinstance(rew, np.ndarray)
+    assert isinstance(done, (bool, np.bool_))
+    assert isinstance(info, dict)
+
+    # TODO: visual observations?
+
+    print(f"There are {len(actions)} actions")
+
+    print(
+        f"Check complete. Environment sample specs: actions: {actions};  observations: {obs}; rewards: {rew}, done: {done}"
+    )
