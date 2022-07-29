@@ -15,6 +15,7 @@
 """HiveX wrapper utilities."""
 
 from mlagents_envs.environment import UnityEnvironment
+from mlagents.trainers.torch.action_flattener import ActionFlattener
 import itertools
 
 from gym import error
@@ -29,7 +30,15 @@ class HivexUnityGymException(error.Error):
     pass
 
 
-def check_unity_environment(env: UnityEnvironment,) -> tuple([str, dict()]):
+def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):
+    """Check if unity environment is built correctly.
+
+    Args:
+        env (UnityEnvironment): Unity environment.
+    Returns:
+        behavior name and specs (tuple([str, dict()]): Returns environment behavior namd and specs.
+    """
+
     # We will only consider the first Behavior
     behavior_name = list(env.behavior_specs)[0]
     print(f"Name of the behavior: {behavior_name}")
@@ -67,42 +76,3 @@ def check_unity_environment(env: UnityEnvironment,) -> tuple([str, dict()]):
     )
 
     return (behavior_name, spec)
-
-
-class ActionFlattener:
-    """
-    Flattens branched discrete action spaces into single-branch discrete action spaces.
-    """
-
-    def __init__(self, branched_action_space):
-        """
-        Initialize the flattener.
-        :param branched_action_space: A List containing the sizes of each branch of the action
-        space, e.g. [2,3,3] for three branches with size 2, 3, and 3 respectively.
-        """
-        self._action_shape = branched_action_space
-        self.action_lookup = self._create_lookup(self._action_shape)
-        self.action_space = spaces.Discrete(len(self.action_lookup))
-
-    @classmethod
-    def _create_lookup(self, branched_action_space):
-        """
-        Creates a Dict that maps discrete actions (scalars) to branched actions (lists).
-        Each key in the Dict maps to one unique set of branched actions, and each value
-        contains the List of branched actions.
-        """
-        possible_vals = [range(_num) for _num in branched_action_space]
-        all_actions = [list(_action) for _action in itertools.product(*possible_vals)]
-        # Dict should be faster than List for large action spaces
-        action_lookup = {
-            _scalar: _action for (_scalar, _action) in enumerate(all_actions)
-        }
-        return action_lookup
-
-    def lookup_action(self, action):
-        """
-        Convert a scalar discrete action into a unique set of branched actions.
-        :param: action: A scalar value representing one of the discrete actions.
-        :return: The List containing the branched actions.
-        """
-        return self.action_lookup[action]

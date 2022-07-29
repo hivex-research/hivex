@@ -23,6 +23,8 @@ import gym
 from gym import error, spaces
 from stable_baselines3.common.vec_env import VecEnv
 
+from Hivex_wrapper_utilities import *
+
 from mlagents_envs.environment import UnityEnvironment
 from mlagents_envs.base_env import ActionTuple
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps
@@ -47,56 +49,84 @@ class HivexException(error.Error):
 
 
 class HivexVecEnvWrapper(VecEnv):
-    """ """
+    """UnityEnvironment to baselines3 VecEnv wrapper class."""
 
     def __init__(
         self,
-        env: UnityEnvironment,
+        unity_env: UnityEnvironment,
         train_mode: bool = True,
         seed: Optional[int] = 0,
         environment_port: Optional[int] = None,
     ):
-        print("init env")
+        """Construct a HivexVecEnvWrapper environment.
+        
+        Attributes:
+            unity_env (UnityEnvironment): Unity environment.
+            train_mode (bool): Switch between train and inference.
+            seed (int): Seed for the environment.
+            environment_port (int): Environment port.
+        """
         self.counter = 0
+        """Episode counter."""
         self.train_mode = train_mode
+        """Train and inference mode."""
         self.allow_multiple_obs = True
+        """Whether multiple observations are allowed."""
         self.flattener = None
+        """Observation branch flattener."""
         self.visual_obs = None
+        """Whether visual observation(s) are present."""
+        self.env = unity_env
 
-        self.env = env
+        """Unity environment."""
         self.env.reset()
         self.name = list(self.env.behavior_specs.keys())[0]
+        """Behavior name."""
         decision_steps, _ = self.env.get_steps(self.name)
+        """Next non-terminal step(s)."""
         self.num_envs = len(decision_steps.agent_id)
+        """Number of environments."""
         self.group_spec = self.env.behavior_specs[self.name]
-
+        """Environment specs."""
         self.episode_steps = 0
+        """Episode step count."""
         self.episode = 0
+        """Episode count."""
         self.episode_rewards = np.zeros(self.num_envs)
+        """Total episodic reward."""
 
+        # Set action spaces
         # Set discrete action space
         if self.group_spec.action_spec.is_discrete():
             self.discrete_action_branch_count = (
                 self.group_spec.action_spec.discrete_size
             )
+            """Discrete action branch count."""
             self.discrete_action_branches = (
                 self.group_spec.action_spec.discrete_branches
             )
+            """Discrete action branch(es)."""
             self.flattener = ActionFlattener(self.discrete_action_branches)
+            """Action branch flattener."""
             self.action_size = self.group_spec.action_spec.discrete_size
+            """Action space size."""
             if self.discrete_action_branch_count == 1:
                 self.action_space = spaces.Discrete(self.discrete_action_branches[0])
+                """Action space."""
             else:
                 # TODO test multi discrete
                 self.action_space = spaces.MultiDiscrete(
                     self.discrete_action_branches[0]
                 )
+                """Discrete action space."""
         # Set continous action space
         # TODO test with continous actions
         elif self.group_spec.action_spec.is_continuous():
             self.action_size = self.group_spec.action_spec.continuous_size
+            """Continous action space size."""
             high = np.array([1] * self.group_spec.action_spec.continuous_size)
             self.action_space = spaces.Box(0.0, high, dtype=np.float32)
+            """Continous action space."""
         else:
             raise HivexException(
                 "The wrapper does not provide explicit support for both discrete "
@@ -109,15 +139,12 @@ class HivexVecEnvWrapper(VecEnv):
             shape=self.group_spec.observation_specs[0].shape,
             dtype=np.float32,
         )
+        """Observation space."""
 
         super().__init__(self.num_envs, self.observation_space, self.action_space)
 
-        """
-        actions = np.random.randint(self.action_space.n, size=self.num_envs)
-        obs, rewards, done = self.step(actions)
-        """
-
-        print("init env done")
+        # actions = np.random.randint(self.action_space.n, size=self.num_envs)
+        # obs, rewards, done = self.step(actions)
 
     def reset(self) -> VecEnvObs:
         """
@@ -128,7 +155,9 @@ class HivexVecEnvWrapper(VecEnv):
         be cancelled and step_wait() should not be called
         until step_async() is invoked again.
 
-        :return: observation
+        Returns:
+            A `VecEnvObs` namedtuple containing:
+            observation (VecEnvObs): Observations of all agent(s) in the form of `np.ndarray`, `Dict[str, np.ndarray]` or `Tuple[np.ndarray, ...]`.
         """
 
         # VecEnvObs = Union[np.ndarray, Dict[str, np.ndarray], Tuple[np.ndarray, ...]]
@@ -145,8 +174,14 @@ class HivexVecEnvWrapper(VecEnv):
         """
         Step the environments with the given action
 
-        :param actions: the action
-        :return: observation, reward, done, information
+        Args:
+            actions (np.ndarray): The action.
+        Returns:
+            A `VecEnvStepReturn` namedtuple containing:
+            observation (VecEnvObs): Observations of all agent(s).
+            reward (np.ndarray): Rewards of all agent(s).
+            done (np.ndarray): Wheter agent(s) are done or not in the form of `np.ndarray` of `bool`.
+            information (List[Dict]): Furhter information for each agent.
         """
         self.step_async(actions)
         return self.step_wait()
@@ -159,6 +194,9 @@ class HivexVecEnvWrapper(VecEnv):
 
         You should not call this if a step_async run is
         already pending.
+
+        Args:
+            actions (np.ndarray): Actions.
         """
 
         """if self.num_envs:
@@ -174,25 +212,31 @@ class HivexVecEnvWrapper(VecEnv):
         """
         Wait for the step taken with step_async().
 
-        :return: observation, reward, done, information
+        Returns:
+            A `VecEnvStepReturn` namedtuple containing:
+            observation (VecEnvObs): Observations of all agent(s).
+            reward (np.ndarray): Rewards of all agent(s).
+            done (np.ndarray): Wheter agent(s) are done or not in the form of `np.ndarray` of `bool`.
+            information (List[Dict]): Furhter information for each agent.
         """
-
-        # Tuple[VecEnvObs, np.ndarray, np.ndarray, List[Dict]]
         if self.flattener is not None:
             # Translate action into list
             actions = [self.flattener.lookup_action(action) for action in self.actions]
 
         actions = np.array(actions).reshape((len(actions), self.action_size))
 
+        # Construct an `ActionTuple` as this is the action format for the `UnityEnvironment` environment.
         action_tuple = ActionTuple()
         if self.group_spec.action_spec.is_continuous():
             action_tuple.add_continuous(actions)
         else:
             action_tuple.add_discrete(actions)
 
+        # Set action(s)
         self.env.set_actions(self.name, action_tuple)
-
+        # Step environment with new action(s)
         self.env.step()
+        # Return new state(s)
         decision_step, terminal_step = self.env.get_steps(self.name)
 
         if len(terminal_step) != 0:
@@ -202,14 +246,12 @@ class HivexVecEnvWrapper(VecEnv):
             self.episode += 1
             return self.single_step(terminal_step, terminal_step)
         else:
-            # print("decision", self.counter)
             self.counter += 1
             return self.single_step(decision_step, terminal_step)
 
     def close(self) -> None:
-        """
-        Clean up the environment's resources.
-        """
+        """Closes the environment."""
+        # Close the Unity environment
         self.env.close()
         pass
 
@@ -217,9 +259,11 @@ class HivexVecEnvWrapper(VecEnv):
         """
         Return attribute from vectorized environment.
 
-        :param attr_name: The name of the attribute whose value to return
-        :param indices: Indices of envs to get attribute from
-        :return: List of values of 'attr_name' in all environments
+        Args:
+            attr_name (str): The name of the attribute whose value to return.
+            indices (int): Indices of envs to get attribute from.
+        Returns:
+            attributes (List[Any]): List of values of 'attr_name' in all environments.
         """
         pass
 
@@ -229,10 +273,10 @@ class HivexVecEnvWrapper(VecEnv):
         """
         Set attribute inside vectorized environments.
 
-        :param attr_name: The name of attribute to assign new value
-        :param value: Value to assign to `attr_name`
-        :param indices: Indices of envs to assign value
-        :return:
+        Args:
+            attr_name (str): The name of attribute to assign new value.
+            value (Any): Value to assign to `attr_name`.
+            indices (VecEnvIndices): Indices of envs to assign value.
         """
         pass
 
@@ -246,11 +290,13 @@ class HivexVecEnvWrapper(VecEnv):
         """
         Call instance methods of vectorized environments.
 
-        :param method_name: The name of the environment method to invoke.
-        :param indices: Indices of envs whose method to call
-        :param method_args: Any positional arguments to provide in the call
-        :param method_kwargs: Any keyword arguments to provide in the call
-        :return: List of items returned by the environment's method call
+        Args:
+            method_name (str): The name of the environment method to invoke.            
+            method_args: Any positional arguments to provide in the call.
+            indices (VecEnvIndices): Indices of envs whose method to call.
+            method_kwargs: Any keyword arguments to provide in the call.
+        Returns:
+            item list (List[Any]): List of items returned by the environment's method call.
         """
         pass
 
@@ -260,11 +306,11 @@ class HivexVecEnvWrapper(VecEnv):
         """
         Check if environments are wrapped with a given wrapper.
 
-        :param method_name: The name of the environment method to invoke.
-        :param indices: Indices of envs whose method to call
-        :param method_args: Any positional arguments to provide in the call
-        :param method_kwargs: Any keyword arguments to provide in the call
-        :return: True if the env is wrapped, False otherwise, for each env queried.
+        Args:
+            wrapper_class (Type[gym.Wrapper]): Wrapper class.
+            indices (VecEnvIndices): Indices of envs whose method to call.
+        Returns:
+            bool list (List[bool]): True if the env is wrapped, False otherwise, for each env queried.
         """
         return [True] * self.num_envs
 
@@ -273,42 +319,51 @@ class HivexVecEnvWrapper(VecEnv):
         Sets the random seeds for all environments, based on a given seed.
         Each individual environment will still get its own seed, by incrementing the given seed.
 
-        :param seed: The random seed. May be None for completely random seeding.
-        :return: Returns a list containing the seeds for each individual env.
-            Note that all list elements may be None, if the env does not return anything when being seeded.
+        Note that all list elements may be None, if the env does not return anything when being seeded.
+
+        Args:
+            seed (int): The random seed. May be None for completely random seeding.
+        Returns:
+            seed list (List[int]): Returns a list containing the seeds for each individual env. 
         """
         pass
 
     def single_step(self, info: Union[DecisionSteps, TerminalSteps], terminal_steps):
+        """
+        Perform a single step for all agent(s).
+
+        Args:
+            info (int): The random seed. May be None for completely random seeding.
+            terminal_steps (List[bool]): Bool list whether terminal step is reached.
+        """
+
         if self.allow_multiple_obs:
+            # Check for visual observations
             visual_obs = self._get_vis_obs_list(info)
             visual_obs_list = []
             for obs in visual_obs:
                 visual_obs_list.append(self._preprocess_single(obs[0]))
             default_observation = visual_obs_list
+            # Add vector based observations
             if self._get_vec_obs_size() >= 1:
                 default_observation.append(self._get_vector_obs(info))
         else:
             if self._get_n_vis_obs() >= 1:
+                # visual observations
                 visual_obs = self._get_vis_obs_list(info)
                 default_observation = self._preprocess_single(visual_obs[0][0])
             else:
+                # vector observations
                 default_observation = self._get_vector_obs(info)
 
         if self._get_n_vis_obs() >= 1:
             visual_obs = self._get_vis_obs_list(info)
             self.visual_obs = self._preprocess_single(visual_obs[0][0])
 
-        # done = isinstance([info], TerminalSteps)
-
-        #
+        # check if environment is done
         dones = terminal_steps.interrupted
-        # print(dones)
-
         self.episode_rewards += info.reward
         self.episode_steps += 1
-
-        # print(self.episode_steps)
 
         if any(dones):
             print(f"Episode: {self.episode}")
@@ -329,12 +384,24 @@ class HivexVecEnvWrapper(VecEnv):
         return default_observation[0], info.reward, dones, d
 
     def _preprocess_single(self, single_visual_obs: np.ndarray) -> np.ndarray:
+        """Preprocess single visual observation.
+
+        Args:
+            single_visual_obs (np.ndarray): Single visual observation in the form of `np.ndarray`.
+        Returns:
+            single_visual_obs (np.ndarray): Processed single visual observation in the form of `np.ndarray`.
+        """
         if self.uint8_visual:
             return (255.0 * single_visual_obs).astype(np.uint8)
         else:
             return single_visual_obs
 
     def _get_n_vis_obs(self) -> int:
+        """Get the number of visual observations.
+
+        Returns:
+            visual observation count (int): Visual observation count value as `int`.
+        """
         result = 0
         for obs_spec in self.group_spec.observation_specs:
             if len(obs_spec.shape) == 3:
@@ -342,6 +409,11 @@ class HivexVecEnvWrapper(VecEnv):
         return result
 
     def _get_vis_obs_shape(self) -> List[Tuple]:
+        """Get the shape of the visual observation.
+
+        Returns:
+            visual observation shape (list(tuple)): Visual observation shape as a `List(Tuple)`.
+        """
         result: List[Tuple] = []
         for obs_spec in self.group_spec.observation_specs:
             if len(obs_spec.shape) == 3:
@@ -351,6 +423,13 @@ class HivexVecEnvWrapper(VecEnv):
     def _get_vis_obs_list(
         self, step_result: Union[DecisionSteps, TerminalSteps]
     ) -> List[np.ndarray]:
+        """Get visual observation list.
+
+        Args:
+            step_result (DecisionSteps/TerminalSteps): Decision or terminal step tuple (observation, reward, done, info).
+        Returns:
+            list of visual observations (list(np.ndarray)): List of visual observation in the form of `List(np.ndarray)`.
+        """
         result: List[np.ndarray] = []
         for obs in step_result.obs:
             if len(obs.shape) == 4:
@@ -360,6 +439,13 @@ class HivexVecEnvWrapper(VecEnv):
     def _get_vector_obs(
         self, step_result: Union[DecisionSteps, TerminalSteps]
     ) -> np.ndarray:
+        """Get vector observation.
+
+        Args:
+            step_result (DecisionSteps/TerminalSteps): Decision or terminal step tuple (observation, reward, done, info).
+        Returns:
+            vector observations (np.ndarray): Vector observation in the form of `np.ndarray`.
+        """
         result: List[np.ndarray] = []
         for obs in step_result.obs:
             if len(obs.shape) == 2:
@@ -367,47 +453,13 @@ class HivexVecEnvWrapper(VecEnv):
         return np.concatenate(result, axis=1)
 
     def _get_vec_obs_size(self) -> int:
+        """Get vector observation size.
+
+        Returns:
+            vector observations size (int): Vector observation size in the form of `int`.
+        """
         result = 0
         for obs_spec in self.group_spec.observation_specs:
             if len(obs_spec.shape) == 1:
                 result += obs_spec.shape[0]
         return result
-
-
-class ActionFlattener:
-    """
-    Flattens branched discrete action spaces into single-branch discrete action spaces.
-    """
-
-    def __init__(self, branched_action_space):
-        """
-        Initialize the flattener.
-        :param branched_action_space: A List containing the sizes of each branch of the action
-        space, e.g. [2,3,3] for three branches with size 2, 3, and 3 respectively.
-        """
-        self._action_shape = branched_action_space
-        self.action_lookup = self._create_lookup(self._action_shape)
-        self.action_space = spaces.Discrete(len(self.action_lookup))
-
-    @classmethod
-    def _create_lookup(self, branched_action_space):
-        """
-        Creates a Dict that maps discrete actions (scalars) to branched actions (lists).
-        Each key in the Dict maps to one unique set of branched actions, and each value
-        contains the List of branched actions.
-        """
-        possible_vals = [range(_num) for _num in branched_action_space]
-        all_actions = [list(_action) for _action in itertools.product(*possible_vals)]
-        # Dict should be faster than List for large action spaces
-        action_lookup = {
-            _scalar: _action for (_scalar, _action) in enumerate(all_actions)
-        }
-        return action_lookup
-
-    def lookup_action(self, action):
-        """
-        Convert a scalar discrete action into a unique set of branched actions.
-        :param: action: A scalar value representing one of the discrete actions.
-        :return: The List containing the branched actions.
-        """
-        return self.action_lookup[action]

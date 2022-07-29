@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.9.2" />
+<title>hivex.Hivex_pettingzoo_ParallelEnv_wrapper API documentation</title>
+<meta name="description" content="HiveX UnityEnvironment to pettingzoo ParallelEnv wrapper." />
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/sanitize.min.css" integrity="sha256-PK9q560IAAa6WVRRh76LtCaI8pjTJ2z11v0miyNNjrs=" crossorigin>
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/typography.min.css" integrity="sha256-7l/o7C8jubJiy74VsKTidCy1yBkRtiUGbVkYBylBqUg=" crossorigin>
+<link rel="stylesheet preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/styles/github.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:30px;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#e82}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900}pre code{background:#f8f8f8;font-size:.8em;line-height:1.4em}code{background:#f2f2f1;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#f8f8f8;border:0;border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0;padding:1ex}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-weight:bold;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.item .name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/highlight.min.js" integrity="sha256-Uv3H6lx7dJmRfRvH8TH6kJD1TSK1aFcwgx+mdg3epi8=" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => hljs.initHighlighting())</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>hivex.Hivex_pettingzoo_ParallelEnv_wrapper</code></h1>
+</header>
+<section id="section-intro">
+<p>HiveX UnityEnvironment to pettingzoo ParallelEnv wrapper.</p>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python"># Copyright 2022 The HiveX Authors. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the &#34;License&#34;);
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an &#34;AS IS&#34; BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or  implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ============================================================================
+&#34;&#34;&#34;HiveX UnityEnvironment to pettingzoo ParallelEnv wrapper.&#34;&#34;&#34;
+
+from Hivex_wrapper_utilities import *
+from pettingzoo.utils.env import ParallelEnv
+from mlagents_envs.environment import UnityEnvironment
+
+from abc import ABC, abstractmethod
+
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple, TypeVar
+from gym import spaces
+import gym
+import numpy as np
+from typing import Union
+
+from mlagents_envs.base_env import (
+    DecisionSteps,
+    TerminalSteps,
+    ActionTuple,
+)
+
+from mlagents_envs import logging_util
+
+logger = logging_util.get_logger(__name__)
+
+ObsType = TypeVar(&#34;ObsType&#34;)
+ActionType = TypeVar(&#34;ActionType&#34;)
+AgentID = str
+
+ObsDict = Dict[AgentID, ObsType]
+ActionDict = Dict[AgentID, ActionType]
+
+PLAYER_STR_FORMAT = &#34;player_{index}&#34;
+
+
+class HivexParallelEnvWrapper(ParallelEnv):
+    &#34;&#34;&#34;
+    The Parallel environment steps every live agent at once. If you are unsure if you
+    have implemented a ParallelEnv correctly, try running the `parallel_api_test` in
+    the Developer documentation on the website.
+    &#34;&#34;&#34;
+
+    def __init__(self, unity_env: UnityEnvironment, max_cycles: int):
+        # self.env_config = config_dict.ConfigDict(env_config)
+        self.max_cycles = max_cycles
+
+        self._env = unity_env
+        self._env.reset()
+
+        self.name = list(self._env.behavior_specs.keys())[0]
+
+        self.group_spec = self._env.behavior_specs[self.name]
+        self.continuous_size = self.group_spec.action_spec.continuous_size
+        self.discrete_size = self.group_spec.action_spec.discrete_size
+        self.discrete_branches = self.group_spec.action_spec.discrete_branches
+
+        decision_steps, _ = self._env.get_steps(self.name)
+        self._num_players = len(decision_steps.agent_id)
+        self.possible_agents = [
+            PLAYER_STR_FORMAT.format(index=index) for index in range(self._num_players)
+        ]
+        self.agents = self.possible_agents
+
+        flatten_branched = True
+
+        # Set action spaces
+        # Set discrete action space
+        if self.group_spec.action_spec.is_discrete():
+            self.action_size = self.group_spec.action_spec.discrete_size
+            branches = self.group_spec.action_spec.discrete_branches
+            if self.group_spec.action_spec.discrete_size == 1:
+                self.action_spaces = {
+                    self.possible_agents[i]: spaces.Discrete(branches[0])
+                    for i in range(self._num_players)
+                }
+            else:
+                if flatten_branched:
+                    self._flattener = ActionFlattener(branches)
+                    self.action_spaces = {
+                        self.possible_agents[i]: self._flattener.action_space
+                        for i in range(self._num_players)
+                    }
+                else:
+                    self.action_spaces = {
+                        self.possible_agents[i]: spaces.MultiDiscrete(branches)
+                        for i in range(self._num_players)
+                    }
+
+        # Set continous action space
+        # TODO test with continous actions
+        elif self.group_spec.action_spec.is_continuous():
+            if flatten_branched:
+                logger.warning(
+                    &#34;The environment has a non-discrete action space. It will &#34;
+                    &#34;not be flattened.&#34;
+                )
+
+            self.action_size = self.group_spec.action_spec.continuous_size
+            high = np.array([1] * self.group_spec.action_spec.continuous_size)
+            self.action_spaces = spaces.Box(0.0, high, dtype=np.float32)
+        else:
+            raise HivexUnityGymException(
+                &#34;The gym wrapper does not provide explicit support for both discrete &#34;
+                &#34;and continuous actions.&#34;
+            )
+
+        # TODO
+        uint8_visual = False
+        self._allow_multiple_obs = False
+
+        # Set observations space
+        list_spaces: List[gym.Space] = []
+        shapes = self._get_vis_obs_shape()
+        for shape in shapes:
+            if uint8_visual:
+                list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
+            else:
+                list_spaces.append(spaces.Box(0, 1, dtype=np.float32, shape=shape))
+        if self._get_vec_obs_size() &gt; 0:
+            # vector observation is last
+            high = np.array([np.inf] * self._get_vec_obs_size())
+            list_spaces = {
+                self.possible_agents[i]: spaces.Box(-high, high, dtype=np.float32)
+                for i in range(self._num_players)
+            }
+        if self._allow_multiple_obs:
+            self.observation_spaces = {
+                self.possible_agents[i]: spaces.Tuple(list_spaces)
+                for i in range(self._num_players)
+            }
+        else:
+            self.observation_spaces = list_spaces  # only return the first one
+
+        # self.observation_space: Optional[gym.spaces.Space] = None,
+        # self.action_space: Optional[gym.spaces.Space] = None,
+
+    def reset(
+        self,
+        seed: Optional[int] = 0,
+        return_info: bool = False,
+        options: Optional[dict] = None,
+    ) -&gt; ObsDict:
+        &#34;&#34;&#34;
+        Resets the environment and returns a dictionary of observations (keyed by the agent name)
+        &#34;&#34;&#34;
+        self._env.reset()
+        self.behavior_name = list(self._env.behavior_specs)[0]
+        # ObsDict = Dict[AgentID, ObsType]
+        decision_steps, terminal_steps = self._env.get_steps(self.behavior_name)
+
+        observations = {}
+        for index, observation in enumerate(decision_steps.obs[0]):
+
+            observations[PLAYER_STR_FORMAT.format(index=index)] = observation
+        return observations
+
+    def step(
+        self, actions: ActionDict
+    ) -&gt; Tuple[ObsDict, Dict[str, float], Dict[str, bool], Dict[str, dict]]:
+        &#34;&#34;&#34;
+        receives a dictionary of actions keyed by the agent name.
+        Returns the
+        observation dictionary,
+        reward dictionary,
+        done dictionary,
+        and info dictionary,
+        where each dictionary is keyed by the agent.
+        &#34;&#34;&#34;
+
+        decision_steps, terminal_steps = self._env.get_steps(self.behavior_name)
+
+        observations = {}
+        for index, observation in enumerate(decision_steps.obs[0]):
+            observations[PLAYER_STR_FORMAT.format(index=index)] = observation
+
+        rewards = {}
+        for index, reward in enumerate(decision_steps.reward):
+            rewards[PLAYER_STR_FORMAT.format(index=index)] = reward
+
+        dones = {}
+        if len(terminal_steps.interrupted) != 0:
+            for index, done in enumerate(terminal_steps.interrupted):
+
+                dones[PLAYER_STR_FORMAT.format(index=index)] = done
+        else:
+            for index, done in enumerate(self.possible_agents):
+
+                dones[PLAYER_STR_FORMAT.format(index=index)] = False
+
+        infos = {}
+        if len(terminal_steps.interrupted) != 0:
+            for index, info in enumerate(terminal_steps):
+                infos[PLAYER_STR_FORMAT.format(index=index)] = info
+        else:
+            for index, info in enumerate(decision_steps):
+                infos[PLAYER_STR_FORMAT.format(index=index)] = info
+
+        _continuous = np.random.uniform(
+            low=-1.0, high=1.0, size=(self.num_agents, self.continuous_size)
+        )
+        _discrete = np.zeros((self.num_agents, self.discrete_size), dtype=np.int32)
+
+        if self.discrete_size &gt; 0:
+            _discrete = np.array([[actions[agent]] for agent in self.possible_agents])
+
+        actions = ActionTuple(continuous=_continuous, discrete=_discrete)
+
+        self._env.set_actions(self.name, actions)
+
+        self._env.step()
+
+        return (observations, rewards, dones, infos)
+
+    def render(self, mode=&#34;human&#34;) -&gt; None:
+        &#34;&#34;&#34;
+        Displays a rendered frame from the environment, if supported.
+        Alternate render modes in the default environments are `&#39;rgb_array&#39;`
+        which returns a numpy array and is supported by all environments outside
+        of classic, and `&#39;ansi&#39;` which returns the strings printed
+        (specific to classic environments).
+        &#34;&#34;&#34;
+        raise NotImplementedError
+
+    def close(self):
+        &#34;&#34;&#34;
+        Closes the rendering window.
+        &#34;&#34;&#34;
+        pass
+
+    def state(self) -&gt; np.ndarray:
+        &#34;&#34;&#34;
+        State returns a global view of the environment appropriate for
+        centralized training decentralized execution methods like QMIX
+        &#34;&#34;&#34;
+        raise NotImplementedError(
+            &#34;state() method has not been implemented in the environment {}.&#34;.format(
+                self.metadata.get(&#34;name&#34;, self.__class__.__name__)
+            )
+        )
+
+    def observation_space(self, agent: AgentID) -&gt; gym.Space:
+        &#34;&#34;&#34;
+        Takes in agent and returns the observation space for that agent.
+        MUST return the same value for the same agent name
+        Default implementation is to return the observation_spaces dict
+        &#34;&#34;&#34;
+        # warnings.warn(&#34;Your environment should override the observation_space function. Attempting to use the observation_spaces dict attribute.&#34;)
+        return self.observation_spaces[agent]
+
+    def action_space(self, agent: AgentID) -&gt; gym.Space:
+        &#34;&#34;&#34;
+        Takes in agent and returns the action space for that agent.
+        MUST return the same value for the same agent name
+        Default implementation is to return the action_spaces dict
+        &#34;&#34;&#34;
+        # warnings.warn(&#34;Your environment should override the action_space function. Attempting to use the action_spaces dict attribute.&#34;)
+        return self.action_spaces[agent]
+
+    @property
+    def num_agents(self) -&gt; int:
+        return len(self.agents)
+
+    @property
+    def max_num_agents(self) -&gt; int:
+        return len(self.possible_agents)
+
+    def __str__(self) -&gt; str:
+        &#34;&#34;&#34;
+        returns a name which looks like: &#34;space_invaders_v1&#34; by default
+        &#34;&#34;&#34;
+        if hasattr(self, &#34;metadata&#34;):
+            return self.metadata.get(&#34;name&#34;, self.__class__.__name__)
+        else:
+            return self.__class__.__name__
+
+    @property
+    def unwrapped(self) -&gt; ParallelEnv:
+        return self
+
+    def _get_vis_obs_list(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; List[np.ndarray]:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 4:
+                result.append(obs)
+        return result
+
+    def _get_vector_obs(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; np.ndarray:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 2:
+                result.append(obs)
+        return np.concatenate(result, axis=1)
+
+    def _get_vec_obs_size(self) -&gt; int:
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 1:
+                result += obs_spec.shape[0]
+        return result
+
+    def _get_vis_obs_shape(self) -&gt; List[Tuple]:
+        result: List[Tuple] = []
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result.append(obs_spec.shape)
+        return result
+
+
+class _ActionTupleBase(ABC):
+    &#34;&#34;&#34;
+    An object whose fields correspond to action data of continuous and discrete
+    spaces. Dimensions are of (n_agents, continuous_size) and (n_agents, discrete_size),
+    respectively. Note, this also holds when continuous or discrete size is
+    zero.
+    &#34;&#34;&#34;
+
+    def __init__(
+        self,
+        continuous: Optional[np.ndarray] = None,
+        discrete: Optional[np.ndarray] = None,
+    ):
+        self._continuous: Optional[np.ndarray] = None
+        self._discrete: Optional[np.ndarray] = None
+        if continuous is not None:
+            self.add_continuous(continuous)
+        if discrete is not None:
+            self.add_discrete(discrete)
+
+    @property
+    def continuous(self) -&gt; np.ndarray:
+        return self._continuous
+
+    @property
+    def discrete(self) -&gt; np.ndarray:
+        return self._discrete
+
+    def add_continuous(self, continuous: np.ndarray) -&gt; None:
+        if continuous.dtype != np.float32:
+            continuous = continuous.astype(np.float32, copy=False)
+        if self._discrete is None:
+            self._discrete = np.zeros(
+                (continuous.shape[0], 0), dtype=self.discrete_dtype
+            )
+        self._continuous = continuous
+
+    def add_discrete(self, discrete: np.ndarray) -&gt; None:
+        if discrete.dtype != self.discrete_dtype:
+            discrete = discrete.astype(self.discrete_dtype, copy=False)
+        if self._continuous is None:
+            self._continuous = np.zeros((discrete.shape[0], 0), dtype=np.float32)
+        self._discrete = discrete
+
+    @property
+    @abstractmethod
+    def discrete_dtype(self) -&gt; np.dtype:
+        pass
+
+
+class ActionTuple(_ActionTupleBase):
+    &#34;&#34;&#34;
+    An object whose fields correspond to actions of different types.
+    Continuous and discrete actions are numpy arrays of type float32 and
+    int32, respectively and are type checked on construction.
+    Dimensions are of (n_agents, continuous_size) and (n_agents, discrete_size),
+    respectively. Note, this also holds when continuous or discrete size is
+    zero.
+    &#34;&#34;&#34;
+
+    @property
+    def discrete_dtype(self) -&gt; np.dtype:
+        &#34;&#34;&#34;
+        The dtype of a discrete action.
+        &#34;&#34;&#34;
+        return np.int32</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.ActionTuple"><code class="flex name class">
+<span>class <span class="ident">ActionTuple</span></span>
+<span>(</span><span>continuous: Optional[numpy.ndarray] = None, discrete: Optional[numpy.ndarray] = None)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>An object whose fields correspond to actions of different types.
+Continuous and discrete actions are numpy arrays of type float32 and
+int32, respectively and are type checked on construction.
+Dimensions are of (n_agents, continuous_size) and (n_agents, discrete_size),
+respectively. Note, this also holds when continuous or discrete size is
+zero.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class ActionTuple(_ActionTupleBase):
+    &#34;&#34;&#34;
+    An object whose fields correspond to actions of different types.
+    Continuous and discrete actions are numpy arrays of type float32 and
+    int32, respectively and are type checked on construction.
+    Dimensions are of (n_agents, continuous_size) and (n_agents, discrete_size),
+    respectively. Note, this also holds when continuous or discrete size is
+    zero.
+    &#34;&#34;&#34;
+
+    @property
+    def discrete_dtype(self) -&gt; np.dtype:
+        &#34;&#34;&#34;
+        The dtype of a discrete action.
+        &#34;&#34;&#34;
+        return np.int32</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>hivex.Hivex_pettingzoo_ParallelEnv_wrapper._ActionTupleBase</li>
+<li>abc.ABC</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.ActionTuple.discrete_dtype"><code class="name">var <span class="ident">discrete_dtype</span> : numpy.dtype</code></dt>
+<dd>
+<div class="desc"><p>The dtype of a discrete action.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def discrete_dtype(self) -&gt; np.dtype:
+    &#34;&#34;&#34;
+    The dtype of a discrete action.
+    &#34;&#34;&#34;
+    return np.int32</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper"><code class="flex name class">
+<span>class <span class="ident">HivexParallelEnvWrapper</span></span>
+<span>(</span><span>unity_env: mlagents_envs.environment.UnityEnvironment, max_cycles: int)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>The Parallel environment steps every live agent at once. If you are unsure if you
+have implemented a ParallelEnv correctly, try running the <code>parallel_api_test</code> in
+the Developer documentation on the website.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class HivexParallelEnvWrapper(ParallelEnv):
+    &#34;&#34;&#34;
+    The Parallel environment steps every live agent at once. If you are unsure if you
+    have implemented a ParallelEnv correctly, try running the `parallel_api_test` in
+    the Developer documentation on the website.
+    &#34;&#34;&#34;
+
+    def __init__(self, unity_env: UnityEnvironment, max_cycles: int):
+        # self.env_config = config_dict.ConfigDict(env_config)
+        self.max_cycles = max_cycles
+
+        self._env = unity_env
+        self._env.reset()
+
+        self.name = list(self._env.behavior_specs.keys())[0]
+
+        self.group_spec = self._env.behavior_specs[self.name]
+        self.continuous_size = self.group_spec.action_spec.continuous_size
+        self.discrete_size = self.group_spec.action_spec.discrete_size
+        self.discrete_branches = self.group_spec.action_spec.discrete_branches
+
+        decision_steps, _ = self._env.get_steps(self.name)
+        self._num_players = len(decision_steps.agent_id)
+        self.possible_agents = [
+            PLAYER_STR_FORMAT.format(index=index) for index in range(self._num_players)
+        ]
+        self.agents = self.possible_agents
+
+        flatten_branched = True
+
+        # Set action spaces
+        # Set discrete action space
+        if self.group_spec.action_spec.is_discrete():
+            self.action_size = self.group_spec.action_spec.discrete_size
+            branches = self.group_spec.action_spec.discrete_branches
+            if self.group_spec.action_spec.discrete_size == 1:
+                self.action_spaces = {
+                    self.possible_agents[i]: spaces.Discrete(branches[0])
+                    for i in range(self._num_players)
+                }
+            else:
+                if flatten_branched:
+                    self._flattener = ActionFlattener(branches)
+                    self.action_spaces = {
+                        self.possible_agents[i]: self._flattener.action_space
+                        for i in range(self._num_players)
+                    }
+                else:
+                    self.action_spaces = {
+                        self.possible_agents[i]: spaces.MultiDiscrete(branches)
+                        for i in range(self._num_players)
+                    }
+
+        # Set continous action space
+        # TODO test with continous actions
+        elif self.group_spec.action_spec.is_continuous():
+            if flatten_branched:
+                logger.warning(
+                    &#34;The environment has a non-discrete action space. It will &#34;
+                    &#34;not be flattened.&#34;
+                )
+
+            self.action_size = self.group_spec.action_spec.continuous_size
+            high = np.array([1] * self.group_spec.action_spec.continuous_size)
+            self.action_spaces = spaces.Box(0.0, high, dtype=np.float32)
+        else:
+            raise HivexUnityGymException(
+                &#34;The gym wrapper does not provide explicit support for both discrete &#34;
+                &#34;and continuous actions.&#34;
+            )
+
+        # TODO
+        uint8_visual = False
+        self._allow_multiple_obs = False
+
+        # Set observations space
+        list_spaces: List[gym.Space] = []
+        shapes = self._get_vis_obs_shape()
+        for shape in shapes:
+            if uint8_visual:
+                list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
+            else:
+                list_spaces.append(spaces.Box(0, 1, dtype=np.float32, shape=shape))
+        if self._get_vec_obs_size() &gt; 0:
+            # vector observation is last
+            high = np.array([np.inf] * self._get_vec_obs_size())
+            list_spaces = {
+                self.possible_agents[i]: spaces.Box(-high, high, dtype=np.float32)
+                for i in range(self._num_players)
+            }
+        if self._allow_multiple_obs:
+            self.observation_spaces = {
+                self.possible_agents[i]: spaces.Tuple(list_spaces)
+                for i in range(self._num_players)
+            }
+        else:
+            self.observation_spaces = list_spaces  # only return the first one
+
+        # self.observation_space: Optional[gym.spaces.Space] = None,
+        # self.action_space: Optional[gym.spaces.Space] = None,
+
+    def reset(
+        self,
+        seed: Optional[int] = 0,
+        return_info: bool = False,
+        options: Optional[dict] = None,
+    ) -&gt; ObsDict:
+        &#34;&#34;&#34;
+        Resets the environment and returns a dictionary of observations (keyed by the agent name)
+        &#34;&#34;&#34;
+        self._env.reset()
+        self.behavior_name = list(self._env.behavior_specs)[0]
+        # ObsDict = Dict[AgentID, ObsType]
+        decision_steps, terminal_steps = self._env.get_steps(self.behavior_name)
+
+        observations = {}
+        for index, observation in enumerate(decision_steps.obs[0]):
+
+            observations[PLAYER_STR_FORMAT.format(index=index)] = observation
+        return observations
+
+    def step(
+        self, actions: ActionDict
+    ) -&gt; Tuple[ObsDict, Dict[str, float], Dict[str, bool], Dict[str, dict]]:
+        &#34;&#34;&#34;
+        receives a dictionary of actions keyed by the agent name.
+        Returns the
+        observation dictionary,
+        reward dictionary,
+        done dictionary,
+        and info dictionary,
+        where each dictionary is keyed by the agent.
+        &#34;&#34;&#34;
+
+        decision_steps, terminal_steps = self._env.get_steps(self.behavior_name)
+
+        observations = {}
+        for index, observation in enumerate(decision_steps.obs[0]):
+            observations[PLAYER_STR_FORMAT.format(index=index)] = observation
+
+        rewards = {}
+        for index, reward in enumerate(decision_steps.reward):
+            rewards[PLAYER_STR_FORMAT.format(index=index)] = reward
+
+        dones = {}
+        if len(terminal_steps.interrupted) != 0:
+            for index, done in enumerate(terminal_steps.interrupted):
+
+                dones[PLAYER_STR_FORMAT.format(index=index)] = done
+        else:
+            for index, done in enumerate(self.possible_agents):
+
+                dones[PLAYER_STR_FORMAT.format(index=index)] = False
+
+        infos = {}
+        if len(terminal_steps.interrupted) != 0:
+            for index, info in enumerate(terminal_steps):
+                infos[PLAYER_STR_FORMAT.format(index=index)] = info
+        else:
+            for index, info in enumerate(decision_steps):
+                infos[PLAYER_STR_FORMAT.format(index=index)] = info
+
+        _continuous = np.random.uniform(
+            low=-1.0, high=1.0, size=(self.num_agents, self.continuous_size)
+        )
+        _discrete = np.zeros((self.num_agents, self.discrete_size), dtype=np.int32)
+
+        if self.discrete_size &gt; 0:
+            _discrete = np.array([[actions[agent]] for agent in self.possible_agents])
+
+        actions = ActionTuple(continuous=_continuous, discrete=_discrete)
+
+        self._env.set_actions(self.name, actions)
+
+        self._env.step()
+
+        return (observations, rewards, dones, infos)
+
+    def render(self, mode=&#34;human&#34;) -&gt; None:
+        &#34;&#34;&#34;
+        Displays a rendered frame from the environment, if supported.
+        Alternate render modes in the default environments are `&#39;rgb_array&#39;`
+        which returns a numpy array and is supported by all environments outside
+        of classic, and `&#39;ansi&#39;` which returns the strings printed
+        (specific to classic environments).
+        &#34;&#34;&#34;
+        raise NotImplementedError
+
+    def close(self):
+        &#34;&#34;&#34;
+        Closes the rendering window.
+        &#34;&#34;&#34;
+        pass
+
+    def state(self) -&gt; np.ndarray:
+        &#34;&#34;&#34;
+        State returns a global view of the environment appropriate for
+        centralized training decentralized execution methods like QMIX
+        &#34;&#34;&#34;
+        raise NotImplementedError(
+            &#34;state() method has not been implemented in the environment {}.&#34;.format(
+                self.metadata.get(&#34;name&#34;, self.__class__.__name__)
+            )
+        )
+
+    def observation_space(self, agent: AgentID) -&gt; gym.Space:
+        &#34;&#34;&#34;
+        Takes in agent and returns the observation space for that agent.
+        MUST return the same value for the same agent name
+        Default implementation is to return the observation_spaces dict
+        &#34;&#34;&#34;
+        # warnings.warn(&#34;Your environment should override the observation_space function. Attempting to use the observation_spaces dict attribute.&#34;)
+        return self.observation_spaces[agent]
+
+    def action_space(self, agent: AgentID) -&gt; gym.Space:
+        &#34;&#34;&#34;
+        Takes in agent and returns the action space for that agent.
+        MUST return the same value for the same agent name
+        Default implementation is to return the action_spaces dict
+        &#34;&#34;&#34;
+        # warnings.warn(&#34;Your environment should override the action_space function. Attempting to use the action_spaces dict attribute.&#34;)
+        return self.action_spaces[agent]
+
+    @property
+    def num_agents(self) -&gt; int:
+        return len(self.agents)
+
+    @property
+    def max_num_agents(self) -&gt; int:
+        return len(self.possible_agents)
+
+    def __str__(self) -&gt; str:
+        &#34;&#34;&#34;
+        returns a name which looks like: &#34;space_invaders_v1&#34; by default
+        &#34;&#34;&#34;
+        if hasattr(self, &#34;metadata&#34;):
+            return self.metadata.get(&#34;name&#34;, self.__class__.__name__)
+        else:
+            return self.__class__.__name__
+
+    @property
+    def unwrapped(self) -&gt; ParallelEnv:
+        return self
+
+    def _get_vis_obs_list(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; List[np.ndarray]:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 4:
+                result.append(obs)
+        return result
+
+    def _get_vector_obs(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; np.ndarray:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 2:
+                result.append(obs)
+        return np.concatenate(result, axis=1)
+
+    def _get_vec_obs_size(self) -&gt; int:
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 1:
+                result += obs_spec.shape[0]
+        return result
+
+    def _get_vis_obs_shape(self) -&gt; List[Tuple]:
+        result: List[Tuple] = []
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result.append(obs_spec.shape)
+        return result</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>pettingzoo.utils.env.ParallelEnv</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.max_num_agents"><code class="name">var <span class="ident">max_num_agents</span> : int</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def max_num_agents(self) -&gt; int:
+    return len(self.possible_agents)</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.num_agents"><code class="name">var <span class="ident">num_agents</span> : int</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def num_agents(self) -&gt; int:
+    return len(self.agents)</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.unwrapped"><code class="name">var <span class="ident">unwrapped</span> : pettingzoo.utils.env.ParallelEnv</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def unwrapped(self) -&gt; ParallelEnv:
+    return self</code></pre>
+</details>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.action_space"><code class="name flex">
+<span>def <span class="ident">action_space</span></span>(<span>self, agent: str) ‑> gym.spaces.space.Space</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Takes in agent and returns the action space for that agent.
+MUST return the same value for the same agent name
+Default implementation is to return the action_spaces dict</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def action_space(self, agent: AgentID) -&gt; gym.Space:
+    &#34;&#34;&#34;
+    Takes in agent and returns the action space for that agent.
+    MUST return the same value for the same agent name
+    Default implementation is to return the action_spaces dict
+    &#34;&#34;&#34;
+    # warnings.warn(&#34;Your environment should override the action_space function. Attempting to use the action_spaces dict attribute.&#34;)
+    return self.action_spaces[agent]</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.close"><code class="name flex">
+<span>def <span class="ident">close</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Closes the rendering window.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def close(self):
+    &#34;&#34;&#34;
+    Closes the rendering window.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.observation_space"><code class="name flex">
+<span>def <span class="ident">observation_space</span></span>(<span>self, agent: str) ‑> gym.spaces.space.Space</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Takes in agent and returns the observation space for that agent.
+MUST return the same value for the same agent name
+Default implementation is to return the observation_spaces dict</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def observation_space(self, agent: AgentID) -&gt; gym.Space:
+    &#34;&#34;&#34;
+    Takes in agent and returns the observation space for that agent.
+    MUST return the same value for the same agent name
+    Default implementation is to return the observation_spaces dict
+    &#34;&#34;&#34;
+    # warnings.warn(&#34;Your environment should override the observation_space function. Attempting to use the observation_spaces dict attribute.&#34;)
+    return self.observation_spaces[agent]</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.render"><code class="name flex">
+<span>def <span class="ident">render</span></span>(<span>self, mode='human') ‑> NoneType</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Displays a rendered frame from the environment, if supported.
+Alternate render modes in the default environments are <code>'rgb_array'</code>
+which returns a numpy array and is supported by all environments outside
+of classic, and <code>'ansi'</code> which returns the strings printed
+(specific to classic environments).</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def render(self, mode=&#34;human&#34;) -&gt; None:
+    &#34;&#34;&#34;
+    Displays a rendered frame from the environment, if supported.
+    Alternate render modes in the default environments are `&#39;rgb_array&#39;`
+    which returns a numpy array and is supported by all environments outside
+    of classic, and `&#39;ansi&#39;` which returns the strings printed
+    (specific to classic environments).
+    &#34;&#34;&#34;
+    raise NotImplementedError</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.reset"><code class="name flex">
+<span>def <span class="ident">reset</span></span>(<span>self, seed: Optional[int] = 0, return_info: bool = False, options: Optional[dict] = None) ‑> Dict[str, ~ObsType]</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Resets the environment and returns a dictionary of observations (keyed by the agent name)</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def reset(
+    self,
+    seed: Optional[int] = 0,
+    return_info: bool = False,
+    options: Optional[dict] = None,
+) -&gt; ObsDict:
+    &#34;&#34;&#34;
+    Resets the environment and returns a dictionary of observations (keyed by the agent name)
+    &#34;&#34;&#34;
+    self._env.reset()
+    self.behavior_name = list(self._env.behavior_specs)[0]
+    # ObsDict = Dict[AgentID, ObsType]
+    decision_steps, terminal_steps = self._env.get_steps(self.behavior_name)
+
+    observations = {}
+    for index, observation in enumerate(decision_steps.obs[0]):
+
+        observations[PLAYER_STR_FORMAT.format(index=index)] = observation
+    return observations</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.state"><code class="name flex">
+<span>def <span class="ident">state</span></span>(<span>self) ‑> numpy.ndarray</span>
+</code></dt>
+<dd>
+<div class="desc"><p>State returns a global view of the environment appropriate for
+centralized training decentralized execution methods like QMIX</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def state(self) -&gt; np.ndarray:
+    &#34;&#34;&#34;
+    State returns a global view of the environment appropriate for
+    centralized training decentralized execution methods like QMIX
+    &#34;&#34;&#34;
+    raise NotImplementedError(
+        &#34;state() method has not been implemented in the environment {}.&#34;.format(
+            self.metadata.get(&#34;name&#34;, self.__class__.__name__)
+        )
+    )</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.step"><code class="name flex">
+<span>def <span class="ident">step</span></span>(<span>self, actions: Dict[str, ~ActionType]) ‑> Tuple[Dict[str, ~ObsType], Dict[str, float], Dict[str, bool], Dict[str, dict]]</span>
+</code></dt>
+<dd>
+<div class="desc"><p>receives a dictionary of actions keyed by the agent name.
+Returns the
+observation dictionary,
+reward dictionary,
+done dictionary,
+and info dictionary,
+where each dictionary is keyed by the agent.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def step(
+    self, actions: ActionDict
+) -&gt; Tuple[ObsDict, Dict[str, float], Dict[str, bool], Dict[str, dict]]:
+    &#34;&#34;&#34;
+    receives a dictionary of actions keyed by the agent name.
+    Returns the
+    observation dictionary,
+    reward dictionary,
+    done dictionary,
+    and info dictionary,
+    where each dictionary is keyed by the agent.
+    &#34;&#34;&#34;
+
+    decision_steps, terminal_steps = self._env.get_steps(self.behavior_name)
+
+    observations = {}
+    for index, observation in enumerate(decision_steps.obs[0]):
+        observations[PLAYER_STR_FORMAT.format(index=index)] = observation
+
+    rewards = {}
+    for index, reward in enumerate(decision_steps.reward):
+        rewards[PLAYER_STR_FORMAT.format(index=index)] = reward
+
+    dones = {}
+    if len(terminal_steps.interrupted) != 0:
+        for index, done in enumerate(terminal_steps.interrupted):
+
+            dones[PLAYER_STR_FORMAT.format(index=index)] = done
+    else:
+        for index, done in enumerate(self.possible_agents):
+
+            dones[PLAYER_STR_FORMAT.format(index=index)] = False
+
+    infos = {}
+    if len(terminal_steps.interrupted) != 0:
+        for index, info in enumerate(terminal_steps):
+            infos[PLAYER_STR_FORMAT.format(index=index)] = info
+    else:
+        for index, info in enumerate(decision_steps):
+            infos[PLAYER_STR_FORMAT.format(index=index)] = info
+
+    _continuous = np.random.uniform(
+        low=-1.0, high=1.0, size=(self.num_agents, self.continuous_size)
+    )
+    _discrete = np.zeros((self.num_agents, self.discrete_size), dtype=np.int32)
+
+    if self.discrete_size &gt; 0:
+        _discrete = np.array([[actions[agent]] for agent in self.possible_agents])
+
+    actions = ActionTuple(continuous=_continuous, discrete=_discrete)
+
+    self._env.set_actions(self.name, actions)
+
+    self._env.step()
+
+    return (observations, rewards, dones, infos)</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="hivex" href="index.html">hivex</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.ActionTuple" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.ActionTuple">ActionTuple</a></code></h4>
+<ul class="">
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.ActionTuple.discrete_dtype" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.ActionTuple.discrete_dtype">discrete_dtype</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper">HivexParallelEnvWrapper</a></code></h4>
+<ul class="two-column">
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.action_space" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.action_space">action_space</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.close" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.close">close</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.max_num_agents" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.max_num_agents">max_num_agents</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.num_agents" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.num_agents">num_agents</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.observation_space" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.observation_space">observation_space</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.render" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.render">render</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.reset" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.reset">reset</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.state" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.state">state</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.step" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.step">step</a></code></li>
+<li><code><a title="hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.unwrapped" href="#hivex.Hivex_pettingzoo_ParallelEnv_wrapper.HivexParallelEnvWrapper.unwrapped">unwrapped</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc"><cite>pdoc</cite> 0.9.2</a>.</p>
+</footer>
+</body>
+</html>

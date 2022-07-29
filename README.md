@@ -59,6 +59,19 @@ as follows:
     python UnityEnvironment_train.py
     ```
 
+### More manual installation
+
+Requirements are split to different files:
+
+- **requirements/base.txt**: required under all circumstances.
+- **requirements/dev.txt**: for testing, development, packaging and API documentation building.
+- **requirements/dm_env.txt**: needed for the [dm_env](https://github.com/deepmind/dm_env) wrapper and example script.
+- **requirements/pettingzoo.txt**: needed for the [PettingZoo ParallelEnv (AEC)](https://github.com/Farama-Foundation/PettingZoo) wrapper and example script.
+- **requirements/rllib.txt**: needed for the [RLLib](https://github.com/ray-project/ray) wrapper and example script.
+- **requirements/stable_baselines3.txt**: needed for the [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) wrapper and example script.
+
+The `base` is required. Choose any one of `dm_env`, `pettingzoo`, `rllib` or `stable_baselines3` to use wrapper and run example scripts.
+
 ## Example Usage
 
 ### Training agents with [UnityEnvironment](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-# Basis for this script was the catch example from the dm_env repository.
+# Based on the dm_env repository catch example.
 # Docstrings have been copied for ease of development.
 # https://github.com/deepmind/dm_env/blob/master/examples/catch.py
 # https://github.com/deepmind/dm_env/blob/master/dm_env/_environment.py
@@ -30,14 +30,14 @@ import numpy as np
 class HivexDmEnvWrapper(dm_env.Environment):
     """UnityEnvironment to dm_env wrapper class."""
 
-    def __init__(self, env: UnityEnvironment, seed: int = 0):
-        """Construct an HivexDmEnvWrapper environment.
+    def __init__(self, unity_env: UnityEnvironment, seed: int = 0):
+        """Construct a HivexDmEnvWrapper environment.
 
         Attributes:
-            env: `UnityEnvironment` environment.
-            seed: A `int` value, default is 0.
+            unity_env (UnityEnvironment): Unity environment.
+            seed (int): An `int` value, default is 0.
         """
-        self.env = env
+        self.env = unity_env
         """Unity environment."""
 
         # Take a single step so that the brain information will be sent over
@@ -73,7 +73,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
         # Define observation space
         # TODO: replace 8
         self.observation_space = np.zeros((8, self.n_agents), dtype=np.float32)
-        """Observation space size."""
+        """Observation space."""
 
         # Initialize environment states at random
         self._rng = np.random.RandomState(seed)
@@ -85,14 +85,11 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """Starts a new sequence and returns the first `TimeStep` of this sequence.
 
         Returns:
-        A `TimeStep` namedtuple containing:
-            step_type: A `StepType` of `FIRST`.
-            reward: `None`, indicating the reward is undefined.
-            discount: `None`, indicating the discount is undefined.
-            observation: A NumPy array, or a nested dict, list or tuple of arrays.
-            Scalar values that can be cast to NumPy arrays (e.g. Python floats)
-            are also valid in place of a scalar array. Must conform to the
-            specification returned by `observation_spec()`.
+            A `TimeStep` namedtuple containing:
+            step_type (StepType): A `StepType` of `FIRST`.
+            reward (None): `None`, indicating the reward is undefined.
+            discount (None): `None`, indicating the discount is undefined.
+            observation (np.array): A NumPy array, or a nested dict, list or tuple of arrays. Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place of a scalar array. Must conform to the specification returned by `observation_spec()`.
         """
 
         self.env.reset()
@@ -103,22 +100,14 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """Updates the environment according to the action and returns a `TimeStep`.
         
         Args:
-            action: A NumPy array, or a nested dict, list or tuple of arrays
-                corresponding to `action_spec()`.
+            actions (np.array): A NumPy array, or a nested dict, list or tuple of arrays corresponding to `action_spec()`.
 
         Returns:
             A `TimeStep` namedtuple containing:
-                step_type: A `StepType` value.
-                reward: Reward at this timestep, or None if step_type is
-                `StepType.FIRST`. Must conform to the specification returned by
-                `reward_spec()`.
-                discount: A discount in the range [0, 1], or None if step_type is
-                `StepType.FIRST`. Must conform to the specification returned by
-                `discount_spec()`.
-                observation: A NumPy array, or a nested dict, list or tuple of arrays.
-                Scalar values that can be cast to NumPy arrays (e.g. Python floats)
-                are also valid in place of a scalar array. Must conform to the
-                specification returned by `observation_spec()`.
+            step_type (StepType): A `StepType` value.
+            reward (np.array): Reward at this timestep, or None if step_type is `StepType.FIRST`. Must conform to the specification returned by `reward_spec()`.
+            discount (np.array): A discount in the range [0, 1], or None if step_type is `StepType.FIRST`. Must conform to the specification returned by `discount_spec()`.
+            observation (np.ndarray): A NumPy array, or a nested dict, list or tuple of arrays. Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place of a scalar array. Must conform to the specification returned by `observation_spec()`.
         """
         if self._reset_next_step:
             return self.reset()
@@ -152,7 +141,11 @@ class HivexDmEnvWrapper(dm_env.Environment):
             )
 
     def observation_spec(self) -> specs.BoundedArray:
-        """Returns the observation spec."""
+        """Returns the observation spec.
+        
+        Returns:
+            observation spec (specs.BoundedArray): Returns the observation spec in the form of a `specs.BoundedArray`.
+        """
         observation_spec = specs.BoundedArray(
             shape=(self.n_agents, self.group_spec.observation_specs[0].shape[0]),
             dtype=self.observation_space.dtype,
@@ -162,7 +155,11 @@ class HivexDmEnvWrapper(dm_env.Environment):
         return observation_spec
 
     def action_spec(self) -> specs.BoundedArray:
-        """Returns the action spec."""
+        """Returns the action spec.
+        
+        Returns:
+            action spec (specs.BoundedArray): Returns the action spec in the form of a `specs.BoundedArray`.
+        """
         action_spec = specs.BoundedArray(
             shape=(self.n_agents,),  # len(self.group_spec.action_spec[1])
             dtype=int,
@@ -173,7 +170,13 @@ class HivexDmEnvWrapper(dm_env.Environment):
         return action_spec
 
     def _observation(self) -> np.array:
+        """Returns the observation of the current state of the environment.
+        
+        Returns:
+            observations (np.array): Returns observations of the current state of the environment in the form of a `np.array`.
+        """
 
+        # decision and terminal (if existing) steps for current state of environment
         decision_step, terminal_step = self.env.get_steps(behavior_name=self.name)
 
         if any(terminal_step.interrupted):
@@ -183,13 +186,11 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
         return observation
 
-    def reward_spec(self):
-        """Describes the reward returned by the environment.
-
-        By default this is assumed to be a single float.
-
+    def reward_spec(self) -> specs.BoundedArray:
+        """Returns the reward spec returned by the environment.
+        
         Returns:
-        An `Array` spec, or a nested dict, list or tuple of `Array` specs.
+            reward spec (specs.BoundedArray): Returns the reward spec in the form of a `specs.BoundedArray`.
         """
 
         reward_spec = specs.BoundedArray(

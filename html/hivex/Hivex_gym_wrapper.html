@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.9.2" />
+<title>hivex.Hivex_gym_wrapper API documentation</title>
+<meta name="description" content="HiveX UnityEnvironment to gym wrapper." />
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/sanitize.min.css" integrity="sha256-PK9q560IAAa6WVRRh76LtCaI8pjTJ2z11v0miyNNjrs=" crossorigin>
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/typography.min.css" integrity="sha256-7l/o7C8jubJiy74VsKTidCy1yBkRtiUGbVkYBylBqUg=" crossorigin>
+<link rel="stylesheet preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/styles/github.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:30px;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#e82}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900}pre code{background:#f8f8f8;font-size:.8em;line-height:1.4em}code{background:#f2f2f1;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#f8f8f8;border:0;border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0;padding:1ex}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-weight:bold;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.item .name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/highlight.min.js" integrity="sha256-Uv3H6lx7dJmRfRvH8TH6kJD1TSK1aFcwgx+mdg3epi8=" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => hljs.initHighlighting())</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>hivex.Hivex_gym_wrapper</code></h1>
+</header>
+<section id="section-intro">
+<p>HiveX UnityEnvironment to gym wrapper.</p>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python"># Copyright 2022 The HiveX Authors. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the &#34;License&#34;);
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an &#34;AS IS&#34; BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or  implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ============================================================================
+&#34;&#34;&#34;HiveX UnityEnvironment to gym wrapper.&#34;&#34;&#34;
+
+import numpy as np
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+import gym
+from gym import spaces
+
+from Hivex_wrapper_utilities import *
+from mlagents_envs.base_env import ActionTuple, BaseEnv
+from mlagents_envs.base_env import DecisionSteps, TerminalSteps
+from mlagents_envs import logging_util
+
+
+logger = logging_util.get_logger(__name__)
+logging_util.set_log_level(logging_util.INFO)
+
+GymStepResult = Tuple[np.ndarray, float, bool, Dict]
+
+
+class HivexGymWrapper(gym.Env):
+    &#34;&#34;&#34;UnityEnvironment to gym wrapper class.&#34;&#34;&#34;
+
+    def __init__(
+        self,
+        unity_env: BaseEnv,
+        uint8_visual: bool = False,
+        flatten_branched: bool = False,
+        allow_multiple_obs: bool = False,
+        action_space_seed: Optional[int] = 0,
+    ):
+        &#34;&#34;&#34;Construct an HivexGymWrapper environment.
+        Attributes:
+            unity_env: The Unity BaseEnv to be wrapped in the gym. Will be closed when the UnityToGymWrapper closes.
+            uint8_visual: Return visual observations as uint8 (0-255) matrices instead of float (0.0-1.0).
+            flatten_branched: If True, turn branched discrete action spaces into a Discrete space rather than MultiDiscrete.
+            allow_multiple_obs: If True, return a list of np.ndarrays as observations with the first elements containing the visual observations and the last element containing the array of vector observations. If False, returns a single np.ndarray containing either only a single visual observation or the array of vector observations.
+            action_space_seed: If non-None, will be used to set the random seed on created gym.Space instances.
+        &#34;&#34;&#34;
+        self._env = unity_env
+        &#34;&#34;&#34;Unity environment.&#34;&#34;&#34;
+
+        # Take a single step so that the brain information will be sent over
+        if not self._env.behavior_specs:
+            self._env.step()
+            &#34;&#34;&#34;Step the environment once to get specs.&#34;&#34;&#34;
+
+        self.visual_obs = None
+        &#34;&#34;&#34;Visual observations.&#34;&#34;&#34;
+
+        # Save the step result from the last time all Agents requested decisions.
+        self._previous_decision_step: DecisionSteps = None
+        &#34;&#34;&#34;Initial non-terminal decision step.&#34;&#34;&#34;
+        self._flattener = None
+        &#34;&#34;&#34;Observation branch flattener.&#34;&#34;&#34;
+        self._allow_multiple_obs = allow_multiple_obs
+        &#34;&#34;&#34;Allow multiple observations.&#34;&#34;&#34;
+
+        # Check brain configuration
+        if len(self._env.behavior_specs) != 1:
+            raise HivexUnityGymException(
+                &#34;There can only be one behavior in a UnityEnvironment &#34;
+                &#34;if it is wrapped in a gym.&#34;
+            )
+
+        self.name = list(self._env.behavior_specs.keys())[0]
+        self.group_spec = self._env.behavior_specs[self.name]
+
+        if self._get_n_vis_obs() == 0 and self._get_vec_obs_size() == 0:
+            raise HivexUnityGymException(
+                &#34;There are no observations provided by the environment.&#34;
+            )
+
+        if not self._get_n_vis_obs() &gt;= 1 and uint8_visual:
+            logger.warning(
+                &#34;uint8_visual was set to true, but visual observations are not in use. &#34;
+                &#34;This setting will not have any effect.&#34;
+            )
+        else:
+            self.uint8_visual = uint8_visual
+        if (
+            self._get_n_vis_obs() + self._get_vec_obs_size() &gt;= 2
+            and not self._allow_multiple_obs
+        ):
+            logger.warning(
+                &#34;The environment contains multiple observations. &#34;
+                &#34;You must define allow_multiple_obs=True to receive them all. &#34;
+                &#34;Otherwise, only the first visual observation (or vector observation if&#34;
+                &#34;there are no visual observations) will be provided in the observation.&#34;
+            )
+
+        # Check for number of agents in scene.
+        self._env.reset()
+        decision_steps, _ = self._env.get_steps(self.name)
+        self.n_agents = len(decision_steps)
+        self._previous_decision_step = decision_steps
+
+        # Set action spaces
+        # Set discrete action space
+        if self.group_spec.action_spec.is_discrete():
+            self.action_size = self.group_spec.action_spec.discrete_size
+            branches = self.group_spec.action_spec.discrete_branches
+            if self.group_spec.action_spec.discrete_size == 1:
+                self._action_space = [
+                    spaces.Discrete(branches[0]) for i in range(self.n_agents)
+                ]
+            else:
+                if flatten_branched:
+                    self._flattener = ActionFlattener(branches)
+                    self._action_space = [
+                        self._flattener.action_space for i in range(self.n_agents)
+                    ]
+                else:
+                    self._action_space = [
+                        spaces.MultiDiscrete(branches) for i in range(self.n_agents)
+                    ]
+
+        # Set continous action space
+        # TODO test with continous actions
+        elif self.group_spec.action_spec.is_continuous():
+            if flatten_branched:
+                logger.warning(
+                    &#34;The environment has a non-discrete action space. It will &#34;
+                    &#34;not be flattened.&#34;
+                )
+
+            self.action_size = self.group_spec.action_spec.continuous_size
+            high = np.array([1] * self.group_spec.action_spec.continuous_size)
+            self._action_space = spaces.Box(-high, high, dtype=np.float32)
+        else:
+            raise HivexUnityGymException(
+                &#34;The gym wrapper does not provide explicit support for both discrete &#34;
+                &#34;and continuous actions.&#34;
+            )
+
+        # Set actions at random with seed
+        if action_space_seed is not None:
+            [
+                self._action_space[i].seed(action_space_seed)
+                for i in range(self.n_agents)
+            ]
+
+        # Set observations space
+        list_spaces: List[gym.Space] = []
+        shapes = self._get_vis_obs_shape()
+        for shape in shapes:
+            if uint8_visual:
+                list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
+            else:
+                list_spaces.append(spaces.Box(0, 1, dtype=np.float32, shape=shape))
+        if self._get_vec_obs_size() &gt; 0:
+            # vector observation is last
+            high = np.array([np.inf] * self._get_vec_obs_size())
+            list_spaces = [
+                spaces.Box(-high, high, dtype=np.float32) for i in range(self.n_agents)
+            ]
+        if self._allow_multiple_obs:
+            self._observation_space = [
+                spaces.Tuple(list_spaces) for i in range(self.n_agents)
+            ]
+        else:
+            self._observation_space = list_spaces  # only return the first one
+
+    def reset(self) -&gt; Union[List[np.ndarray], np.ndarray]:
+        &#34;&#34;&#34;Resets the state of the environment and returns an initial observation.
+        Returns: observation (object/list): the initial observation of the
+        space.
+        &#34;&#34;&#34;
+        self._env.reset()
+        decision_step, _ = self._env.get_steps(self.name)
+        self.game_over = False
+
+        res: GymStepResult = self._single_step(decision_step)
+        return res[0]
+
+    def step(self, action: List[Any]) -&gt; GymStepResult:
+        &#34;&#34;&#34;Run one timestep of the environment&#39;s dynamics. When end of
+        episode is reached, you are responsible for calling `reset()`
+        to reset this environment&#39;s state.
+        Accepts an action and returns a tuple (observation, reward, done, info).
+        Args:
+            action (object/list): an action provided by the environment
+        Returns:
+            observation (object/list): agent&#39;s observation of the current environment
+            reward (float/list) : amount of reward returned after previous action
+            done (boolean/list): whether the episode has ended.
+            info (dict): contains auxiliary diagnostic information.
+        &#34;&#34;&#34;
+        if self.game_over:
+            raise HivexUnityGymException(
+                &#34;You are calling &#39;step()&#39; even though this environment has already &#34;
+                &#34;returned done = True. You must always call &#39;reset()&#39; once you &#34;
+                &#34;receive &#39;done = True&#39;.&#34;
+            )
+        if self._flattener is not None:
+            # Translate action into list
+            action = self._flattener.lookup_action(action)
+
+        action = np.array(action).reshape((len(action), self.action_size))
+
+        action_tuple = ActionTuple()
+        if self.group_spec.action_spec.is_continuous():
+            action_tuple.add_continuous(action)
+        else:
+            action_tuple.add_discrete(action)
+
+        self._env.set_actions(self.name, action_tuple)
+
+        self._env.step()
+        decision_step, terminal_step = self._env.get_steps(self.name)
+
+        if len(terminal_step) != 0:
+            # The agent is done
+            self.game_over = True
+            return self._single_step(terminal_step)
+        else:
+            return self._single_step(decision_step)
+
+    def _single_step(self, info: Union[DecisionSteps, TerminalSteps]) -&gt; GymStepResult:
+        if self._allow_multiple_obs:
+            visual_obs = self._get_vis_obs_list(info)
+            visual_obs_list = []
+            for obs in visual_obs:
+                visual_obs_list.append(self._preprocess_single(obs[0]))
+            default_observation = visual_obs_list
+            if self._get_vec_obs_size() &gt;= 1:
+                default_observation.append(self._get_vector_obs(info)[0, :])
+        else:
+            if self._get_n_vis_obs() &gt;= 1:
+                visual_obs = self._get_vis_obs_list(info)
+                default_observation = self._preprocess_single(visual_obs[0][0])
+            else:
+                default_observation = self._get_vector_obs(info)
+
+        if self._get_n_vis_obs() &gt;= 1:
+            visual_obs = self._get_vis_obs_list(info)
+            self.visual_obs = self._preprocess_single(visual_obs[0][0])
+
+        done = isinstance(info, TerminalSteps)
+
+        return (default_observation, info.reward, done, {&#34;step&#34;: info})
+
+    def _preprocess_single(self, single_visual_obs: np.ndarray) -&gt; np.ndarray:
+        if self.uint8_visual:
+            return (255.0 * single_visual_obs).astype(np.uint8)
+        else:
+            return single_visual_obs
+
+    def _get_n_vis_obs(self) -&gt; int:
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result += 1
+        return result
+
+    def _get_vis_obs_shape(self) -&gt; List[Tuple]:
+        result: List[Tuple] = []
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result.append(obs_spec.shape)
+        return result
+
+    def _get_vis_obs_list(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; List[np.ndarray]:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 4:
+                result.append(obs)
+        return result
+
+    def _get_vector_obs(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; np.ndarray:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 2:
+                result.append(obs)
+        return np.concatenate(result, axis=1)
+
+    def _get_vec_obs_size(self) -&gt; int:
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 1:
+                result += obs_spec.shape[0]
+        return result
+
+    def render(self, mode=&#34;rgb_array&#34;):
+        &#34;&#34;&#34;
+        Return the latest visual observations.
+        Note that it will not render a new frame of the environment.
+        &#34;&#34;&#34;
+        return self.visual_obs
+
+    def close(self) -&gt; None:
+        &#34;&#34;&#34;Override _close in your subclass to perform any necessary cleanup.
+        Environments will automatically close() themselves when
+        garbage collected or when the program exits.
+        &#34;&#34;&#34;
+        self._env.close()
+
+    def seed(self, seed: Any = None) -&gt; None:
+        &#34;&#34;&#34;Sets the seed for this env&#39;s random number generator(s).
+        Currently not implemented.
+        &#34;&#34;&#34;
+        logger.warning(&#34;Could not seed environment %s&#34;, self.name)
+        return
+
+    @property
+    def metadata(self):
+        return {&#34;render.modes&#34;: [&#34;rgb_array&#34;]}
+
+    @property
+    def reward_range(self) -&gt; Tuple[float, float]:
+        return -float(&#34;inf&#34;), float(&#34;inf&#34;)
+
+    @property
+    def action_space(self) -&gt; gym.Space:
+        return self._action_space
+
+    @property
+    def observation_space(self):
+        return self._observation_space
+
+
+def check_unity_gym_environment(env: HivexGymWrapper) -&gt; None:
+    obs = env.reset()
+    assert isinstance(obs, np.ndarray)
+    print(f&#34;Name of the behavior : {env.name}&#34;)
+
+    actions = np.array([env.action_space[i].sample() for i in range(env.n_agents)])
+    obs, rew, done, info = env.step(actions)
+
+    assert isinstance(obs, np.ndarray)
+    print(&#34;Number of observations : &#34;, len(obs))
+
+    assert isinstance(rew, np.ndarray)
+    assert isinstance(done, (bool, np.bool_))
+    assert isinstance(info, dict)
+
+    # TODO: visual observations?
+
+    print(f&#34;There are {len(actions)} actions&#34;)
+
+    print(
+        f&#34;Check complete. Environment sample specs: actions: {actions};  observations: {obs}; rewards: {rew}, done: {done}&#34;
+    )</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="hivex.Hivex_gym_wrapper.check_unity_gym_environment"><code class="name flex">
+<span>def <span class="ident">check_unity_gym_environment</span></span>(<span>env: <a title="hivex.Hivex_gym_wrapper.HivexGymWrapper" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper">HivexGymWrapper</a>) ‑> NoneType</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def check_unity_gym_environment(env: HivexGymWrapper) -&gt; None:
+    obs = env.reset()
+    assert isinstance(obs, np.ndarray)
+    print(f&#34;Name of the behavior : {env.name}&#34;)
+
+    actions = np.array([env.action_space[i].sample() for i in range(env.n_agents)])
+    obs, rew, done, info = env.step(actions)
+
+    assert isinstance(obs, np.ndarray)
+    print(&#34;Number of observations : &#34;, len(obs))
+
+    assert isinstance(rew, np.ndarray)
+    assert isinstance(done, (bool, np.bool_))
+    assert isinstance(info, dict)
+
+    # TODO: visual observations?
+
+    print(f&#34;There are {len(actions)} actions&#34;)
+
+    print(
+        f&#34;Check complete. Environment sample specs: actions: {actions};  observations: {obs}; rewards: {rew}, done: {done}&#34;
+    )</code></pre>
+</details>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper"><code class="flex name class">
+<span>class <span class="ident">HivexGymWrapper</span></span>
+<span>(</span><span>unity_env: mlagents_envs.base_env.BaseEnv, uint8_visual: bool = False, flatten_branched: bool = False, allow_multiple_obs: bool = False, action_space_seed: Optional[int] = 0)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>UnityEnvironment to gym wrapper class.</p>
+<p>Construct an HivexGymWrapper environment.</p>
+<h2 id="attributes">Attributes</h2>
+<dl>
+<dt><strong><code>unity_env</code></strong></dt>
+<dd>The Unity BaseEnv to be wrapped in the gym. Will be closed when the UnityToGymWrapper closes.</dd>
+<dt><strong><code>uint8_visual</code></strong></dt>
+<dd>Return visual observations as uint8 (0-255) matrices instead of float (0.0-1.0).</dd>
+<dt><strong><code>flatten_branched</code></strong></dt>
+<dd>If True, turn branched discrete action spaces into a Discrete space rather than MultiDiscrete.</dd>
+<dt><strong><code>allow_multiple_obs</code></strong></dt>
+<dd>If True, return a list of np.ndarrays as observations with the first elements containing the visual observations and the last element containing the array of vector observations. If False, returns a single np.ndarray containing either only a single visual observation or the array of vector observations.</dd>
+<dt><strong><code>action_space_seed</code></strong></dt>
+<dd>If non-None, will be used to set the random seed on created gym.Space instances.</dd>
+</dl></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class HivexGymWrapper(gym.Env):
+    &#34;&#34;&#34;UnityEnvironment to gym wrapper class.&#34;&#34;&#34;
+
+    def __init__(
+        self,
+        unity_env: BaseEnv,
+        uint8_visual: bool = False,
+        flatten_branched: bool = False,
+        allow_multiple_obs: bool = False,
+        action_space_seed: Optional[int] = 0,
+    ):
+        &#34;&#34;&#34;Construct an HivexGymWrapper environment.
+        Attributes:
+            unity_env: The Unity BaseEnv to be wrapped in the gym. Will be closed when the UnityToGymWrapper closes.
+            uint8_visual: Return visual observations as uint8 (0-255) matrices instead of float (0.0-1.0).
+            flatten_branched: If True, turn branched discrete action spaces into a Discrete space rather than MultiDiscrete.
+            allow_multiple_obs: If True, return a list of np.ndarrays as observations with the first elements containing the visual observations and the last element containing the array of vector observations. If False, returns a single np.ndarray containing either only a single visual observation or the array of vector observations.
+            action_space_seed: If non-None, will be used to set the random seed on created gym.Space instances.
+        &#34;&#34;&#34;
+        self._env = unity_env
+        &#34;&#34;&#34;Unity environment.&#34;&#34;&#34;
+
+        # Take a single step so that the brain information will be sent over
+        if not self._env.behavior_specs:
+            self._env.step()
+            &#34;&#34;&#34;Step the environment once to get specs.&#34;&#34;&#34;
+
+        self.visual_obs = None
+        &#34;&#34;&#34;Visual observations.&#34;&#34;&#34;
+
+        # Save the step result from the last time all Agents requested decisions.
+        self._previous_decision_step: DecisionSteps = None
+        &#34;&#34;&#34;Initial non-terminal decision step.&#34;&#34;&#34;
+        self._flattener = None
+        &#34;&#34;&#34;Observation branch flattener.&#34;&#34;&#34;
+        self._allow_multiple_obs = allow_multiple_obs
+        &#34;&#34;&#34;Allow multiple observations.&#34;&#34;&#34;
+
+        # Check brain configuration
+        if len(self._env.behavior_specs) != 1:
+            raise HivexUnityGymException(
+                &#34;There can only be one behavior in a UnityEnvironment &#34;
+                &#34;if it is wrapped in a gym.&#34;
+            )
+
+        self.name = list(self._env.behavior_specs.keys())[0]
+        self.group_spec = self._env.behavior_specs[self.name]
+
+        if self._get_n_vis_obs() == 0 and self._get_vec_obs_size() == 0:
+            raise HivexUnityGymException(
+                &#34;There are no observations provided by the environment.&#34;
+            )
+
+        if not self._get_n_vis_obs() &gt;= 1 and uint8_visual:
+            logger.warning(
+                &#34;uint8_visual was set to true, but visual observations are not in use. &#34;
+                &#34;This setting will not have any effect.&#34;
+            )
+        else:
+            self.uint8_visual = uint8_visual
+        if (
+            self._get_n_vis_obs() + self._get_vec_obs_size() &gt;= 2
+            and not self._allow_multiple_obs
+        ):
+            logger.warning(
+                &#34;The environment contains multiple observations. &#34;
+                &#34;You must define allow_multiple_obs=True to receive them all. &#34;
+                &#34;Otherwise, only the first visual observation (or vector observation if&#34;
+                &#34;there are no visual observations) will be provided in the observation.&#34;
+            )
+
+        # Check for number of agents in scene.
+        self._env.reset()
+        decision_steps, _ = self._env.get_steps(self.name)
+        self.n_agents = len(decision_steps)
+        self._previous_decision_step = decision_steps
+
+        # Set action spaces
+        # Set discrete action space
+        if self.group_spec.action_spec.is_discrete():
+            self.action_size = self.group_spec.action_spec.discrete_size
+            branches = self.group_spec.action_spec.discrete_branches
+            if self.group_spec.action_spec.discrete_size == 1:
+                self._action_space = [
+                    spaces.Discrete(branches[0]) for i in range(self.n_agents)
+                ]
+            else:
+                if flatten_branched:
+                    self._flattener = ActionFlattener(branches)
+                    self._action_space = [
+                        self._flattener.action_space for i in range(self.n_agents)
+                    ]
+                else:
+                    self._action_space = [
+                        spaces.MultiDiscrete(branches) for i in range(self.n_agents)
+                    ]
+
+        # Set continous action space
+        # TODO test with continous actions
+        elif self.group_spec.action_spec.is_continuous():
+            if flatten_branched:
+                logger.warning(
+                    &#34;The environment has a non-discrete action space. It will &#34;
+                    &#34;not be flattened.&#34;
+                )
+
+            self.action_size = self.group_spec.action_spec.continuous_size
+            high = np.array([1] * self.group_spec.action_spec.continuous_size)
+            self._action_space = spaces.Box(-high, high, dtype=np.float32)
+        else:
+            raise HivexUnityGymException(
+                &#34;The gym wrapper does not provide explicit support for both discrete &#34;
+                &#34;and continuous actions.&#34;
+            )
+
+        # Set actions at random with seed
+        if action_space_seed is not None:
+            [
+                self._action_space[i].seed(action_space_seed)
+                for i in range(self.n_agents)
+            ]
+
+        # Set observations space
+        list_spaces: List[gym.Space] = []
+        shapes = self._get_vis_obs_shape()
+        for shape in shapes:
+            if uint8_visual:
+                list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
+            else:
+                list_spaces.append(spaces.Box(0, 1, dtype=np.float32, shape=shape))
+        if self._get_vec_obs_size() &gt; 0:
+            # vector observation is last
+            high = np.array([np.inf] * self._get_vec_obs_size())
+            list_spaces = [
+                spaces.Box(-high, high, dtype=np.float32) for i in range(self.n_agents)
+            ]
+        if self._allow_multiple_obs:
+            self._observation_space = [
+                spaces.Tuple(list_spaces) for i in range(self.n_agents)
+            ]
+        else:
+            self._observation_space = list_spaces  # only return the first one
+
+    def reset(self) -&gt; Union[List[np.ndarray], np.ndarray]:
+        &#34;&#34;&#34;Resets the state of the environment and returns an initial observation.
+        Returns: observation (object/list): the initial observation of the
+        space.
+        &#34;&#34;&#34;
+        self._env.reset()
+        decision_step, _ = self._env.get_steps(self.name)
+        self.game_over = False
+
+        res: GymStepResult = self._single_step(decision_step)
+        return res[0]
+
+    def step(self, action: List[Any]) -&gt; GymStepResult:
+        &#34;&#34;&#34;Run one timestep of the environment&#39;s dynamics. When end of
+        episode is reached, you are responsible for calling `reset()`
+        to reset this environment&#39;s state.
+        Accepts an action and returns a tuple (observation, reward, done, info).
+        Args:
+            action (object/list): an action provided by the environment
+        Returns:
+            observation (object/list): agent&#39;s observation of the current environment
+            reward (float/list) : amount of reward returned after previous action
+            done (boolean/list): whether the episode has ended.
+            info (dict): contains auxiliary diagnostic information.
+        &#34;&#34;&#34;
+        if self.game_over:
+            raise HivexUnityGymException(
+                &#34;You are calling &#39;step()&#39; even though this environment has already &#34;
+                &#34;returned done = True. You must always call &#39;reset()&#39; once you &#34;
+                &#34;receive &#39;done = True&#39;.&#34;
+            )
+        if self._flattener is not None:
+            # Translate action into list
+            action = self._flattener.lookup_action(action)
+
+        action = np.array(action).reshape((len(action), self.action_size))
+
+        action_tuple = ActionTuple()
+        if self.group_spec.action_spec.is_continuous():
+            action_tuple.add_continuous(action)
+        else:
+            action_tuple.add_discrete(action)
+
+        self._env.set_actions(self.name, action_tuple)
+
+        self._env.step()
+        decision_step, terminal_step = self._env.get_steps(self.name)
+
+        if len(terminal_step) != 0:
+            # The agent is done
+            self.game_over = True
+            return self._single_step(terminal_step)
+        else:
+            return self._single_step(decision_step)
+
+    def _single_step(self, info: Union[DecisionSteps, TerminalSteps]) -&gt; GymStepResult:
+        if self._allow_multiple_obs:
+            visual_obs = self._get_vis_obs_list(info)
+            visual_obs_list = []
+            for obs in visual_obs:
+                visual_obs_list.append(self._preprocess_single(obs[0]))
+            default_observation = visual_obs_list
+            if self._get_vec_obs_size() &gt;= 1:
+                default_observation.append(self._get_vector_obs(info)[0, :])
+        else:
+            if self._get_n_vis_obs() &gt;= 1:
+                visual_obs = self._get_vis_obs_list(info)
+                default_observation = self._preprocess_single(visual_obs[0][0])
+            else:
+                default_observation = self._get_vector_obs(info)
+
+        if self._get_n_vis_obs() &gt;= 1:
+            visual_obs = self._get_vis_obs_list(info)
+            self.visual_obs = self._preprocess_single(visual_obs[0][0])
+
+        done = isinstance(info, TerminalSteps)
+
+        return (default_observation, info.reward, done, {&#34;step&#34;: info})
+
+    def _preprocess_single(self, single_visual_obs: np.ndarray) -&gt; np.ndarray:
+        if self.uint8_visual:
+            return (255.0 * single_visual_obs).astype(np.uint8)
+        else:
+            return single_visual_obs
+
+    def _get_n_vis_obs(self) -&gt; int:
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result += 1
+        return result
+
+    def _get_vis_obs_shape(self) -&gt; List[Tuple]:
+        result: List[Tuple] = []
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result.append(obs_spec.shape)
+        return result
+
+    def _get_vis_obs_list(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; List[np.ndarray]:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 4:
+                result.append(obs)
+        return result
+
+    def _get_vector_obs(
+        self, step_result: Union[DecisionSteps, TerminalSteps]
+    ) -&gt; np.ndarray:
+        result: List[np.ndarray] = []
+        for obs in step_result.obs:
+            if len(obs.shape) == 2:
+                result.append(obs)
+        return np.concatenate(result, axis=1)
+
+    def _get_vec_obs_size(self) -&gt; int:
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 1:
+                result += obs_spec.shape[0]
+        return result
+
+    def render(self, mode=&#34;rgb_array&#34;):
+        &#34;&#34;&#34;
+        Return the latest visual observations.
+        Note that it will not render a new frame of the environment.
+        &#34;&#34;&#34;
+        return self.visual_obs
+
+    def close(self) -&gt; None:
+        &#34;&#34;&#34;Override _close in your subclass to perform any necessary cleanup.
+        Environments will automatically close() themselves when
+        garbage collected or when the program exits.
+        &#34;&#34;&#34;
+        self._env.close()
+
+    def seed(self, seed: Any = None) -&gt; None:
+        &#34;&#34;&#34;Sets the seed for this env&#39;s random number generator(s).
+        Currently not implemented.
+        &#34;&#34;&#34;
+        logger.warning(&#34;Could not seed environment %s&#34;, self.name)
+        return
+
+    @property
+    def metadata(self):
+        return {&#34;render.modes&#34;: [&#34;rgb_array&#34;]}
+
+    @property
+    def reward_range(self) -&gt; Tuple[float, float]:
+        return -float(&#34;inf&#34;), float(&#34;inf&#34;)
+
+    @property
+    def action_space(self) -&gt; gym.Space:
+        return self._action_space
+
+    @property
+    def observation_space(self):
+        return self._observation_space</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>gym.core.Env</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.action_space"><code class="name">var <span class="ident">action_space</span> : gym.spaces.space.Space</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def action_space(self) -&gt; gym.Space:
+    return self._action_space</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.metadata"><code class="name">var <span class="ident">metadata</span></code></dt>
+<dd>
+<div class="desc"><p>dict() -&gt; new empty dictionary
+dict(mapping) -&gt; new dictionary initialized from a mapping object's
+(key, value) pairs
+dict(iterable) -&gt; new dictionary initialized as if via:
+d = {}
+for k, v in iterable:
+d[k] = v
+dict(**kwargs) -&gt; new dictionary initialized with the name=value pairs
+in the keyword argument list.
+For example:
+dict(one=1, two=2)</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def metadata(self):
+    return {&#34;render.modes&#34;: [&#34;rgb_array&#34;]}</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.observation_space"><code class="name">var <span class="ident">observation_space</span></code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def observation_space(self):
+    return self._observation_space</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.reward_range"><code class="name">var <span class="ident">reward_range</span> : Tuple[float, float]</code></dt>
+<dd>
+<div class="desc"><p>Built-in immutable sequence.</p>
+<p>If no argument is given, the constructor returns an empty tuple.
+If iterable is specified the tuple is initialized from iterable's items.</p>
+<p>If the argument is a tuple, the return value is the same object.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def reward_range(self) -&gt; Tuple[float, float]:
+    return -float(&#34;inf&#34;), float(&#34;inf&#34;)</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.visual_obs"><code class="name">var <span class="ident">visual_obs</span></code></dt>
+<dd>
+<div class="desc"><p>Visual observations.</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.close"><code class="name flex">
+<span>def <span class="ident">close</span></span>(<span>self) ‑> NoneType</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Override _close in your subclass to perform any necessary cleanup.
+Environments will automatically close() themselves when
+garbage collected or when the program exits.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def close(self) -&gt; None:
+    &#34;&#34;&#34;Override _close in your subclass to perform any necessary cleanup.
+    Environments will automatically close() themselves when
+    garbage collected or when the program exits.
+    &#34;&#34;&#34;
+    self._env.close()</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.render"><code class="name flex">
+<span>def <span class="ident">render</span></span>(<span>self, mode='rgb_array')</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Return the latest visual observations.
+Note that it will not render a new frame of the environment.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def render(self, mode=&#34;rgb_array&#34;):
+    &#34;&#34;&#34;
+    Return the latest visual observations.
+    Note that it will not render a new frame of the environment.
+    &#34;&#34;&#34;
+    return self.visual_obs</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.reset"><code class="name flex">
+<span>def <span class="ident">reset</span></span>(<span>self) ‑> Union[List[numpy.ndarray], numpy.ndarray]</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Resets the state of the environment and returns an initial observation.
+Returns: observation (object/list): the initial observation of the
+space.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def reset(self) -&gt; Union[List[np.ndarray], np.ndarray]:
+    &#34;&#34;&#34;Resets the state of the environment and returns an initial observation.
+    Returns: observation (object/list): the initial observation of the
+    space.
+    &#34;&#34;&#34;
+    self._env.reset()
+    decision_step, _ = self._env.get_steps(self.name)
+    self.game_over = False
+
+    res: GymStepResult = self._single_step(decision_step)
+    return res[0]</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.seed"><code class="name flex">
+<span>def <span class="ident">seed</span></span>(<span>self, seed: Any = None) ‑> NoneType</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Sets the seed for this env's random number generator(s).
+Currently not implemented.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def seed(self, seed: Any = None) -&gt; None:
+    &#34;&#34;&#34;Sets the seed for this env&#39;s random number generator(s).
+    Currently not implemented.
+    &#34;&#34;&#34;
+    logger.warning(&#34;Could not seed environment %s&#34;, self.name)
+    return</code></pre>
+</details>
+</dd>
+<dt id="hivex.Hivex_gym_wrapper.HivexGymWrapper.step"><code class="name flex">
+<span>def <span class="ident">step</span></span>(<span>self, action: List[Any]) ‑> Tuple[numpy.ndarray, float, bool, Dict]</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Run one timestep of the environment's dynamics. When end of
+episode is reached, you are responsible for calling <code>reset()</code>
+to reset this environment's state.
+Accepts an action and returns a tuple (observation, reward, done, info).</p>
+<h2 id="args">Args</h2>
+<p>action (object/list): an action provided by the environment</p>
+<h2 id="returns">Returns</h2>
+<p>observation (object/list): agent's observation of the current environment
+reward (float/list) : amount of reward returned after previous action
+done (boolean/list): whether the episode has ended.
+info (dict): contains auxiliary diagnostic information.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def step(self, action: List[Any]) -&gt; GymStepResult:
+    &#34;&#34;&#34;Run one timestep of the environment&#39;s dynamics. When end of
+    episode is reached, you are responsible for calling `reset()`
+    to reset this environment&#39;s state.
+    Accepts an action and returns a tuple (observation, reward, done, info).
+    Args:
+        action (object/list): an action provided by the environment
+    Returns:
+        observation (object/list): agent&#39;s observation of the current environment
+        reward (float/list) : amount of reward returned after previous action
+        done (boolean/list): whether the episode has ended.
+        info (dict): contains auxiliary diagnostic information.
+    &#34;&#34;&#34;
+    if self.game_over:
+        raise HivexUnityGymException(
+            &#34;You are calling &#39;step()&#39; even though this environment has already &#34;
+            &#34;returned done = True. You must always call &#39;reset()&#39; once you &#34;
+            &#34;receive &#39;done = True&#39;.&#34;
+        )
+    if self._flattener is not None:
+        # Translate action into list
+        action = self._flattener.lookup_action(action)
+
+    action = np.array(action).reshape((len(action), self.action_size))
+
+    action_tuple = ActionTuple()
+    if self.group_spec.action_spec.is_continuous():
+        action_tuple.add_continuous(action)
+    else:
+        action_tuple.add_discrete(action)
+
+    self._env.set_actions(self.name, action_tuple)
+
+    self._env.step()
+    decision_step, terminal_step = self._env.get_steps(self.name)
+
+    if len(terminal_step) != 0:
+        # The agent is done
+        self.game_over = True
+        return self._single_step(terminal_step)
+    else:
+        return self._single_step(decision_step)</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="hivex" href="index.html">hivex</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="hivex.Hivex_gym_wrapper.check_unity_gym_environment" href="#hivex.Hivex_gym_wrapper.check_unity_gym_environment">check_unity_gym_environment</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper">HivexGymWrapper</a></code></h4>
+<ul class="two-column">
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.action_space" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.action_space">action_space</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.close" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.close">close</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.metadata" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.metadata">metadata</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.observation_space" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.observation_space">observation_space</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.render" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.render">render</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.reset" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.reset">reset</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.reward_range" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.reward_range">reward_range</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.seed" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.seed">seed</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.step" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.step">step</a></code></li>
+<li><code><a title="hivex.Hivex_gym_wrapper.HivexGymWrapper.visual_obs" href="#hivex.Hivex_gym_wrapper.HivexGymWrapper.visual_obs">visual_obs</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc"><cite>pdoc</cite> 0.9.2</a>.</p>
+</footer>
+</body>
+</html>
