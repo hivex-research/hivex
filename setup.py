@@ -14,7 +14,7 @@ requirements_rllib = (reqs_dir / "rllib.txt").read_text().splitlines()
 
 setup(
     name="hivex",
-    version="1.0.1b",
+    version="1.0a0",
     license="Apache 2.0",
     license_files=["LICENSE"],
     url="https://github.com/philippds/HiveX",
