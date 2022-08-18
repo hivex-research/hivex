@@ -55,7 +55,7 @@ as follows:
 
 3. Test the `hivex` installation:
     ```shell
-    cd <hivex_root>/hivex/python/pytest
+    cd <hivex_root>/examples/UnityEnvironment
     python UnityEnvironment_train.py
     ```
 

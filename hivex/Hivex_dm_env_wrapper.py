@@ -18,13 +18,14 @@
 # https://github.com/deepmind/dm_env/blob/master/dm_env/_environment.py
 """HiveX UnityEnvironment to dm_env wrapper."""
 
-from mlagents_envs.environment import UnityEnvironment
-from mlagents_envs.base_env import ActionTuple
+import numpy as np
 from typing import List, Any
 
 import dm_env
 from dm_env import specs
-import numpy as np
+
+from hivex.Hivex_wrapper_utilities import UnityEnvironment
+from mlagents_envs.base_env import ActionTuple
 
 
 class HivexDmEnvWrapper(dm_env.Environment):
@@ -98,7 +99,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
     def step(self, action: List[Any]) -> dm_env.TimeStep:
         """Updates the environment according to the action and returns a `TimeStep`.
-        
+
         Args:
             actions (np.array): A NumPy array, or a nested dict, list or tuple of arrays corresponding to `action_spec()`.
 
@@ -142,7 +143,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
     def observation_spec(self) -> specs.BoundedArray:
         """Returns the observation spec.
-        
+
         Returns:
             observation spec (specs.BoundedArray): Returns the observation spec in the form of a `specs.BoundedArray`.
         """
@@ -156,7 +157,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
     def action_spec(self) -> specs.BoundedArray:
         """Returns the action spec.
-        
+
         Returns:
             action spec (specs.BoundedArray): Returns the action spec in the form of a `specs.BoundedArray`.
         """
@@ -171,7 +172,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
     def _observation(self) -> np.array:
         """Returns the observation of the current state of the environment.
-        
+
         Returns:
             observations (np.array): Returns observations of the current state of the environment in the form of a `np.array`.
         """
@@ -188,7 +189,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
     def reward_spec(self) -> specs.BoundedArray:
         """Returns the reward spec returned by the environment.
-        
+
         Returns:
             reward spec (specs.BoundedArray): Returns the reward spec in the form of a `specs.BoundedArray`.
         """

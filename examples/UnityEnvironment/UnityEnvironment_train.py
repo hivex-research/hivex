@@ -14,16 +14,18 @@
 # ============================================================================
 """HiveX UnityEnvironment training example."""
 
-from Hivex_wrapper_utilities import *
-
+from hivex import UnityEnvironment, check_unity_environment
 
 def train():
+
     unity_env = UnityEnvironment(
         "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
     )
     unity_env.reset()
-    behavior_name, spec = check_unity_environment(env=unity_env)
+    behavior_name, spec = check_unity_environment(
+        env=unity_env
+    )
     print_per_step_results = False
 
     for episode in range(3):
