@@ -12,7 +12,7 @@ requirements_pettingzoo = (reqs_dir / "pettingzoo.txt").read_text().splitlines()
 requirements_dm_env = (reqs_dir / "dm_env.txt").read_text().splitlines()
 requirements_dev = (reqs_dir / "dev.txt").read_text().splitlines()
 requirements_rllib = (reqs_dir / "rllib.txt").read_text().splitlines()
-full = (
+requirements_full = (
     requirements_stable_baselines3
     + requirements_pettingzoo
     + requirements_dm_env
@@ -32,8 +32,8 @@ setup(
     version=get_version(),
     license="Apache 2.0",
     license_files=["LICENSE"],
-    # url="https://github.com/philippds/HiveX",
-    # download_url="https://github.com/philippds/HiveX",
+    url="https://github.com/philippds/hivex",
+    download_url="https://github.com/philippds/hivex",
     author="Philipp D Siedler",
     author_email="p.d.siedler@gmail.com",
     description=(
@@ -50,15 +50,13 @@ setup(
         "Operating System :: Microsoft :: Windows",
         "Operating System :: POSIX :: Linux",
         "Operating System :: MacOS :: MacOS X",
-        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3 :: Only",
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
     ],
     keywords="multi-agent reinforcement-learning python machine-learning",
-    # packages=find_packages(where="hivex"),
     packages=find_packages(exclude=["examples"]),
-    # package_dir={"": "hivex"},
-    python_requires=">=3.9",
+    python_requires=">=3.8",
     install_requires=requirements_base,
     extras_require={
         "stable_baselines3": requirements_stable_baselines3,
@@ -66,6 +64,6 @@ setup(
         "dm_env": requirements_dm_env,
         "rllib": requirements_rllib,
         "dev": requirements_dev,
-        "full": full,
+        "full": requirements_full,
     },
 )

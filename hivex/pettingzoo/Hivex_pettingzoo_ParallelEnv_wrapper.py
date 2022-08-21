@@ -15,7 +15,7 @@
 #
 """HiveX UnityEnvironment to pettingzoo ParallelEnv wrapper."""
 
-from Hivex_wrapper_utilities import *
+from utils.Hivex_wrapper_utils import *
 from pettingzoo.utils.env import ParallelEnv
 from mlagents_envs.environment import UnityEnvironment
 

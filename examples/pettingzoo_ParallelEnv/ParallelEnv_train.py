@@ -14,15 +14,15 @@
 # ============================================================================
 """HiveX pettingzoo ParallelEnv training example."""
 
-from Hivex_wrapper_utilities import *
-from Hivex_pettingzoo_ParallelEnv_wrapper import HivexParallelEnvWrapper
+from utils.Hivex_wrapper_utils import *
+from pettingzoo.Hivex_pettingzoo_ParallelEnv_wrapper import HivexParallelEnvWrapper
 
 from stable_baselines3 import PPO
 
 
 def train():
     unity_env = UnityEnvironment(
-        "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
     )
 

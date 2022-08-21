@@ -14,13 +14,13 @@
 # ============================================================================
 """HiveX gym training example."""
 
-from Hivex_wrapper_utilities import *
-from Hivex_gym_wrapper import *
+from utils.Hivex_wrapper_utils import *
+from gym.Hivex_gym_wrapper import *
 
 
 def train():
     unity_env = UnityEnvironment(
-        "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
     )
 

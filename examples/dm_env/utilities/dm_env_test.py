@@ -16,8 +16,8 @@
 
 from absl.testing import absltest
 from dm_env import test_utils
-from Hivex_dm_env_wrapper import *
-from Hivex_wrapper_utilities import *
+from dm_env.Hivex_dm_env_wrapper import *
+from utils.Hivex_wrapper_utils import *
 
 unity_env = UnityEnvironment(
     "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe", no_graphics=True,

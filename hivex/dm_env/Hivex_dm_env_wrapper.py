@@ -24,7 +24,7 @@ from typing import List, Any
 import dm_env
 from dm_env import specs
 
-from hivex.Hivex_wrapper_utilities import UnityEnvironment
+from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
 from mlagents_envs.base_env import ActionTuple
 
 

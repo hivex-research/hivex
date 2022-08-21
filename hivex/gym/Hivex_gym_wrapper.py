@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import gym
 from gym import spaces
 
-from Hivex_wrapper_utilities import *
+from hivex.utils.Hivex_wrapper_utils import UnityEnvironment, check_unity_environment
 from mlagents_envs.base_env import ActionTuple, BaseEnv
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps
 from mlagents_envs import logging_util
