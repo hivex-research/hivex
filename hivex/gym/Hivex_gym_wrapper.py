@@ -20,11 +20,10 @@ import numpy as np
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import gym
-from gym import spaces
+from gym import spaces, error
 
-from hivex.utils.Hivex_wrapper_utils import UnityEnvironment, check_unity_environment
-from mlagents_envs.base_env import ActionTuple, BaseEnv
-from mlagents_envs.base_env import DecisionSteps, TerminalSteps
+from hivex.utils.Hivex_wrapper_utils import ActionFlattener
+from mlagents_envs.base_env import ActionTuple, BaseEnv, DecisionSteps, TerminalSteps
 from mlagents_envs import logging_util
 
 logger = logging_util.get_logger(__name__)
@@ -33,6 +32,14 @@ logging_util.set_log_level(logging_util.INFO)
 
 GymStepResult = Tuple[np.ndarray, float, bool, Dict]
 """Gym step result shape."""
+
+
+class HivexUnityGymException(error.Error):
+    """
+    Any error related to the gym wrapper of ml-agents.
+    """
+
+    pass
 
 
 class HivexGymWrapper(gym.Env):
@@ -47,7 +54,7 @@ class HivexGymWrapper(gym.Env):
         action_space_seed: Optional[int] = 0,
     ):
         """Construct a HivexGymWrapper environment.
-        
+
         Attributes:
             unity_env: The Unity BaseEnv to be wrapped in the gym. Will be closed when the UnityToGymWrapper closes.
             uint8_visual: Return visual observations as uint8 (0-255) matrices instead of float (0.0-1.0).
@@ -213,7 +220,7 @@ class HivexGymWrapper(gym.Env):
 
     def step(self, action: List[Any]) -> GymStepResult:
         """Run one timestep of the environment's dynamics. Accepts an action and returns a tuple (observation, reward, done, info).
-        
+
         Accepts an action and returns a tuple (observation, reward, done, info).
 
         Args:
@@ -261,7 +268,7 @@ class HivexGymWrapper(gym.Env):
 
     def _single_step(self, info: Union[DecisionSteps, TerminalSteps]) -> GymStepResult:
         """Performs a single step.
-        
+
         Accepts an info and returns a tuple (observation, reward, done, info).
 
         Args:
@@ -392,8 +399,7 @@ class HivexGymWrapper(gym.Env):
         return self.visual_obs
 
     def close(self) -> None:
-        """Override _close in your subclass to perform any necessary cleanup. Environments will automatically close() themselves when garbage collected or when the program exits.
-        """
+        """Override _close in your subclass to perform any necessary cleanup. Environments will automatically close() themselves when garbage collected or when the program exits."""
         # Close the Unity environment
         self._env.close()
 

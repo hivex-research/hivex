@@ -15,24 +15,19 @@
 #
 """HiveX UnityEnvironment to pettingzoo ParallelEnv wrapper."""
 
-from utils.Hivex_wrapper_utils import *
+from utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
 from pettingzoo.utils.env import ParallelEnv
-from mlagents_envs.environment import UnityEnvironment
 
 from abc import ABC, abstractmethod
 
 from typing import Dict, List, Optional, Tuple, TypeVar
-from gym import spaces
+from gym import spaces, error
 import gym
+
 import numpy as np
 from typing import Union
 
-from mlagents_envs.base_env import (
-    DecisionSteps,
-    TerminalSteps,
-    ActionTuple,
-)
-
+from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
 
 logger = logging_util.get_logger(__name__)
@@ -57,6 +52,14 @@ PLAYER_STR_FORMAT = "player_{index}"
 """Agent player-id format."""
 
 
+class HivexUnityGymException(error.Error):
+    """
+    Any error related to the gym wrapper of ml-agents.
+    """
+
+    pass
+
+
 class HivexParallelEnvWrapper(ParallelEnv):
     """UnityEnvironment to pettingzoo ParallelEnv wrapper class."""
 
@@ -66,7 +69,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
         The Parallel environment steps every live agent at once. If you are unsure if you
         have implemented a ParallelEnv correctly, try running the `parallel_api_test` in
         the Developer documentation on the website.
-        
+
         Attributes:
             unity_env (UnityEnvironment): Unity environment.
         """
@@ -176,7 +179,10 @@ class HivexParallelEnvWrapper(ParallelEnv):
             self.observation_spaces = list_spaces
             """Single-Observation space."""
 
-    def reset(self, seed: Optional[int] = 0,) -> ObsDict:
+    def reset(
+        self,
+        seed: Optional[int] = 0,
+    ) -> ObsDict:
         """
         Resets the environment and returns a dictionary of observations (keyed by the agent name)
 
@@ -287,7 +293,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
         Takes in agent and returns the observation space for that agent.
         MUST return the same value for the same agent name
         Default implementation is to return the observation_spaces dict
-        
+
         Args:
             agent (AgentID): Agent id.
         Returns:
@@ -416,7 +422,7 @@ class _ActionTupleBase(ABC):
         discrete: Optional[np.ndarray] = None,
     ):
         """Construct an _ActionTupleBase.
-        
+
         Attributes:
             continuous (np.ndarray): Continous action(s).
             discrete (np.ndarray): Discrete action(s).
@@ -433,7 +439,7 @@ class _ActionTupleBase(ABC):
     @property
     def continuous(self) -> np.ndarray:
         """Continuous action(s).
-        
+
         Returns:
             continuous (np.ndarray): Continous action(s).
         """
@@ -442,7 +448,7 @@ class _ActionTupleBase(ABC):
     @property
     def discrete(self) -> np.ndarray:
         """Discrete action(s).
-        
+
         Returns:
             discrete (np.ndarray): Discrete action(s).
         """
@@ -499,7 +505,7 @@ class ActionTuple(_ActionTupleBase):
     def discrete_dtype(self) -> np.dtype:
         """
         The dtype of a discrete action.
-        
+
         Returns:
             discrete_dtype (np.dtype): The dtype of a discrete action.
         """
