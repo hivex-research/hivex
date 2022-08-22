@@ -28,7 +28,7 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 pip install hivex
 ```
 
-Installation flags:
+Installation extra requirement parameters:
 
 ```shell
 pip install hivex[stable_baselines3, pettingzoo, dm_env, rllib, dev]
@@ -42,7 +42,7 @@ as follows:
 1. Create and activate a virtual environment, e.g.:
 
     ```shell
-    conda create -n hivex python=3.9
+    conda create -n hivex python=3.8
     conda activate hivex
     ```
 

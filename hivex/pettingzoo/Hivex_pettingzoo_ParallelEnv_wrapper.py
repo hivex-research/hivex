@@ -15,20 +15,17 @@
 #
 """HiveX UnityEnvironment to pettingzoo ParallelEnv wrapper."""
 
-from utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
-from pettingzoo.utils.env import ParallelEnv
+import numpy as np
+from typing import Union, Dict, List, Optional, Tuple, TypeVar
 
 from abc import ABC, abstractmethod
-
-from typing import Dict, List, Optional, Tuple, TypeVar
-from gym import spaces, error
-import gym
-
-import numpy as np
-from typing import Union
+from gym import spaces, Space, error
 
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
+from pettingzoo.utils.env import ParallelEnv
+
+from utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
 
 logger = logging_util.get_logger(__name__)
 """Logger."""
@@ -155,7 +152,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
         """Allow multiple observations."""
 
         # Set observations space
-        list_spaces: List[gym.Space] = []
+        list_spaces: List[Space] = []
         shapes = self._get_vis_obs_shape()
         for shape in shapes:
             if uint8_visual:
@@ -288,7 +285,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
             )
         )
 
-    def observation_space(self, agent: AgentID) -> gym.Space:
+    def observation_space(self, agent: AgentID) -> Space:
         """
         Takes in agent and returns the observation space for that agent.
         MUST return the same value for the same agent name
@@ -301,7 +298,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
         """
         return self.observation_spaces[agent]
 
-    def action_space(self, agent: AgentID) -> gym.Space:
+    def action_space(self, agent: AgentID) -> Space:
         """
         Takes in agent and returns the action space for that agent.
         MUST return the same value for the same agent name

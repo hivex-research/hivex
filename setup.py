@@ -1,6 +1,7 @@
 from importlib import util
-from setuptools import setup, find_packages
 from pathlib import Path
+from setuptools import setup, find_packages
+
 
 reqs_dir = Path("./requirements")
 
@@ -12,12 +13,6 @@ requirements_pettingzoo = (reqs_dir / "pettingzoo.txt").read_text().splitlines()
 requirements_dm_env = (reqs_dir / "dm_env.txt").read_text().splitlines()
 requirements_dev = (reqs_dir / "dev.txt").read_text().splitlines()
 requirements_rllib = (reqs_dir / "rllib.txt").read_text().splitlines()
-requirements_full = (
-    requirements_stable_baselines3
-    + requirements_pettingzoo
-    + requirements_dm_env
-    + requirements_rllib
-)
 
 
 def get_version():
@@ -64,6 +59,5 @@ setup(
         "dm_env": requirements_dm_env,
         "rllib": requirements_rllib,
         "dev": requirements_dev,
-        "full": requirements_full,
     },
 )

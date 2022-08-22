@@ -14,19 +14,17 @@
 # ============================================================================
 """HiveX UnityEnvironment to baselines3 VecEnv wrapper."""
 
-from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
-import logging
-
 # import itertools
+import logging
 import numpy as np
+from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
 
-import gym
-from gym import error, spaces
+from gym import error, spaces, Wrapper
+from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
 from utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
 
-from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
 # Define type aliases here to avoid circular import
 # Used when we want to access one or more VecEnv
@@ -300,7 +298,7 @@ class HivexVecEnvWrapper(VecEnv):
         pass
 
     def env_is_wrapped(
-        self, wrapper_class: Type[gym.Wrapper], indices: VecEnvIndices = None
+        self, wrapper_class: Type[Wrapper], indices: VecEnvIndices = None
     ) -> List[bool]:
         """
         Check if environments are wrapped with a given wrapper.

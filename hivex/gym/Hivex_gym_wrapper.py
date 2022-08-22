@@ -19,12 +19,13 @@
 import numpy as np
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-import gym
-from gym import spaces, error
-
-from hivex.utils.Hivex_wrapper_utils import ActionFlattener
+# import gym
+from gym import error, Env, spaces, Space
 from mlagents_envs.base_env import ActionTuple, BaseEnv, DecisionSteps, TerminalSteps
 from mlagents_envs import logging_util
+
+from hivex.utils.Hivex_wrapper_utils import ActionFlattener
+
 
 logger = logging_util.get_logger(__name__)
 logging_util.set_log_level(logging_util.INFO)
@@ -42,7 +43,7 @@ class HivexUnityGymException(error.Error):
     pass
 
 
-class HivexGymWrapper(gym.Env):
+class HivexGymWrapper(Env):
     """UnityEnvironment to gym wrapper class."""
 
     def __init__(
@@ -182,7 +183,7 @@ class HivexGymWrapper(gym.Env):
             ]
 
         # Set observations space
-        list_spaces: List[gym.Space] = []
+        list_spaces: List[Space] = []
         shapes = self._get_vis_obs_shape()
         for shape in shapes:
             if uint8_visual:
@@ -432,7 +433,7 @@ class HivexGymWrapper(gym.Env):
         return -float("inf"), float("inf")
 
     @property
-    def action_space(self) -> gym.Space:
+    def action_space(self) -> Space:
         """Returns action space.
 
         Returns:
