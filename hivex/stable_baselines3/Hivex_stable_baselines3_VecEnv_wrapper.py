@@ -14,20 +14,17 @@
 # ============================================================================
 """HiveX UnityEnvironment to baselines3 VecEnv wrapper."""
 
-from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
+# import itertools
 import logging
-import itertools
 import numpy as np
+from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
 
-import gym
-from gym import error, spaces
+from gym import error, spaces, Wrapper
+from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
-from utils.Hivex_wrapper_utils import *
+from utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
 
-from mlagents_envs.environment import UnityEnvironment
-from mlagents_envs.base_env import ActionTuple
-from mlagents_envs.base_env import DecisionSteps, TerminalSteps
 
 # Define type aliases here to avoid circular import
 # Used when we want to access one or more VecEnv
@@ -59,7 +56,7 @@ class HivexVecEnvWrapper(VecEnv):
         environment_port: Optional[int] = None,
     ):
         """Construct a HivexVecEnvWrapper environment.
-        
+
         Attributes:
             unity_env (UnityEnvironment): Unity environment.
             train_mode (bool): Switch between train and inference.
@@ -291,7 +288,7 @@ class HivexVecEnvWrapper(VecEnv):
         Call instance methods of vectorized environments.
 
         Args:
-            method_name (str): The name of the environment method to invoke.            
+            method_name (str): The name of the environment method to invoke.
             method_args: Any positional arguments to provide in the call.
             indices (VecEnvIndices): Indices of envs whose method to call.
             method_kwargs: Any keyword arguments to provide in the call.
@@ -301,7 +298,7 @@ class HivexVecEnvWrapper(VecEnv):
         pass
 
     def env_is_wrapped(
-        self, wrapper_class: Type[gym.Wrapper], indices: VecEnvIndices = None
+        self, wrapper_class: Type[Wrapper], indices: VecEnvIndices = None
     ) -> List[bool]:
         """
         Check if environments are wrapped with a given wrapper.
@@ -324,7 +321,7 @@ class HivexVecEnvWrapper(VecEnv):
         Args:
             seed (int): The random seed. May be None for completely random seeding.
         Returns:
-            seed list (List[int]): Returns a list containing the seeds for each individual env. 
+            seed list (List[int]): Returns a list containing the seeds for each individual env.
         """
         pass
 

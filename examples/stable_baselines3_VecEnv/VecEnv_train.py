@@ -15,8 +15,9 @@
 """HiveX stablebaselines3 VecEnv training example."""
 
 from stable_baselines3 import PPO
-from utils.Hivex_wrapper_utils import *
 from stable_baselines3.Hivex_stable_baselines3_VecEnv_wrapper import HivexVecEnvWrapper
+
+from utils.Hivex_wrapper_utils import *
 
 
 def train():

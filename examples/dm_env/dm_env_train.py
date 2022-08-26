@@ -15,8 +15,10 @@
 """HiveX dm_env training example."""
 
 import random
-from utils.Hivex_wrapper_utils import *
+
 from dm_env.Hivex_dm_env_wrapper import *
+
+from utils.Hivex_wrapper_utils import *
 
 
 def train():

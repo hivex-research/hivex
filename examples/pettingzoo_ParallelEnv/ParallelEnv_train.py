@@ -14,10 +14,11 @@
 # ============================================================================
 """HiveX pettingzoo ParallelEnv training example."""
 
-from utils.Hivex_wrapper_utils import *
-from pettingzoo.Hivex_pettingzoo_ParallelEnv_wrapper import HivexParallelEnvWrapper
 
+from pettingzoo.Hivex_pettingzoo_ParallelEnv_wrapper import HivexParallelEnvWrapper
 from stable_baselines3 import PPO
+
+from utils.Hivex_wrapper_utils import UnityEnvironment
 
 
 def train():

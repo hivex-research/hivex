@@ -22,10 +22,11 @@ import numpy as np
 from typing import List, Any
 
 import dm_env
-from dm_env import specs
+
+# from dm_env import Environment, specs
+from mlagents_envs.base_env import ActionTuple
 
 from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
-from mlagents_envs.base_env import ActionTuple
 
 
 class HivexDmEnvWrapper(dm_env.Environment):

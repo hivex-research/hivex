@@ -15,19 +15,7 @@
 """HiveX wrapper utilities."""
 
 from mlagents_envs.environment import UnityEnvironment
-
-# from mlagents.trainers.torch.action_flattener import ActionFlattener
-# import itertools
-
-from gym import error
-
-
-class HivexUnityGymException(error.Error):
-    """
-    Any error related to the gym wrapper of ml-agents.
-    """
-
-    pass
+from mlagents.trainers.torch.action_flattener import ActionFlattener
 
 
 def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):
