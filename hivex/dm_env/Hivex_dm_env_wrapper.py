@@ -76,10 +76,8 @@ class HivexDmEnvWrapper(dm_env.Environment):
         self.observation_space = np.zeros((8, self.n_agents), dtype=np.float32)
         """Observation space."""
 
-        # Initialize environment states at random
-        self._rng = np.random.RandomState(seed)
-        """Random for initialization."""
-        self._reset_next_step = True
+        # Initialize environment
+        self.reset_next_step = True
         """Indicate initial step."""
 
     def reset(self) -> dm_env.TimeStep:
@@ -94,8 +92,8 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """
 
         self.env.reset()
-        self._reset_next_step = False
-        return dm_env.restart(self._observation())
+        self.reset_next_step = False
+        return dm_env.restart(self.observation())
 
     def step(self, action: List[Any]) -> dm_env.TimeStep:
         """Updates the environment according to the action and returns a `TimeStep`.
@@ -110,7 +108,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
             discount (np.array): A discount in the range [0, 1], or None if step_type is `StepType.FIRST`. Must conform to the specification returned by `discount_spec()`.
             observation (np.ndarray): A NumPy array, or a nested dict, list or tuple of arrays. Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place of a scalar array. Must conform to the specification returned by `observation_spec()`.
         """
-        if self._reset_next_step:
+        if self.reset_next_step:
             return self.reset()
 
         action = np.array(action).reshape((len(action), self.action_size))
@@ -132,13 +130,13 @@ class HivexDmEnvWrapper(dm_env.Environment):
         # Check for termination.
         if len(terminal_step) != 0:
             # The agent is done
-            self._reset_next_step = True
+            self.reset_next_step = True
             return dm_env.termination(
-                reward=terminal_step.reward, observation=self._observation()
+                reward=terminal_step.reward, observation=self.observation()
             )
         else:
             return dm_env.transition(
-                reward=decision_step.reward, observation=self._observation()
+                reward=decision_step.reward, observation=self.observation()
             )
 
     def observation_spec(self) -> specs.BoundedArray:
@@ -170,7 +168,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
         )
         return action_spec
 
-    def _observation(self) -> np.array:
+    def observation(self) -> np.array:
         """Returns the observation of the current state of the environment.
 
         Returns:
