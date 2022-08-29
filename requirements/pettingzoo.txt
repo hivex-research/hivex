@@ -7,13 +7,13 @@
 #
 cloudpickle==2.1.0
     # via gym
-gym==0.25.0
+gym==0.25.2
     # via pettingzoo
-gym-notices==0.0.7
+gym-notices==0.0.8
     # via gym
 importlib-metadata==4.12.0
     # via gym
-numpy==1.23.1
+numpy==1.23.2
     # via
     #   gym
     #   pettingzoo

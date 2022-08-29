@@ -48,13 +48,7 @@ class HivexException(error.Error):
 class HivexVecEnvWrapper(VecEnv):
     """UnityEnvironment to baselines3 VecEnv wrapper class."""
 
-    def __init__(
-        self,
-        unity_env: UnityEnvironment,
-        train_mode: bool = True,
-        seed: Optional[int] = 0,
-        environment_port: Optional[int] = None,
-    ):
+    def __init__(self, unity_env: UnityEnvironment):
         """Construct a HivexVecEnvWrapper environment.
 
         Attributes:
@@ -65,8 +59,6 @@ class HivexVecEnvWrapper(VecEnv):
         """
         self.counter = 0
         """Episode counter."""
-        self.train_mode = train_mode
-        """Train and inference mode."""
         self.allow_multiple_obs = True
         """Whether multiple observations are allowed."""
         self.flattener = None
@@ -139,9 +131,6 @@ class HivexVecEnvWrapper(VecEnv):
         """Observation space."""
 
         super().__init__(self.num_envs, self.observation_space, self.action_space)
-
-        # actions = np.random.randint(self.action_space.n, size=self.num_envs)
-        # obs, rewards, done = self.step(actions)
 
     def reset(self) -> VecEnvObs:
         """

@@ -5,11 +5,17 @@
 #    pip-compile requirements/full.in
 #
 absl-py==1.2.0
-    # via tensorboard
+    # via
+    #   dm-env
+    #   tensorboard
+aiosignal==1.2.0
+    # via ray
 attrs==22.1.0
     # via
     #   cattrs
+    #   jsonschema
     #   mlagents
+    #   ray
 build==0.8.0
     # via pip-tools
 cachetools==5.2.0
@@ -20,67 +26,122 @@ certifi==2022.6.15
     # via requests
 charset-normalizer==2.1.1
     # via requests
-click==8.1.3
+click==8.0.4
     # via
     #   pip-tools
+    #   ray
     #   typer
 cloudpickle==2.1.0
-    # via mlagents-envs
+    # via
+    #   gym
+    #   mlagents-envs
+    #   stable-baselines3
 colorama==0.4.5
     # via
     #   build
     #   click
     #   tqdm
+cycler==0.11.0
+    # via matplotlib
+distlib==0.3.6
+    # via virtualenv
+dm-env==1.5
+    # via -r requirements\dm_env.in
+dm-tree==0.1.7
+    # via dm-env
+filelock==3.8.0
+    # via
+    #   ray
+    #   virtualenv
+fonttools==4.37.1
+    # via matplotlib
+frozenlist==1.3.1
+    # via
+    #   aiosignal
+    #   ray
 google-auth==2.11.0
     # via
     #   google-auth-oauthlib
     #   tensorboard
 google-auth-oauthlib==0.4.6
     # via tensorboard
-grpcio==1.47.0
+grpcio==1.43.0
     # via
     #   mlagents
     #   mlagents-envs
+    #   ray
     #   tensorboard
+gym==0.21.0
+    # via
+    #   pettingzoo
+    #   stable-baselines3
 h5py==3.7.0
     # via mlagents
 idna==3.3
     # via requests
 importlib-metadata==4.12.0
     # via markdown
+importlib-resources==5.9.0
+    # via jsonschema
+jsonschema==4.14.0
+    # via ray
+kiwisolver==1.4.4
+    # via matplotlib
 markdown==3.4.1
     # via tensorboard
 markupsafe==2.1.1
     # via werkzeug
+matplotlib==3.5.3
+    # via stable-baselines3
 mlagents==0.28.0
     # via -r requirements\base.in
 mlagents-envs==0.28.0
     # via mlagents
+msgpack==1.0.4
+    # via ray
 numpy==1.23.2
     # via
+    #   dm-env
+    #   gym
     #   h5py
+    #   matplotlib
     #   mlagents
     #   mlagents-envs
+    #   pandas
+    #   pettingzoo
+    #   ray
+    #   stable-baselines3
     #   tensorboard
-    #   torch
 oauthlib==3.2.0
     # via requests-oauthlib
 packaging==21.3
-    # via build
+    # via
+    #   build
+    #   matplotlib
+pandas==1.4.3
+    # via stable-baselines3
 pathlib==1.0.1
     # via -r requirements\base.in
 pep517==0.13.0
     # via build
+pettingzoo==1.18.1
+    # via -r requirements\pettingzoo.in
 pillow==9.2.0
     # via
+    #   matplotlib
     #   mlagents
     #   mlagents-envs
 pip-tools==6.8.0
     # via -r requirements\base.in
+pkgutil-resolve-name==1.3.10
+    # via jsonschema
+platformdirs==2.5.2
+    # via virtualenv
 protobuf==3.19.4
     # via
     #   mlagents
     #   mlagents-envs
+    #   ray
     #   tensorboard
 pyasn1==0.4.8
     # via
@@ -89,17 +150,31 @@ pyasn1==0.4.8
 pyasn1-modules==0.2.8
     # via google-auth
 pyparsing==3.0.9
-    # via packaging
+    # via
+    #   matplotlib
+    #   packaging
 pypiwin32==223
     # via mlagents
+pyrsistent==0.18.1
+    # via jsonschema
+python-dateutil==2.8.2
+    # via
+    #   matplotlib
+    #   pandas
+pytz==2022.2.1
+    # via pandas
 pywin32==304
     # via pypiwin32
 pyyaml==6.0
     # via
     #   mlagents
     #   mlagents-envs
+    #   ray
+ray==2.0.0
+    # via -r requirements\rllib.in
 requests==2.28.1
     # via
+    #   ray
     #   requests-oauthlib
     #   tensorboard
 requests-oauthlib==1.3.1
@@ -110,6 +185,9 @@ six==1.16.0
     # via
     #   google-auth
     #   grpcio
+    #   python-dateutil
+stable-baselines3==1.5.0
+    # via -r requirements\stable_baselines3.in
 tensorboard==2.10.0
     # via mlagents
 tensorboard-data-server==0.6.1
@@ -120,8 +198,10 @@ tomli==2.0.1
     # via
     #   build
     #   pep517
-torch==1.7.1
-    # via -r requirements\base.in
+torch==1.12.1
+    # via
+    #   -r requirements\base.in
+    #   stable-baselines3
 tqdm==4.64.0
     # via -r requirements\base.in
 typer==0.6.1
@@ -130,6 +210,8 @@ typing-extensions==4.3.0
     # via torch
 urllib3==1.26.12
     # via requests
+virtualenv==20.16.3
+    # via ray
 werkzeug==2.2.2
     # via tensorboard
 wheel==0.37.1
@@ -137,7 +219,9 @@ wheel==0.37.1
     #   pip-tools
     #   tensorboard
 zipp==3.8.1
-    # via importlib-metadata
+    # via
+    #   importlib-metadata
+    #   importlib-resources
 
 # The following packages are considered to be unsafe in a requirements file:
 # pip

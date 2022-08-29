@@ -70,14 +70,14 @@ class HivexParallelEnvWrapper(ParallelEnv):
         Attributes:
             unity_env (UnityEnvironment): Unity environment.
         """
-        self._env = unity_env
+        self.env = unity_env
         """Unity environment."""
-        self._env.reset()
+        self.env.reset()
 
-        self.name = list(self._env.behavior_specs.keys())[0]
+        self.name = list(self.env.behavior_specs.keys())[0]
         """Behavior name."""
 
-        self.group_spec = self._env.behavior_specs[self.name]
+        self.group_spec = self.env.behavior_specs[self.name]
         """Environment specs."""
         self.continuous_size = self.group_spec.action_spec.continuous_size
         """Continous action space size."""
@@ -86,11 +86,11 @@ class HivexParallelEnvWrapper(ParallelEnv):
         self.discrete_branches = self.group_spec.action_spec.discrete_branches
         """Discrete action branches."""
 
-        decision_steps, _ = self._env.get_steps(self.name)
-        self._num_players = len(decision_steps.agent_id)
+        decision_steps, _ = self.env.get_steps(self.name)
+        self.num_players = len(decision_steps.agent_id)
         """Number of agent(s)."""
         self.possible_agents = [
-            PLAYER_STR_FORMAT.format(index=index) for index in range(self._num_players)
+            PLAYER_STR_FORMAT.format(index=index) for index in range(self.num_players)
         ]
         """Available agent(s)."""
         self.agents = self.possible_agents
@@ -107,7 +107,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
             if self.group_spec.action_spec.discrete_size == 1:
                 self.action_spaces = {
                     self.possible_agents[i]: spaces.Discrete(branches[0])
-                    for i in range(self._num_players)
+                    for i in range(self.num_players)
                 }
                 """Action space(s)."""
             else:
@@ -116,13 +116,13 @@ class HivexParallelEnvWrapper(ParallelEnv):
                     """Action branch flattener."""
                     self.action_spaces = {
                         self.possible_agents[i]: self._flattener.action_space
-                        for i in range(self._num_players)
+                        for i in range(self.num_players)
                     }
                     """Flattened action space(s)."""
                 else:
                     self.action_spaces = {
                         self.possible_agents[i]: spaces.MultiDiscrete(branches)
-                        for i in range(self._num_players)
+                        for i in range(self.num_players)
                     }
                     """Branched action space(s)."""
 
@@ -148,38 +148,35 @@ class HivexParallelEnvWrapper(ParallelEnv):
 
         # TODO
         uint8_visual = False
-        self._allow_multiple_obs = False
+        self.allow_multiple_obs = False
         """Allow multiple observations."""
 
         # Set observations space
         list_spaces: List[Space] = []
-        shapes = self._get_vis_obs_shape()
+        shapes = self.get_vis_obs_shape()
         for shape in shapes:
             if uint8_visual:
                 list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
             else:
                 list_spaces.append(spaces.Box(0, 1, dtype=np.float32, shape=shape))
-        if self._get_vec_obs_size() > 0:
+        if self.get_vec_obs_size() > 0:
             # vector observation is last
-            high = np.array([np.inf] * self._get_vec_obs_size())
+            high = np.array([np.inf] * self.get_vec_obs_size())
             list_spaces = {
                 self.possible_agents[i]: spaces.Box(-high, high, dtype=np.float32)
-                for i in range(self._num_players)
+                for i in range(self.num_players)
             }
-        if self._allow_multiple_obs:
+        if self.allow_multiple_obs:
             self.observation_spaces = {
                 self.possible_agents[i]: spaces.Tuple(list_spaces)
-                for i in range(self._num_players)
+                for i in range(self.num_players)
             }
             """Multi-Observation space."""
         else:
             self.observation_spaces = list_spaces
             """Single-Observation space."""
 
-    def reset(
-        self,
-        seed: Optional[int] = 0,
-    ) -> ObsDict:
+    def reset(self, seed: Optional[int] = 0,) -> ObsDict:
         """
         Resets the environment and returns a dictionary of observations (keyed by the agent name)
 
@@ -189,10 +186,10 @@ class HivexParallelEnvWrapper(ParallelEnv):
             observation dictionary (ObsDict): A dictionary of all agent(s)' observations.
         """
         # Reset unity environment
-        self._env.reset()
+        self.env.reset()
 
         # ObsDict = Dict[AgentID, ObsType]
-        decision_steps, _ = self._env.get_steps(self.name)
+        decision_steps, _ = self.env.get_steps(self.name)
 
         observations = {}
         for index, observation in enumerate(decision_steps.obs[0]):
@@ -215,7 +212,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
         """
 
         # Return new state(s)
-        decision_steps, terminal_steps = self._env.get_steps(self.behavior_name)
+        decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
 
         # Observations
         observations = {}
@@ -259,8 +256,8 @@ class HivexParallelEnvWrapper(ParallelEnv):
         actions = ActionTuple(continuous=_continuous, discrete=_discrete)
 
         # Step environment with new action(s)
-        self._env.set_actions(self.name, actions)
-        self._env.step()
+        self.env.set_actions(self.name, actions)
+        self.env.step()
 
         return (observations, rewards, dones, infos)
 
@@ -272,7 +269,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
     def close(self):
         """Closes the environment."""
         # Close the Unity environment
-        self._env.close()
+        self.env.close()
 
     def state(self) -> np.ndarray:
         """
@@ -380,7 +377,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
                 result.append(obs)
         return np.concatenate(result, axis=1)
 
-    def _get_vec_obs_size(self) -> int:
+    def get_vec_obs_size(self) -> int:
         """Get vector observation size.
 
         Returns:
@@ -392,7 +389,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
                 result += obs_spec.shape[0]
         return result
 
-    def _get_vis_obs_shape(self) -> List[Tuple]:
+    def get_vis_obs_shape(self) -> List[Tuple]:
         """Get the shape of the visual observation.
 
         Returns:

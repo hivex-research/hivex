@@ -32,7 +32,7 @@ from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
 class HivexDmEnvWrapper(dm_env.Environment):
     """UnityEnvironment to dm_env wrapper class."""
 
-    def __init__(self, unity_env: UnityEnvironment, seed: int = 0):
+    def __init__(self, unity_env: UnityEnvironment):
         """Construct a HivexDmEnvWrapper environment.
 
         Attributes:
@@ -65,6 +65,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
         if self.group_spec.action_spec.is_discrete():
             self.action_size = self.group_spec.action_spec.discrete_size
             """Discrete action space size."""
+        # TODO: discrete action flattening?
 
         # Set continous action space
         # TODO: test with continous actions
@@ -72,9 +73,11 @@ class HivexDmEnvWrapper(dm_env.Environment):
             self.action_size = self.group_spec.action_spec.continuous_size
             """Continous action space size."""
 
+        # TODO: vis observation space
         # Define observation space
-        # TODO: replace 8
-        self.observation_space = np.zeros((8, self.n_agents), dtype=np.float32)
+        self.observation_space = np.zeros(
+            (self.get_vec_obs_size(), self.n_agents), dtype=np.float32
+        )
         """Observation space."""
 
         # Initialize environment

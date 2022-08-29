@@ -11,5 +11,5 @@ dm-env==1.5
     # via -r requirements\dm_env.in
 dm-tree==0.1.7
     # via dm-env
-numpy==1.23.1
+numpy==1.23.2
     # via dm-env

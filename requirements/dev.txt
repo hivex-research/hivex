@@ -13,7 +13,7 @@ build==0.8.0
     # via pip-tools
 certifi==2022.6.15
     # via requests
-charset-normalizer==2.1.0
+charset-normalizer==2.1.1
     # via requests
 click==8.1.3
     # via
@@ -35,7 +35,7 @@ importlib-metadata==4.12.0
     #   keyring
     #   markdown
     #   twine
-keyring==23.7.0
+keyring==23.8.2
     # via twine
 mako==1.2.1
     # via pdoc3
@@ -51,7 +51,7 @@ pathspec==0.9.0
     # via black
 pdoc3==0.10.0
     # via -r requirements\dev.in
-pep517==0.12.0
+pep517==0.13.0
     # via build
 pip-compile-multi==2.4.6
     # via -r requirements\dev.in
@@ -61,7 +61,7 @@ pkginfo==1.8.3
     # via twine
 platformdirs==2.5.2
     # via black
-pygments==2.12.0
+pygments==2.13.0
     # via
     #   readme-renderer
     #   rich
@@ -69,7 +69,7 @@ pyparsing==3.0.9
     # via packaging
 pywin32-ctypes==0.2.0
     # via keyring
-readme-renderer==35.0
+readme-renderer==37.0
     # via twine
 requests==2.28.1
     # via
@@ -93,8 +93,10 @@ toposort==1.7
 twine==4.0.1
     # via -r requirements\dev.in
 typing-extensions==4.3.0
-    # via black
-urllib3==1.26.11
+    # via
+    #   black
+    #   rich
+urllib3==1.26.12
     # via
     #   requests
     #   twine

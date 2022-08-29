@@ -22,6 +22,7 @@ def train():
     unity_env = UnityEnvironment(
         file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
         no_graphics=True,
+        seed=0,
     )
 
     gym_env = HivexGymWrapper(unity_env)
