@@ -25,7 +25,7 @@ def train():
         seed=0,
     )
 
-    gym_env = HivexGymWrapper(unity_env)
+    gym_env = HivexGymWrapper(unity_env=unity_env)
 
     check_unity_gym_environment(env=gym_env)
 
@@ -38,8 +38,25 @@ def train():
         step = 0
         while not done:
             # Generate an action for all agents
+            # action_space[0].sample()
+            # actions = np.array([gym_env.action_space[i].sample() for i in range(gym_env.n_agents)])
+
             actions = np.array(
-                [gym_env.action_space[i].sample() for i in range(gym_env.n_agents)]
+                [
+                    [
+                        (
+                            action_space[0].sample()
+                            if action_space[0] is not None
+                            else None
+                        ),
+                        (
+                            action_space[1].sample()
+                            if action_space[1] is not None
+                            else None
+                        ),
+                    ]
+                    for action_space in gym_env.action_space
+                ]
             )
 
             # Get the new simulation results
@@ -55,7 +72,7 @@ def train():
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
-    gym_env.close()
+    gym_env.close(timeout=0)
     print("Closed environment")
 
 
