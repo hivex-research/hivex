@@ -5,3 +5,4 @@ pip
 pip-tools
 torch==1.12.1 #1.7.1
 mlagents==0.28.0
+gym==0.21

@@ -2,3 +2,4 @@ black
 pip-compile-multi
 twine
 pdoc3
+pytest

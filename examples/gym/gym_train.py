@@ -14,8 +14,8 @@
 # ============================================================================
 """HiveX gym training example."""
 
-from gym.Hivex_gym_wrapper import *
-from utils.Hivex_wrapper_utils import *
+from hivex.gym.Hivex_gym_wrapper import *
+from hivex.utils.Hivex_wrapper_utils import *
 
 
 def train():

@@ -22,6 +22,7 @@ import numpy as np
 from typing import List, Any
 
 import dm_env
+from dm_env import specs
 
 # from dm_env import Environment, specs
 from mlagents_envs.base_env import ActionTuple

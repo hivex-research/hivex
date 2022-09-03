@@ -110,16 +110,12 @@ class HivexGymWrapper(Env):
             branches = self.group_spec.action_spec.discrete_branches
             """Discrete action branches."""
             if self.group_spec.action_spec.discrete_size == 1:
-                self.action_space = [
-                    spaces.Discrete(branches[0]) for i in range(self.n_agents)
-                ]
+                self._action_space = [spaces.Discrete(branches[0])] * self.n_agents
                 """Discrete action space."""
             else:
                 self.flattener = ActionFlattener(branches)
                 """Action branch flattener."""
-                self.action_space = [
-                    self.flattener.action_space for i in range(self.n_agents)
-                ]
+                self._action_space = [self.flattener.action_space] * self.n_agents
                 """Flattened discrete action space."""
                 # self.action_space = [spaces.MultiDiscrete(branches) for i in range(self.n_agents)]
 
