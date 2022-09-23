@@ -20,9 +20,11 @@ from hivex.utils.Hivex_wrapper_utils import *
 
 def train():
     unity_env = UnityEnvironment(
-        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        # file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        file_name="./environments/tests/Test_01_RollerAgent_continous_discrete_vec",
         no_graphics=True,
         seed=0,
+        worker_id=11,
     )
 
     gym_env = HivexGymWrapper(unity_env=unity_env)

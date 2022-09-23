@@ -15,7 +15,7 @@
 """HiveX wrapper utilities."""
 
 from mlagents_envs.environment import UnityEnvironment
-from mlagents.trainers.torch.action_flattener import ActionFlattener
+#from mlagents.trainers.torch.action_flattener import ActionFlattener
 
 
 def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):

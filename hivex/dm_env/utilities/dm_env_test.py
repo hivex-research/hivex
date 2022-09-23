@@ -21,7 +21,8 @@ from hivex.dm_env.Hivex_dm_env_wrapper import *
 from hivex.utils.Hivex_wrapper_utils import *
 
 unity_env = UnityEnvironment(
-    "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe", no_graphics=True,
+    "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+    no_graphics=True,
 )
 
 

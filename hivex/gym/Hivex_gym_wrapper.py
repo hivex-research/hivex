@@ -27,7 +27,7 @@ from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
 from mlagents_envs import logging_util
 
-from hivex.utils.Hivex_wrapper_utils import ActionFlattener, UnityEnvironment
+from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
 
 
 logger = logging_util.get_logger(__name__)
@@ -111,7 +111,7 @@ class HivexGymWrapper(Env):
 
         # --- Set action spaces ---
         # Set continous action space
-        if self.group_spec.action_spec.is_continuous():
+        if self.group_spec.action_spec.continuous_size > 0:
             self.action_size.append(self.group_spec.action_spec.continuous_size)
             """Continous action space size."""
             high = np.array([1] * self.group_spec.action_spec.continuous_size)
@@ -121,22 +121,28 @@ class HivexGymWrapper(Env):
             self.action_size.append(0)
 
         # Set discrete action space
-        if self.group_spec.action_spec.is_discrete():
+        if self.group_spec.action_spec.discrete_size > 0:
             self.action_size.append(self.group_spec.action_spec.discrete_size)
             """Discrete action space size."""
             branches = self.group_spec.action_spec.discrete_branches
             """Discrete action branches."""
-            if self.group_spec.action_spec.discrete_size == 1:
-                for agent in range(self.n_agents):
-                    self._action_space[agent][1] = spaces.Discrete(branches[0])
-                # self._action_space.update(""[spaces.Discrete(branches[0])] for agent in self.n_agents
-                """Discrete action space."""
-            else:
-                self.flattener = ActionFlattener(branches)
-                """Action branch flattener."""
-                self._action_space = [self.flattener.action_space] * self.n_agents
-                """Flattened discrete action space."""
-                # self.action_space = [spaces.MultiDiscrete(branches) for i in range(self.n_agents)]
+
+            for agent in range(self.n_agents):
+                self._action_space[agent][1] = spaces.Discrete(branches[0])
+
+            # self._action_space.update(""[spaces.Discrete(branches[0])] for agent in self.n_agents
+
+            # if self.group_spec.action_spec.discrete_size == 1:
+            #    for agent in range(self.n_agents):
+            #        self._action_space[agent][1] = spaces.Discrete(branches[0])
+            #    # self._action_space.update(""[spaces.Discrete(branches[0])] for agent in self.n_agents
+            #    """Discrete action space."""
+            # else:
+            #    # self.flattener = ActionFlattener(branches)
+            #    """Action branch flattener."""
+            #    # self._action_space = [self.flattener.action_space] * self.n_agents
+            #    """Flattened discrete action space."""
+            #    # self.action_space = [spaces.MultiDiscrete(branches) for i in range(self.n_agents)]
         else:
             self.action_size.append(0)
 

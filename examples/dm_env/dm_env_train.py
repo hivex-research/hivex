@@ -16,9 +16,9 @@
 
 import random
 
-from dm_env.Hivex_dm_env_wrapper import *
+from hivex.dm_env.Hivex_dm_env_wrapper import *
 
-from utils.Hivex_wrapper_utils import *
+from hivex.utils.Hivex_wrapper_utils import *
 
 
 def train():
@@ -28,7 +28,7 @@ def train():
         seed=0,
     )
 
-    dm_env_env = HivexDmEnvWrapper(env=unity_env)
+    dm_env_env = HivexDmEnvWrapper(unity_env=unity_env)
     StepType = dm_env._environment.StepType
 
     action_spec = dm_env_env.action_spec()
