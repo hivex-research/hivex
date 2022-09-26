@@ -30,7 +30,7 @@ def train():
     )"""
 
     channel = EnvironmentParametersChannel()
-    channel.set_float_parameter("agent_type", 4)
+    channel.set_float_parameter("agent_type", 2)
     unity_env = UnityEnvironment(
         file_name=FILE_NAME, worker_id=2, no_graphics=True, side_channels=[channel]
     )

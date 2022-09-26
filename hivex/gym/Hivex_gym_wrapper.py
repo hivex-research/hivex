@@ -53,14 +53,7 @@ class HivexGymWrapper(Env):
         """Construct a HivexGymWrapper environment.
 
         Attributes:
-            unity_env: The Unity BaseEnv to be wrapped in the gym. Will be closed when the UnityToGymWrapper closes.
-            uint8_visual: Return visual observations as uint8 (0-255) matrices instead of float (0.0-1.0).
-            flatten_branched: If True, turn branched discrete action spaces into a Discrete space rather than MultiDiscrete.
-            allow_multiple_obs: If True, return a list of np.ndarrays as observations with the first elements containing the visual observations and the last element containing the array of vector observations. If False, returns a single np.ndarray containing either only a single visual observation or the array of vector observations.
-            action_space_seed: If non-None, will be used to set the random seed on created gym.Space instances.
-        Raises:
-            HivexUnityGymException: If the environment spec(s) not existing.
-            HivexUnityGymException: If there are no observations provided by the environment.
+            unity_env (UnityEnvironment): Unity environment.
         """
         self.env = unity_env
         """Unity environment."""
@@ -68,14 +61,14 @@ class HivexGymWrapper(Env):
         self.env.step()
         """Step the environment once to get specs."""
 
-        self.visual_obs = None
+        # TODO: check if needed
+        # self.visual_obs = None
         """Visual observations."""
 
         # Save the step result from the last time all Agents requested decisions.
-        self.previous_decision_step: DecisionSteps = None
+        # TODO: check if needed
+        # self.previous_decision_step: DecisionSteps = None
         """Initial non-terminal decision step."""
-        self.flattener = None
-        """Observation branch flattener."""
 
         self.name = list(self.env.behavior_specs.keys())[0]
         """Behavior name."""
@@ -87,7 +80,8 @@ class HivexGymWrapper(Env):
         """Next non-terminal step(s)."""
         self.n_agents = len(decision_steps)
         """Number of agent(s)."""
-        self.previous_decision_step = decision_steps
+        # TODO: check if needed
+        # self.previous_decision_step = decision_steps
         """Current steps."""
 
         # Continous 0 - Discrete 1
@@ -116,16 +110,23 @@ class HivexGymWrapper(Env):
         # self.group_spec.observation_specs[0] - visual observations
         # self.group_spec.observation_specs[1] - vector observations
         # TODO: RGB list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
-        list_spaces: List[Space] = []
+        # Visual Observations 0 - Vector Observations 1
+        self._observation_space = np.ndarray(shape=(self.n_agents, 2), dtype=object)
+        # list_spaces: List[Space] = []
+        visual_obs: List[Space] = []
         shapes = self.get_vis_obs_shape()
         for shape in shapes:
-            list_spaces.append(spaces.Box(0, 1, dtype=np.float32, shape=shape))
+            visual_obs.append(spaces.Box(low=0, high=1, dtype=np.float32, shape=shape))
+        if len(visual_obs) > 0:
+            for agent in range(self.n_agents):
+                self._observation_space[agent][0] = visual_obs
         if self.get_vec_obs_size() > 0:
             # vector observation is last
             high = np.array([np.inf] * self.get_vec_obs_size())
-            # TODO: should this not be list_spaces.append also?
-            list_spaces = [spaces.Box(-high, high, dtype=np.float32)] * self.n_agents
-        self._observation_space = list_spaces
+            for agent in range(self.n_agents):
+                self._observation_space[agent][1] = spaces.Box(
+                    -high, high, dtype=np.float32
+                )
 
     def reset(self) -> Union[List[np.ndarray], np.ndarray]:
         """Resets the state of the environment and returns an initial observation.
@@ -198,23 +199,34 @@ class HivexGymWrapper(Env):
             info (dict): Contains auxiliary diagnostic information.
         """
 
+        observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
+
+        for agent in range(self.n_agents):
+            if len(info.obs) > 1:
+                # visual observation
+                observations[agent][0] = [
+                    vis_obs[agent] for vis_obs in self.get_vis_obs_list(info)
+                ]
+            # vector observation
+            observations[agent][1] = info.obs[len(info.obs) - 1][agent]
+
         # Check for visual observations
-        visual_obs = self.get_vis_obs_list(info)
+        """visual_obs = self.get_vis_obs_list(info)
         visual_obs_list = []
-        # for obs in visual_obs:
-        #    visual_obs_list.append(self.preprocess_single(obs[0]))
+        for obs in visual_obs:
+            visual_obs_list.append(obs[0])  # self.preprocess_single())
         default_observation = visual_obs_list
         # Add vector based observations
         if self.get_vec_obs_size() >= 1:
             for vec_obs in self.get_vector_obs(info):
                 default_observation.append(vec_obs)  # [0, :]
 
-        default_observation = np.array(default_observation)
+        default_observation = np.array(default_observation)"""
 
         # check if environment is done
         done = isinstance(info, TerminalSteps)
 
-        return (default_observation, info.reward, done, {"step": info})
+        return (observations, info.reward, done, {"step": info})
 
     def preprocess_single(self, single_visual_obs: np.ndarray) -> np.ndarray:
         """Preprocess single visual observation.
@@ -328,7 +340,6 @@ class HivexGymWrapper(Env):
         return
 
     # GENERAL STUFF FOR ALL WRAPPERS
-
     def action_is_continuous(self):
         """Check if environment includes continous actions."""
         return self.group_spec.action_spec.continuous_size > 0
@@ -373,7 +384,7 @@ class HivexGymWrapper(Env):
         Returns:
             observation space (gym.Space): Observation space `list(tuple)` or `list(Space)`.
         """
-        return self.observation_space
+        return self._observation_space
 
 
 def check_unity_gym_environment(env: HivexGymWrapper) -> None:

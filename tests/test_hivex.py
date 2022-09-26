@@ -23,6 +23,7 @@ from hivex.utils.Hivex_wrapper_utils import *
 
 FILE_NAME = ""
 
+# TODO: Test this on WSL
 if platform == "linux" or platform == "linux2":
     # Linux
     FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_linux/"
@@ -35,10 +36,10 @@ elif platform == "win32":
 
 ID = 0
 
-agent_type_parameters = [0, 1, 2, 3, 4]
+AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4]
 
 
-def initialize_unity_environment(agentType) -> UnityEnvironment:
+def initialize_unity_environment(agentType: int) -> UnityEnvironment:
     global ID
     ID += 1
 
@@ -99,7 +100,7 @@ def test_dm_env(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", agent_type_parameters)
+@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
 def test_gym(agentType):
     # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)

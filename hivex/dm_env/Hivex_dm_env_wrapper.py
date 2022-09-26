@@ -19,11 +19,9 @@
 """HiveX UnityEnvironment to dm_env wrapper."""
 
 import numpy as np
-from typing import List, Any
+from typing import List, Any, Tuple
 
 import dm_env
-from dm_env import specs
-
 from dm_env import Environment, specs
 from mlagents_envs.base_env import ActionTuple
 
@@ -38,7 +36,6 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
         Attributes:
             unity_env (UnityEnvironment): Unity environment.
-            seed (int): An `int` value, default is 0.
         """
         self.env = unity_env
         """Unity environment."""
@@ -58,26 +55,53 @@ class HivexDmEnvWrapper(dm_env.Environment):
         self.n_agents = len(decision_steps)
         """Number of agent(s)."""
 
-        # Set action spaces
-        # Set discrete action space
-        if self.group_spec.action_spec.is_discrete():
-            # self.discrete_size > 0
-            self.action_size = self.group_spec.action_spec.discrete_size
-            """Discrete action space size."""
-        # TODO: discrete action flattening?
+        # Continous 0 - Discrete 1
+        self._action_space = np.ndarray(shape=(self.n_agents, 2), dtype=object)
 
         # Set continous action space
         # TODO: test with continous actions
-        elif self.group_spec.action_spec.is_continuous():
-            self.action_size = self.group_spec.action_spec.continuous_size
+        if self.action_is_continuous():
+            # self.action_size = self.group_spec.action_spec.continuous_size
+            for agent in range(self.n_agents):
+                high = np.array([1] * self.group_spec.action_spec.continuous_size)
+                # spec = BoundedArray((3, 4), np.int, minimum=0, maximum=2)
+                self._action_space[agent][0] = specs.BoundedArray(
+                    (self.group_spec.action_spec.continuous_size,),
+                    dtype=np.float32,
+                    minimum=-high,
+                    maximum=high,
+                )
             """Continous action space size."""
 
-        # TODO: vis observation space
-        # Define observation space
-        self.observation_space = np.zeros(
-            (self.get_vec_obs_size(), self.n_agents), dtype=np.float32
-        )
-        """Observation space."""
+        # Set action spaces
+        # Set discrete action space
+        if self.action_is_discrete():
+            branches = self.group_spec.action_spec.discrete_branches
+            """Discrete action branches."""
+
+            for agent in range(self.n_agents):
+                self._action_space[agent][1] = [
+                    specs.DiscreteArray(num_values=branch) for branch in branches
+                ]
+            """Discrete actions."""
+
+        # --- Set observations space ---
+        # self.group_spec.observation_specs[0] - visual observations
+        # self.group_spec.observation_specs[1] - vector observations
+        # TODO: RGB list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
+        list_spaces = []
+        shapes = self.get_vis_obs_shape()
+        for shape in shapes:
+            list_spaces.append(
+                specs.BoundedArray(shape=shape, dtype=np.float32, minimum=0, maximum=1)
+            )
+        if self.get_vec_obs_size() > 0:
+            # vector observation is last
+            high = np.array([np.inf] * self.get_vec_obs_size())
+            list_spaces = [
+                specs.BoundedArray(shape=shape, dtype=np.float32, minimum=0, maximum=1)
+            ] * self.n_agents
+        self._observation_space = list_spaces
 
         # Initialize environment
         self.reset_next_step = True
@@ -216,3 +240,26 @@ class HivexDmEnvWrapper(dm_env.Environment):
             if len(obs_spec.shape) == 1:
                 result += obs_spec.shape[0]
         return result
+
+    # GENERAL STUFF FOR ALL WRAPPERS
+    def action_is_continuous(self):
+        """Check if environment includes continous actions."""
+        return self.group_spec.action_spec.continuous_size > 0
+
+    def action_is_discrete(self):
+        """Check if environment includes discrete actions."""
+        return self.group_spec.action_spec.discrete_size > 0
+
+    def get_vis_obs_shape(self) -> List[Tuple]:
+        """Get the shape of the visual observation.
+
+        Returns:
+            visual observation shape (list(tuple)): Visual observation shape as a `List(Tuple)`.
+        """
+        result: List[Tuple] = []
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result.append(obs_spec.shape)
+        return result
+
+    # GENERAL STUFF FOR ALL WRAPPERS
