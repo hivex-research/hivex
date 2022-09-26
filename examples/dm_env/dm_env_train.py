@@ -20,13 +20,18 @@ from hivex.dm_env.Hivex_dm_env_wrapper import *
 
 from hivex.utils.Hivex_wrapper_utils import *
 
+# FILE_NAME = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
+
 
 def train():
+    channel = EnvironmentParametersChannel()
+    agentType = 0
+    channel.set_float_parameter("agent_type", agentType)
     unity_env = UnityEnvironment(
-        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
-        no_graphics=True,
-        seed=0,
+        file_name=FILE_NAME, worker_id=0, no_graphics=True, side_channels=[channel]
     )
+    unity_env.reset()
 
     dm_env_env = HivexDmEnvWrapper(unity_env=unity_env)
     StepType = dm_env._environment.StepType

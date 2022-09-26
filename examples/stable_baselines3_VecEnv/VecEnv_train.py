@@ -15,9 +15,11 @@
 """HiveX stablebaselines3 VecEnv training example."""
 
 from stable_baselines3 import PPO
-from stable_baselines3.Hivex_stable_baselines3_VecEnv_wrapper import HivexVecEnvWrapper
+from hivex.stable_baselines3.Hivex_stable_baselines3_VecEnv_wrapper import (
+    HivexVecEnvWrapper,
+)
 
-from utils.Hivex_wrapper_utils import *
+from hivex.utils.Hivex_wrapper_utils import *
 
 
 def train():
@@ -27,9 +29,9 @@ def train():
         seed=0,
     )
 
-    env = HivexVecEnvWrapper(env=unity_env)
+    env = HivexVecEnvWrapper(unity_env=unity_env)
 
-    model = PPO("MlpPolicy", env, verbose=1)
+    model = PPO(policy="MlpPolicy", env=env, verbose=1)
     model.learn(total_timesteps=6000)
 
     # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py

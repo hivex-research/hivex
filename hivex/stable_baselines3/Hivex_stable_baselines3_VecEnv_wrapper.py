@@ -23,7 +23,7 @@ from gym import error, spaces, Wrapper
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
-from utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
+from hivex.utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
 
 
 # Define type aliases here to avoid circular import
@@ -331,7 +331,7 @@ class HivexVecEnvWrapper(VecEnv):
                 visual_obs_list.append(self._preprocess_single(obs[0]))
             default_observation = visual_obs_list
             # Add vector based observations
-            if self._get_vec_obs_size() >= 1:
+            if self.get_vec_obs_size() >= 1:
                 default_observation.append(self._get_vector_obs(info))
         else:
             if self._get_n_vis_obs() >= 1:
@@ -438,7 +438,7 @@ class HivexVecEnvWrapper(VecEnv):
                 result.append(obs)
         return np.concatenate(result, axis=1)
 
-    def _get_vec_obs_size(self) -> int:
+    def get_vec_obs_size(self) -> int:
         """Get vector observation size.
 
         Returns:

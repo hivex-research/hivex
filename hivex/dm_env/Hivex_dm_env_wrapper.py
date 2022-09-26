@@ -43,10 +43,8 @@ class HivexDmEnvWrapper(dm_env.Environment):
         self.env = unity_env
         """Unity environment."""
 
-        # Take a single step so that the brain information will be sent over
-        if not self.env.behavior_specs:
-            self.env.step()
-            """Step the environment once to get specs."""
+        self.env.step()
+        """Step the environment once to get specs."""
 
         # Get name of behavior and environment specs
         self.name = list(self.env.behavior_specs.keys())[0]
@@ -55,7 +53,6 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """Environment specs."""
 
         # Check for number of agents in scene.
-        self.env.reset()
         decision_steps, _ = self.env.get_steps(self.name)
         """Next non-terminal step(s)."""
         self.n_agents = len(decision_steps)
@@ -64,6 +61,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
         # Set action spaces
         # Set discrete action space
         if self.group_spec.action_spec.is_discrete():
+            # self.discrete_size > 0
             self.action_size = self.group_spec.action_spec.discrete_size
             """Discrete action space size."""
         # TODO: discrete action flattening?
@@ -206,3 +204,15 @@ class HivexDmEnvWrapper(dm_env.Environment):
         )
 
         return reward_spec
+
+    def get_vec_obs_size(self) -> int:
+        """Get vector observation size.
+
+        Returns:
+            vector observations size (int): Vector observation size in the form of `int`.
+        """
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 1:
+                result += obs_spec.shape[0]
+        return result

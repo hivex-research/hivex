@@ -25,7 +25,7 @@ from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
 from pettingzoo.utils.env import ParallelEnv
 
-from utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
+from hivex.utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
 
 logger = logging_util.get_logger(__name__)
 """Logger."""
@@ -176,7 +176,10 @@ class HivexParallelEnvWrapper(ParallelEnv):
             self.observation_spaces = list_spaces
             """Single-Observation space."""
 
-    def reset(self, seed: Optional[int] = 0,) -> ObsDict:
+    def reset(
+        self,
+        seed: Optional[int] = 0,
+    ) -> ObsDict:
         """
         Resets the environment and returns a dictionary of observations (keyed by the agent name)
 

@@ -17,15 +17,24 @@
 from hivex.gym.Hivex_gym_wrapper import *
 from hivex.utils.Hivex_wrapper_utils import *
 
+FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
+
 
 def train():
-    unity_env = UnityEnvironment(
-        # file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
-        file_name="./environments/tests/Test_01_RollerAgent_continous_discrete_vec",
+    """unity_env = UnityEnvironment(
+        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        # file_name="./environments/tests/Test_01_RollerAgent_continous_discrete_vec",
         no_graphics=True,
         seed=0,
         worker_id=11,
+    )"""
+
+    channel = EnvironmentParametersChannel()
+    channel.set_float_parameter("agent_type", 4)
+    unity_env = UnityEnvironment(
+        file_name=FILE_NAME, worker_id=2, no_graphics=True, side_channels=[channel]
     )
+    unity_env.reset()
 
     gym_env = HivexGymWrapper(unity_env=unity_env)
 
