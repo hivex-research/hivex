@@ -21,7 +21,7 @@ from hivex.dm_env.Hivex_dm_env_wrapper import *
 from hivex.utils.Hivex_wrapper_utils import *
 
 # FILE_NAME = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
-FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
+ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 
 
 def train():
@@ -29,7 +29,7 @@ def train():
     agentType = 0
     channel.set_float_parameter("agent_type", agentType)
     unity_env = UnityEnvironment(
-        file_name=FILE_NAME, worker_id=0, no_graphics=True, side_channels=[channel]
+        file_name=ENV_PATH, worker_id=0, no_graphics=True, side_channels=[channel]
     )
     unity_env.reset()
 
@@ -53,9 +53,26 @@ def train():
                     for _ in range(dm_env_env.n_agents)
                 ]
             )
+            actions = np.array(
+                [
+                    [
+                        (
+                            action_space[0].generate_value()
+                            if action_space[0] is not None
+                            else None
+                        ),
+                        (
+                            [
+                                action.generate_value() for action in action_space[1]
+                            ]  # if action is not None else None]
+                        ),
+                    ]
+                    for action_space in dm_env_env.action_space()
+                ]
+            )
 
             # Get the new simulation results
-            time_step = dm_env_env.step(action=actions)
+            time_step = dm_env_env.step(actions=actions)
 
             obs = time_step.observation
             rew = time_step.reward

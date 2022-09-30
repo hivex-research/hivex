@@ -61,15 +61,6 @@ class HivexGymWrapper(Env):
         self.env.step()
         """Step the environment once to get specs."""
 
-        # TODO: check if needed
-        # self.visual_obs = None
-        """Visual observations."""
-
-        # Save the step result from the last time all Agents requested decisions.
-        # TODO: check if needed
-        # self.previous_decision_step: DecisionSteps = None
-        """Initial non-terminal decision step."""
-
         self.name = list(self.env.behavior_specs.keys())[0]
         """Behavior name."""
         self.group_spec = self.env.behavior_specs[self.name]
@@ -80,9 +71,6 @@ class HivexGymWrapper(Env):
         """Next non-terminal step(s)."""
         self.n_agents = len(decision_steps)
         """Number of agent(s)."""
-        # TODO: check if needed
-        # self.previous_decision_step = decision_steps
-        """Current steps."""
 
         # Continous 0 - Discrete 1
         self._action_space = np.ndarray(shape=(self.n_agents, 2), dtype=object)
@@ -90,43 +78,48 @@ class HivexGymWrapper(Env):
         # --- Set action spaces ---
         # Set continous action space
         if self.action_is_continuous():
+            high = np.array([1] * self.group_spec.action_spec.continuous_size)
+            continous_action_space = spaces.Box(-high, high, dtype=np.float32)
             for agent in range(self.n_agents):
-                high = np.array([1] * self.group_spec.action_spec.continuous_size)
-                self._action_space[agent][0] = spaces.Box(-high, high, dtype=np.float32)
+                self._action_space[agent][0] = continous_action_space
             """Continous actions."""
 
         # Set discrete action space
         if self.action_is_discrete():
             branches = self.group_spec.action_spec.discrete_branches
             """Discrete action branches."""
+            discrete_action_space = spaces.MultiDiscrete(
+                [branch for branch in branches]
+            )
 
             for agent in range(self.n_agents):
-                self._action_space[agent][1] = spaces.MultiDiscrete(
-                    [branch for branch in branches]
-                )
+                self._action_space[agent][1] = discrete_action_space
             """Discrete actions."""
 
         # --- Set observations space ---
-        # self.group_spec.observation_specs[0] - visual observations
-        # self.group_spec.observation_specs[1] - vector observations
-        # TODO: RGB list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
+        # get all visual observations
+        if self.get_vis_obs_count() > 0:
+            visual_obs: List[Space] = []
+            shapes = self.get_vis_obs_shape()
+            for shape in shapes:
+                visual_obs.append(
+                    spaces.Box(low=0, high=1, dtype=np.float32, shape=shape)
+                )
+        """Visual observations."""
+
+        if self.get_vec_obs_size() > 0:
+            # for vector observation
+            high = np.array([np.inf] * self.get_vec_obs_size())
+            vector_obs = spaces.Box(-high, high, dtype=np.float32)
+        """Vector observations."""
+
         # Visual Observations 0 - Vector Observations 1
         self._observation_space = np.ndarray(shape=(self.n_agents, 2), dtype=object)
-        # list_spaces: List[Space] = []
-        visual_obs: List[Space] = []
-        shapes = self.get_vis_obs_shape()
-        for shape in shapes:
-            visual_obs.append(spaces.Box(low=0, high=1, dtype=np.float32, shape=shape))
-        if len(visual_obs) > 0:
-            for agent in range(self.n_agents):
-                self._observation_space[agent][0] = visual_obs
-        if self.get_vec_obs_size() > 0:
-            # vector observation is last
-            high = np.array([np.inf] * self.get_vec_obs_size())
-            for agent in range(self.n_agents):
-                self._observation_space[agent][1] = spaces.Box(
-                    -high, high, dtype=np.float32
-                )
+        for agent in range(self.n_agents):
+            # visual observation
+            self._observation_space[agent][0] = visual_obs
+            # vector observation
+            self._observation_space[agent][1] = vector_obs
 
     def reset(self) -> Union[List[np.ndarray], np.ndarray]:
         """Resets the state of the environment and returns an initial observation.
@@ -193,7 +186,8 @@ class HivexGymWrapper(Env):
             info (list(object)): Current step info tuple provided by the environment.
         Returns:
             A `GymStepResult` namedtuple containing:
-            observation (object/list(object)): Agent's observation of the current environment.
+            observation (Tuple(agent, observation)): Agent's observation of the current environment,
+                where observation consists of a list of Tuple([visual observations], vector observations).
             reward (float/list(float)) : Amount of reward returned after previous action.
             done (bool/list(bool)): Whether the episode has ended.
             info (dict): Contains auxiliary diagnostic information.
@@ -201,34 +195,20 @@ class HivexGymWrapper(Env):
 
         observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
 
+        visual_obs = self.get_vis_obs_list(info)
+        vector_obs = self.get_vector_obs(info)
         for agent in range(self.n_agents):
-            if len(info.obs) > 1:
-                # visual observation
-                observations[agent][0] = [
-                    vis_obs[agent] for vis_obs in self.get_vis_obs_list(info)
-                ]
+            # visual observation
+            observations[agent][0] = [obs[agent] for obs in visual_obs]
             # vector observation
-            observations[agent][1] = info.obs[len(info.obs) - 1][agent]
-
-        # Check for visual observations
-        """visual_obs = self.get_vis_obs_list(info)
-        visual_obs_list = []
-        for obs in visual_obs:
-            visual_obs_list.append(obs[0])  # self.preprocess_single())
-        default_observation = visual_obs_list
-        # Add vector based observations
-        if self.get_vec_obs_size() >= 1:
-            for vec_obs in self.get_vector_obs(info):
-                default_observation.append(vec_obs)  # [0, :]
-
-        default_observation = np.array(default_observation)"""
+            observations[agent][1] = [obs[agent] for obs in vector_obs]
 
         # check if environment is done
         done = isinstance(info, TerminalSteps)
 
         return (observations, info.reward, done, {"step": info})
 
-    def preprocess_single(self, single_visual_obs: np.ndarray) -> np.ndarray:
+    def preprocess_single_vis_obs(self, single_visual_obs: np.ndarray) -> np.ndarray:
         """Preprocess single visual observation.
 
         Args:
@@ -241,7 +221,7 @@ class HivexGymWrapper(Env):
         else:
             return single_visual_obs
 
-    def get_n_vis_obs(self) -> int:
+    def get_vis_obs_count(self) -> int:
         """Get the number of visual observations.
 
         Returns:
@@ -373,7 +353,7 @@ class HivexGymWrapper(Env):
         """Returns action space.
 
         Returns:
-            reward space (gym.Space): Action space `gym.Space`.
+            action space (gym.Space): Action space `gym.Space`.
         """
         return self._action_space
 

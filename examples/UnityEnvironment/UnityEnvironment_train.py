@@ -16,11 +16,12 @@
 
 from hivex import UnityEnvironment, check_unity_environment
 
+ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
 
 def train():
 
     unity_env = UnityEnvironment(
-        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        file_name=ENV_PATH,
         no_graphics=True,
         seed=0,
     )

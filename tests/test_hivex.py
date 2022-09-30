@@ -21,18 +21,18 @@ from hivex.pettingzoo.Hivex_pettingzoo_ParallelEnv_wrapper import (
 from hivex.utils.Hivex_wrapper_utils import *
 
 
-FILE_NAME = ""
+ENV_PATH = ""
 
 # TODO: Test this on WSL
 if platform == "linux" or platform == "linux2":
     # Linux
-    FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_linux/"
+    ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_linux/"
 # elif platform == "darwin":
 # OS X
 # FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 elif platform == "win32":
     # Windows
-    FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
+    ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 
 ID = 0
 
@@ -41,19 +41,19 @@ AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4]
 
 def initialize_unity_environment(agentType: int) -> UnityEnvironment:
     global ID
-    ID += 1
 
     channel = EnvironmentParametersChannel()
     channel.set_float_parameter("agent_type", agentType)
     unity_env = UnityEnvironment(
-        file_name=FILE_NAME, worker_id=ID, no_graphics=True, side_channels=[channel]
+        file_name=ENV_PATH, worker_id=ID, no_graphics=True, side_channels=[channel]
     )
+    ID += 1
     unity_env.reset()
 
     return unity_env
 
 
-@pytest.mark.parametrize("agentType", [])
+@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
 def test_dm_env(agentType):
     # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)
@@ -100,7 +100,7 @@ def test_dm_env(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
+@pytest.mark.parametrize("agentType", [])  # AGENT_TYPE_PARAMETERS
 def test_gym(agentType):
     # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)

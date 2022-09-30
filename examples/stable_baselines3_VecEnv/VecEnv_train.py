@@ -21,10 +21,11 @@ from hivex.stable_baselines3.Hivex_stable_baselines3_VecEnv_wrapper import (
 
 from hivex.utils.Hivex_wrapper_utils import *
 
+ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
 
 def train():
     unity_env = UnityEnvironment(
-        file_name="./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+        file_name=ENV_PATH,
         no_graphics=True,
         seed=0,
     )
