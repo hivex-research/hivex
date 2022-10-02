@@ -41,8 +41,11 @@ jobs:
         python-version: 3.8
     - name: Install dependencies
       run: |
-        C:\Miniconda\condabin\conda.bat env update --file environment.yml --name base
+        # C:\Miniconda\condabin\conda.bat env update --file environment.yml --name base
         C:\Miniconda\condabin\conda.bat init powershell
+        C:\Miniconda\condabin\conda.bat activate base
+        C:\Miniconda\condabin\conda.bat install pip
+        pip install -r requirements\full.txt
     - name: Lint with flake8
       run: |
         # Activate the base environment
@@ -56,6 +59,5 @@ jobs:
       run: |
         # Activate the base environment
         C:\Miniconda\condabin\conda.bat activate base
-        C:\Miniconda\condabin\conda.bat install -e .[dev]
         C:\Miniconda\condabin\conda.bat install pytest
         pytest tests/test_hivex.py
