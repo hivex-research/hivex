@@ -117,7 +117,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
             self._observation_space[agent][1] = vector_obs
 
         # Initialize environment
-        self.reset_next_step = True
+        # self.reset_next_step = True
         """Indicate initial step."""
 
     def reset(self) -> dm_env.TimeStep:
@@ -132,8 +132,8 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """
 
         self.env.reset()
-        self.reset_next_step = False
-        return dm_env.restart(self.observation())
+        # self.reset_next_step = False
+        # return dm_env.restart(self.observation())
 
     def step(self, actions: np.ndarray) -> dm_env.TimeStep:
         """Updates the environment according to the action and returns a `TimeStep`.
@@ -148,15 +148,13 @@ class HivexDmEnvWrapper(dm_env.Environment):
             discount (np.array): A discount in the range [0, 1], or None if step_type is `StepType.FIRST`. Must conform to the specification returned by `discount_spec()`.
             observation (np.ndarray): A NumPy array, or a nested dict, list or tuple of arrays. Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place of a scalar array. Must conform to the specification returned by `observation_spec()`.
         """
-        if self.reset_next_step:
-            return self.reset()
+        # if self.reset_next_step:
+        #    return self.reset()
 
         # Construct an `ActionTuple` as this is the action format for the `UnityEnvironment` environment.
         # Dimensions are of (n_agents, continuous_size) and (n_agents, discrete_size)
         action_tuple = ActionTuple()
 
-        # actions[agent][0] continous
-        # actions[agent][1] discrete
         if self.action_is_continuous():
             continous_action = np.array([action[0] for action in actions])
             action_tuple.add_continuous(continous_action)
@@ -169,18 +167,18 @@ class HivexDmEnvWrapper(dm_env.Environment):
         # Step environment with new action(s)
         self.env.step()
         # Return new state(s)
-        decision_step, terminal_step = self.env.get_steps(self.name)
+        decision_steps, terminal_steps = self.env.get_steps(self.name)
 
         # Check for termination.
-        if len(terminal_step) != 0:
+        if len(terminal_steps) != 0:
             # The agent is done
-            self.reset_next_step = True
+            # self.reset_next_step = True
             return dm_env.termination(
-                reward=terminal_step.reward, observation=self.observation()
+                reward=terminal_steps.reward, observation=self.observation()
             )
         else:
             return dm_env.transition(
-                reward=decision_step.reward, observation=self.observation()
+                reward=decision_steps.reward, observation=self.observation()
             )
 
     def observation_spec(self) -> specs.BoundedArray:
@@ -203,14 +201,8 @@ class HivexDmEnvWrapper(dm_env.Environment):
         Returns:
             action spec (specs.BoundedArray): Returns the action spec in the form of a `specs.BoundedArray`.
         """
-        action_spec = specs.BoundedArray(
-            shape=(self.n_agents,),  # len(self.group_spec.action_spec[1])
-            dtype=int,
-            minimum=0,
-            maximum=self.group_spec.action_spec[1][0],
-            name="action",
-        )
-        return action_spec
+
+        return self._action_space
 
     def observation(self) -> np.array:
         """Returns the observation of the current state of the environment.
@@ -222,20 +214,32 @@ class HivexDmEnvWrapper(dm_env.Environment):
         # decision and terminal (if existing) steps for current state of environment
         decision_step, terminal_step = self.env.get_steps(behavior_name=self.name)
 
-        if any(terminal_step.interrupted):
+        observations = np.ndarray(shape=(0, 2), dtype=object)
+
+        if len(decision_step) == 0:
             info = terminal_step
+            print("terminal step")
         else:
             info = decision_step
+            print("decision step")
 
-        observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
+            observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
 
-        visual_obs = self.get_vis_obs_list(info)
-        vector_obs = self.get_vector_obs(info)
-        for agent in range(self.n_agents):
-            # visual observation
-            observations[agent][0] = [obs[agent] for obs in visual_obs]
-            # vector observation
-            observations[agent][1] = [obs[agent] for obs in vector_obs]
+            visual_obs = self.get_vis_obs_list(info)
+            # print(visual_obs)
+            print(len(visual_obs))
+            vector_obs = self.get_vector_obs(info)
+            # print(vector_obs)
+            print(len(vector_obs))
+            print("")
+
+            for agent in range(self.n_agents):
+                # visual observation
+                vis_obs = [obs[agent] for obs in visual_obs]
+                observations[agent][0] = vis_obs
+                # vector observation
+                vec_obs = [obs[agent] for obs in vector_obs]
+                observations[agent][1] = vec_obs
 
         # check if environment is done
         done = isinstance(info, TerminalSteps)
@@ -271,9 +275,9 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """
         result: List[np.ndarray] = []
         for obs in step_result.obs:
-            if len(obs.shape) == 2:
+            if len(obs) != 0 and len(obs.shape) == 2:
                 result.append(obs)
-        return np.concatenate(result, axis=1)
+        return np.concatenate(result, axis=1) if len(result) != 0 else result
 
     def get_vec_obs_size(self) -> int:
         """Get vector observation size.
@@ -323,11 +327,10 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """
         result: List[np.ndarray] = []
         for obs in step_result.obs:
-            if len(obs.shape) == 4:
+            if len(obs) != 0 and len(obs.shape) == 4:
                 result.append(obs)
         return result
 
-    # GENERAL STUFF FOR ALL WRAPPERS
     def action_is_continuous(self):
         """Check if environment includes continous actions."""
         return self.group_spec.action_spec.continuous_size > 0
@@ -356,4 +359,25 @@ class HivexDmEnvWrapper(dm_env.Environment):
         """
         return self._action_space
 
-    # GENERAL STUFF FOR ALL WRAPPERS
+    def generate_rnd_actions(self) -> np.array:
+        actions = np.array(
+            [
+                [
+                    (
+                        action_space[0].generate_value() * np.random.rand()
+                        if self.action_is_continuous()
+                        else None
+                    ),
+                    (
+                        [
+                            np.random.randint(action.num_values)
+                            for action in action_space[1]
+                        ]
+                        if self.action_is_discrete()
+                        else None
+                    ),
+                ]
+                for action_space in self.action_space()
+            ]
+        )
+        return actions

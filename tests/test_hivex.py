@@ -41,13 +41,13 @@ AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4]
 
 def initialize_unity_environment(agentType: int) -> UnityEnvironment:
     global ID
-
+    ID += 1
     channel = EnvironmentParametersChannel()
     channel.set_float_parameter("agent_type", agentType)
     unity_env = UnityEnvironment(
         file_name=ENV_PATH, worker_id=ID, no_graphics=True, side_channels=[channel]
     )
-    ID += 1
+
     unity_env.reset()
 
     return unity_env
@@ -61,8 +61,6 @@ def test_dm_env(agentType):
     dm_env_env = HivexDmEnvWrapper(unity_env=unity_env)
     StepType = dm_env._environment.StepType
 
-    action_spec = dm_env_env.action_spec()
-
     print_per_step_results = False
     for episode in range(2):
         dm_env_env.reset()
@@ -72,15 +70,10 @@ def test_dm_env(agentType):
         step = 0
         while not done:
             # Generate an action for all agents
-            actions = np.array(
-                [
-                    random.randint(action_spec.minimum, action_spec.maximum - 1)
-                    for _ in range(dm_env_env.n_agents)
-                ]
-            )
+            actions = dm_env_env.generate_rnd_actions()
 
             # Get the new simulation results
-            time_step = dm_env_env.step(action=actions)
+            time_step = dm_env_env.step(actions=actions)
 
             obs = time_step.observation
             rew = time_step.reward
@@ -100,14 +93,12 @@ def test_dm_env(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", [])  # AGENT_TYPE_PARAMETERS
+@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
 def test_gym(agentType):
     # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)
 
     gym_env = HivexGymWrapper(unity_env=unity_env)
-
-    check_unity_gym_environment(env=gym_env)
 
     print_per_step_results = False
     for episode in range(2):
@@ -118,26 +109,7 @@ def test_gym(agentType):
         step = 0
         while not done:
             # Generate an action for all agents
-            # action_space[0].sample()
-            # actions = np.array([gym_env.action_space[i].sample() for i in range(gym_env.n_agents)])
-
-            actions = np.array(
-                [
-                    [
-                        (
-                            action_space[0].sample()
-                            if action_space[0] is not None
-                            else None
-                        ),
-                        (
-                            action_space[1].sample()
-                            if action_space[1] is not None
-                            else None
-                        ),
-                    ]
-                    for action_space in gym_env.action_space
-                ]
-            )
+            actions = gym_env.generate_rnd_actions()
 
             # Get the new simulation results
             obs, rew, done, info = gym_env.step(actions)
@@ -153,6 +125,22 @@ def test_gym(agentType):
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
     gym_env.close(timeout=0)
+    print("Closed environment")
+
+
+@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
+def test_pettingzoo(agentType):
+
+    unity_env = initialize_unity_environment(agentType)
+
+    env = HivexParallelEnvWrapper(unity_env=unity_env)
+
+    model = PPO("MlpPolicy", env, verbose=1)
+    model.learn(total_timesteps=6000)
+
+    # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
+
+    unity_env.close()
     print("Closed environment")
 
 
@@ -177,19 +165,3 @@ def test_ml_agents(agentType):
     unity_env.reset()
 
     unity_env.close()
-
-
-@pytest.mark.parametrize("agentType", [])
-def test_pettingzoo(agentType):
-
-    unity_env = initialize_unity_environment(agentType)
-
-    env = HivexParallelEnvWrapper(unity_env=unity_env)
-
-    model = PPO("MlpPolicy", env, verbose=1)
-    model.learn(total_timesteps=6000)
-
-    # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
-
-    unity_env.close()
-    print("Closed environment")

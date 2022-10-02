@@ -14,16 +14,21 @@
 # ============================================================================
 """HiveX UnityEnvironment training example."""
 
-from hivex import UnityEnvironment, check_unity_environment
+from hivex.utils.Hivex_wrapper_utils import *
 
-ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+# ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+# ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
+ENV_PATH = (
+    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+)
+
 
 def train():
-
+    channel = EnvironmentParametersChannel()
+    agentType = 0
+    channel.set_float_parameter("agent_type", agentType)
     unity_env = UnityEnvironment(
-        file_name=ENV_PATH,
-        no_graphics=True,
-        seed=0,
+        file_name=ENV_PATH, worker_id=0, no_graphics=False, side_channels=[channel]
     )
     unity_env.reset()
     behavior_name, spec = check_unity_environment(env=unity_env)
@@ -46,6 +51,7 @@ def train():
             actions = spec.action_spec.random_action(len(decision_steps))
 
             # Set the actions
+            print(actions)
             unity_env.set_actions(behavior_name, actions)
 
             # Move the simulation forward
@@ -53,6 +59,10 @@ def train():
 
             # Get the new simulation results
             decision_steps, terminal_steps = unity_env.get_steps(behavior_name)
+            print(f"decision_steps {decision_steps.obs[0].shape}")
+            print(f"terminal_steps {terminal_steps.obs[0].shape}")
+
+            print("")
 
             # TODO: check if decision_steps and terminal steps both give rewards, observations and dones
             if tracked_agent in decision_steps:  # The agent requested a decision

@@ -21,7 +21,10 @@ from hivex.stable_baselines3.Hivex_stable_baselines3_VecEnv_wrapper import (
 
 from hivex.utils.Hivex_wrapper_utils import *
 
-ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+ENV_PATH = (
+    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+)
+
 
 def train():
     unity_env = UnityEnvironment(

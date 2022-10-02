@@ -98,6 +98,7 @@ class HivexGymWrapper(Env):
 
         # --- Set observations space ---
         # get all visual observations
+        visual_obs = None
         if self.get_vis_obs_count() > 0:
             visual_obs: List[Space] = []
             shapes = self.get_vis_obs_shape()
@@ -193,18 +194,21 @@ class HivexGymWrapper(Env):
             info (dict): Contains auxiliary diagnostic information.
         """
 
-        observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
-
-        visual_obs = self.get_vis_obs_list(info)
-        vector_obs = self.get_vector_obs(info)
-        for agent in range(self.n_agents):
-            # visual observation
-            observations[agent][0] = [obs[agent] for obs in visual_obs]
-            # vector observation
-            observations[agent][1] = [obs[agent] for obs in vector_obs]
-
         # check if environment is done
         done = isinstance(info, TerminalSteps)
+
+        observations = np.ndarray(shape=(0, 2), dtype=object)
+
+        if not done:
+            observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
+
+            visual_obs = self.get_vis_obs_list(info)
+            vector_obs = self.get_vector_obs(info)
+            for agent in range(self.n_agents):
+                # visual observation
+                observations[agent][0] = [obs[agent] for obs in visual_obs]
+                # vector observation
+                observations[agent][1] = [obs[agent] for obs in vector_obs]
 
         return (observations, info.reward, done, {"step": info})
 
@@ -319,7 +323,6 @@ class HivexGymWrapper(Env):
         logger.warning("Could not seed environment %s", self.name)
         return
 
-    # GENERAL STUFF FOR ALL WRAPPERS
     def action_is_continuous(self):
         """Check if environment includes continous actions."""
         return self.group_spec.action_spec.continuous_size > 0
@@ -328,7 +331,17 @@ class HivexGymWrapper(Env):
         """Check if environment includes discrete actions."""
         return self.group_spec.action_spec.discrete_size > 0
 
-    # GENERAL STUFF FOR ALL WRAPPERS
+    def generate_rnd_actions(self) -> np.array:
+        actions = np.array(
+            [
+                [
+                    (action_space[0].sample() if action_space[0] is not None else None),
+                    (action_space[1].sample() if action_space[1] is not None else None),
+                ]
+                for action_space in self.action_space
+            ]
+        )
+        return actions
 
     @property
     def metadata(self):

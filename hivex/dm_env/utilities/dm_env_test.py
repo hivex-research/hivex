@@ -20,8 +20,12 @@ from hivex.dm_env.Hivex_dm_env_wrapper import *
 
 from hivex.utils.Hivex_wrapper_utils import *
 
+ENV_PATH = (
+    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+)
+
 unity_env = UnityEnvironment(
-    "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe",
+    file_name=ENV_PATH,
     no_graphics=True,
 )
 

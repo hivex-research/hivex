@@ -24,7 +24,7 @@ def train():
     channel = EnvironmentParametersChannel()
     channel.set_float_parameter("agent_type", 2)
     unity_env = UnityEnvironment(
-        file_name=ENV_PATH, worker_id=2, no_graphics=True, side_channels=[channel]
+        file_name=ENV_PATH, worker_id=0, no_graphics=True, side_channels=[channel]
     )
     unity_env.reset()
 
@@ -33,7 +33,7 @@ def train():
     check_unity_gym_environment(env=gym_env)
 
     print_per_step_results = False
-    for episode in range(3):
+    for episode in range(9):
         gym_env.reset()
         tracked_agent = 0
         done = False  # For the tracked_agent
@@ -41,26 +41,7 @@ def train():
         step = 0
         while not done:
             # Generate an action for all agents
-            # action_space[0].sample()
-            # actions = np.array([gym_env.action_space[i].sample() for i in range(gym_env.n_agents)])
-
-            actions = np.array(
-                [
-                    [
-                        (
-                            action_space[0].sample()
-                            if action_space[0] is not None
-                            else None
-                        ),
-                        (
-                            action_space[1].sample()
-                            if action_space[1] is not None
-                            else None
-                        ),
-                    ]
-                    for action_space in gym_env.action_space
-                ]
-            )
+            actions = gym_env.generate_rnd_actions()
 
             # Get the new simulation results
             obs, rew, done, info = gym_env.step(actions)
@@ -75,7 +56,7 @@ def train():
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
-    gym_env.close(timeout=0)
+    gym_env.close()
     print("Closed environment")
 
 

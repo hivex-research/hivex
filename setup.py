@@ -13,6 +13,7 @@ requirements_pettingzoo = (reqs_dir / "pettingzoo.txt").read_text().splitlines()
 requirements_dm_env = (reqs_dir / "dm_env.txt").read_text().splitlines()
 requirements_dev = (reqs_dir / "dev.txt").read_text().splitlines()
 requirements_rllib = (reqs_dir / "rllib.txt").read_text().splitlines()
+requirements_full = (reqs_dir / "full.txt").read_text().splitlines()
 
 
 def get_version():
@@ -59,5 +60,6 @@ setup(
         "dm_env": requirements_dm_env,
         "rllib": requirements_rllib,
         "dev": requirements_dev,
+        "full": requirements_full,
     },
 )
