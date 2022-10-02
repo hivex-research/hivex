@@ -20,7 +20,7 @@ jobs:
       run: |
         # conda env update --file environment.yml --name base
         conda install pip
-        pip install -r requirements\full.txt
+        pip install -r requirements/full.txt
     - name: Lint with flake8
       run: |
         conda install flake8
@@ -31,7 +31,7 @@ jobs:
     - name: Test with pytest
       run: |
         conda install pytest
-        $CONDA/bin/pytest tests\test_hivex.py
+        $CONDA/bin/pytest tests/test_hivex.py
   build-windows:
     runs-on: windows-latest
 
@@ -47,6 +47,7 @@ jobs:
         C:\Miniconda\condabin\conda.bat init powershell
         C:\Miniconda\condabin\conda.bat activate base
         C:\Miniconda\condabin\conda.bat install pip
+        pip install numpy
         pip install -r requirements\full.txt
     - name: Lint with flake8
       run: |
