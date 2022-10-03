@@ -27,20 +27,21 @@ ENV_PATH = (
 
 
 def train():
+    channel = EnvironmentParametersChannel()
+    channel.set_float_parameter("agent_type", 2)
     unity_env = UnityEnvironment(
-        file_name=ENV_PATH,
-        no_graphics=True,
-        seed=0,
+        file_name=ENV_PATH, worker_id=0, no_graphics=True, side_channels=[channel]
     )
+    unity_env.reset()
 
-    env = HivexVecEnvWrapper(unity_env=unity_env)
+    vec_env = HivexVecEnvWrapper(unity_env=unity_env)
 
-    model = PPO(policy="MlpPolicy", env=env, verbose=1)
+    model = PPO(policy="MlpPolicy", env=vec_env, verbose=1)
     model.learn(total_timesteps=6000)
 
     # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
 
-    env.close()
+    vec_env.close()
     print("Closed environment")
 
 

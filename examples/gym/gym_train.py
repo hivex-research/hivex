@@ -22,15 +22,13 @@ ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Roll
 
 def train():
     channel = EnvironmentParametersChannel()
-    channel.set_float_parameter("agent_type", 2)
+    channel.set_float_parameter("agent_type", 0)
     unity_env = UnityEnvironment(
         file_name=ENV_PATH, worker_id=0, no_graphics=True, side_channels=[channel]
     )
     unity_env.reset()
 
     gym_env = HivexGymWrapper(unity_env=unity_env)
-
-    check_unity_gym_environment(env=gym_env)
 
     print_per_step_results = False
     for episode in range(9):

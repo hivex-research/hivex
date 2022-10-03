@@ -22,7 +22,7 @@ import numpy as np
 from typing import List, Any, Tuple, Union
 
 import dm_env
-from dm_env import Environment, specs
+from dm_env import specs
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
 from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
@@ -52,6 +52,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
         # Check for number of agents in scene.
         decision_steps, _ = self.env.get_steps(self.name)
         """Next non-terminal step(s)."""
+
         self.n_agents = len(decision_steps)
         """Number of agent(s)."""
 

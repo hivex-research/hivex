@@ -14,16 +14,14 @@
 # ============================================================================
 """HiveX UnityEnvironment to baselines3 VecEnv wrapper."""
 
-# import itertools
-import logging
 import numpy as np
 from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
 
-from gym import error, spaces, Wrapper
+from gym import error, spaces, Wrapper, Space
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
-from hivex.utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
+from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
 
 
 # Define type aliases here to avoid circular import
@@ -34,7 +32,8 @@ VecEnvIndices = Union[None, int, Iterable[int]]
 VecEnvObs = Union[np.ndarray, Dict[str, np.ndarray], Tuple[np.ndarray, ...]]
 # VecEnvStepReturn is what is returned by the step() method
 # it contains the observation, reward, done, info for each env
-VecEnvStepReturn = Tuple[VecEnvObs, np.ndarray, np.ndarray, List[Dict]]
+VecEnvStepReturn = Tuple[np.ndarray, np.array, np.array, Dict]
+"""VecEnv step result shape."""
 
 
 class HivexException(error.Error):
@@ -53,82 +52,90 @@ class HivexVecEnvWrapper(VecEnv):
 
         Attributes:
             unity_env (UnityEnvironment): Unity environment.
-            train_mode (bool): Switch between train and inference.
-            seed (int): Seed for the environment.
-            environment_port (int): Environment port.
         """
-        self.counter = 0
-        """Episode counter."""
-        self.allow_multiple_obs = True
-        """Whether multiple observations are allowed."""
-        self.flattener = None
-        """Observation branch flattener."""
-        self.visual_obs = None
-        """Whether visual observation(s) are present."""
         self.env = unity_env
-
         """Unity environment."""
-        self.env.reset()
+
+        self.env.step()
+        """Step the environment once to get specs."""
+
+        # Get name of behavior and environment specs
         self.name = list(self.env.behavior_specs.keys())[0]
         """Behavior name."""
-        decision_steps, _ = self.env.get_steps(self.name)
-        """Next non-terminal step(s)."""
-        self.num_envs = len(decision_steps.agent_id)
-        """Number of environments."""
+
         self.group_spec = self.env.behavior_specs[self.name]
         """Environment specs."""
-        self.episode_steps = 0
-        """Episode step count."""
-        self.episode = 0
-        """Episode count."""
-        self.episode_rewards = np.zeros(self.num_envs)
-        """Total episodic reward."""
 
-        # Set action spaces
-        # Set discrete action space
-        if self.group_spec.action_spec.is_discrete():
-            self.discrete_action_branch_count = (
-                self.group_spec.action_spec.discrete_size
-            )
-            """Discrete action branch count."""
-            self.discrete_action_branches = (
-                self.group_spec.action_spec.discrete_branches
-            )
-            """Discrete action branch(es)."""
-            self.flattener = ActionFlattener(self.discrete_action_branches)
-            """Action branch flattener."""
-            self.action_size = self.group_spec.action_spec.discrete_size
-            """Action space size."""
-            if self.discrete_action_branch_count == 1:
-                self.action_space = spaces.Discrete(self.discrete_action_branches[0])
-                """Action space."""
-            else:
-                # TODO test multi discrete
-                self.action_space = spaces.MultiDiscrete(
-                    self.discrete_action_branches[0]
-                )
-                """Discrete action space."""
+        # Check for number of agents in scene.
+        decision_steps, _ = self.env.get_steps(self.name)
+        """Next non-terminal step(s)."""
+
+        self.num_envs = len(decision_steps)
+        """Number of agent(s)."""
+
+        # --- Set action space of a single Agent ---
         # Set continous action space
-        # TODO test with continous actions
-        elif self.group_spec.action_spec.is_continuous():
-            self.action_size = self.group_spec.action_spec.continuous_size
-            """Continous action space size."""
-            high = np.array([1] * self.group_spec.action_spec.continuous_size)
-            self.action_space = spaces.Box(0.0, high, dtype=np.float32)
-            """Continous action space."""
-        else:
-            raise HivexException(
-                "The wrapper does not provide explicit support for both discrete "
-                "and continuous actions."
-            )
+        continous_action_range_min = []
+        continous_action_range_max = []
+        if self.action_is_continuous():
+            continous_action_count = self.group_spec.action_spec.continuous_size
+            continous_action_range_min = [-1] * continous_action_count
+            continous_action_range_max = [1] * continous_action_count
+            """Continous actions."""
+
+        # Set discrete action space
+        discrete_action_range_min = []
+        discrete_action_range_max = []
+        if self.action_is_discrete():
+            discrete_action_count = len(self.group_spec.action_spec.discrete_branches)
+            discrete_action_range_min = [0] * discrete_action_count
+            discrete_action_range_max = [
+                action_size
+                for action_size in self.group_spec.action_spec.discrete_branches
+            ]
+            """Discrete actions."""
+
+        self.action_space = []
+        self.action_space = spaces.Box(
+            low=np.array(continous_action_range_min + discrete_action_range_min),
+            high=np.array(continous_action_range_max + discrete_action_range_max),
+        )
+
+        # --- Set observations space of a single Agent ---
+        # get all visual observations
+        visual_obs_range_min = []
+        visual_obs_range_max = []
+        if self.get_vis_obs_count() > 0:
+            shapes = self.get_vis_obs_shape()
+            for shape in shapes:
+                visual_obs_range_min = [0] * shape[0] * shape[1]
+                visual_obs_range_max = [1] * shape[0] * shape[1]
+        """Visual observations."""
+
+        vec_obs_range_min = []
+        vec_obs_range_max = []
+        if self.get_vec_obs_size() > 0:
+            # for vector observation
+            vec_obs_range_min = [np.inf] * self.get_vec_obs_size()
+            vec_obs_range_max = [-np.inf] * self.get_vec_obs_size()
+        """Vector observations."""
 
         self.observation_space = spaces.Box(
-            low=-np.inf,
-            high=np.inf,
-            shape=self.group_spec.observation_specs[0].shape,
+            low=np.array(visual_obs_range_min + vec_obs_range_min),
+            high=np.array(visual_obs_range_max + vec_obs_range_max),
             dtype=np.float32,
         )
-        """Observation space."""
+
+        self.counter = 0
+        """Episode counter."""
+
+        self.episode_rewards = np.zeros(self.num_envs)
+
+        self.episode_steps = 0
+        """Episode step count."""
+
+        self.episode = 0
+        """Episode count."""
 
         super().__init__(self.num_envs, self.observation_space, self.action_space)
 
@@ -146,15 +153,13 @@ class HivexVecEnvWrapper(VecEnv):
             observation (VecEnvObs): Observations of all agent(s) in the form of `np.ndarray`, `Dict[str, np.ndarray]` or `Tuple[np.ndarray, ...]`.
         """
 
-        # VecEnvObs = Union[np.ndarray, Dict[str, np.ndarray], Tuple[np.ndarray, ...]]
+        # Reset unity environment
         self.env.reset()
-        decision_step, _ = self.env.get_steps(behavior_name=self.name)
-
-        self.episode_step = 0
-        self.episode = 0
-        self.episode_rewards = np.zeros(self.num_envs)
-
-        return decision_step.obs[0]
+        # Non-terminal step(s).
+        decision_step, terminal_step = self.env.get_steps(self.name)
+        # Step environment
+        res: VecEnvStepReturn = self.single_step(decision_step, terminal_step)
+        return res[0]
 
     def step(self, actions: np.ndarray) -> VecEnvStepReturn:
         """
@@ -185,13 +190,6 @@ class HivexVecEnvWrapper(VecEnv):
             actions (np.ndarray): Actions.
         """
 
-        """if self.num_envs:
-            zero_padded_actions = np.zeros(
-                (self.num_envs, actions.shape[1]), dtype=np.float32
-            )
-            zero_padded_actions[: self.num_envs] = actions
-            self.actions = zero_padded_actions
-        else:"""
         self.actions = actions
 
     def step_wait(self) -> VecEnvStepReturn:
@@ -205,18 +203,19 @@ class HivexVecEnvWrapper(VecEnv):
             done (np.ndarray): Wheter agent(s) are done or not in the form of `np.ndarray` of `bool`.
             information (List[Dict]): Furhter information for each agent.
         """
-        if self.flattener is not None:
-            # Translate action into list
-            actions = [self.flattener.lookup_action(action) for action in self.actions]
-
-        actions = np.array(actions).reshape((len(actions), self.action_size))
 
         # Construct an `ActionTuple` as this is the action format for the `UnityEnvironment` environment.
+        # Dimensions are of (num_envs, continuous_size) and (num_envs, discrete_size)
         action_tuple = ActionTuple()
-        if self.group_spec.action_spec.is_continuous():
-            action_tuple.add_continuous(actions)
-        else:
-            action_tuple.add_discrete(actions)
+
+        # actions[agent][0] continous
+        # actions[agent][1] discrete
+        if self.action_is_continuous():
+            continous_action = np.array([action[0] for action in self.actions])
+            action_tuple.add_continuous(continous_action)
+        if self.action_is_discrete():
+            discrete_action = np.array([action[1] for action in self.actions])
+            action_tuple.add_discrete(discrete_action)
 
         # Set action(s)
         self.env.set_actions(self.name, action_tuple)
@@ -227,7 +226,6 @@ class HivexVecEnvWrapper(VecEnv):
 
         if len(terminal_step) != 0:
             # The agent is done
-            print("terminal", self.counter)
             self.counter += 1
             self.episode += 1
             return self.single_step(terminal_step, terminal_step)
@@ -323,53 +321,33 @@ class HivexVecEnvWrapper(VecEnv):
             terminal_steps (List[bool]): Bool list whether terminal step is reached.
         """
 
-        if self.allow_multiple_obs:
-            # Check for visual observations
-            visual_obs = self._get_vis_obs_list(info)
-            visual_obs_list = []
-            for obs in visual_obs:
-                visual_obs_list.append(self._preprocess_single(obs[0]))
-            default_observation = visual_obs_list
-            # Add vector based observations
-            if self.get_vec_obs_size() >= 1:
-                default_observation.append(self._get_vector_obs(info))
-        else:
-            if self._get_n_vis_obs() >= 1:
-                # visual observations
-                visual_obs = self._get_vis_obs_list(info)
-                default_observation = self._preprocess_single(visual_obs[0][0])
-            else:
-                # vector observations
-                default_observation = self._get_vector_obs(info)
-
-        if self._get_n_vis_obs() >= 1:
-            visual_obs = self._get_vis_obs_list(info)
-            self.visual_obs = self._preprocess_single(visual_obs[0][0])
-
         # check if environment is done
-        dones = terminal_steps.interrupted
+        done = isinstance(info, TerminalSteps)
         self.episode_rewards += info.reward
         self.episode_steps += 1
 
-        if any(dones):
-            print(f"Episode: {self.episode}")
-            if not all(dones):
-                logging.warning(
-                    "All agent episodes were supposed to finish simultaneously, but this was not the case."
-                    f"{sum(dones)}/{len(dones)} agents done."
-                )
-            d = [
-                dict(episode=dict(r=self.episode_rewards[i], l=self.episode_steps))
-                for i in range(self.num_envs)
-            ]
-            self.reset()
-        else:
-            d = [dict() for _ in dones]
-            dones = np.array([False for _ in range(self.num_envs)])
+        observations = np.ndarray(shape=(0, 2), dtype=object)
 
-        return default_observation[0], info.reward, dones, d
+        if not done:
+            observations = np.ndarray(shape=(self.num_envs, 2), dtype=object)
 
-    def _preprocess_single(self, single_visual_obs: np.ndarray) -> np.ndarray:
+            visual_obs = self.get_vis_obs_list(info)
+            vector_obs = self.get_vector_obs(info)
+            for agent in range(self.num_envs):
+                # visual observation
+                observations[agent][0] = [obs[agent] for obs in visual_obs]
+                # vector observation
+                observations[agent][1] = [obs[agent] for obs in vector_obs]
+
+        # VecEnvStepReturn = Tuple[np.ndarray, list(float), list(bool), Dict]
+        return (
+            observations,
+            info.reward,
+            terminal_steps.interrupted,
+            info,
+        )
+
+    def preprocess_single_vis_obs(self, single_visual_obs: np.ndarray) -> np.ndarray:
         """Preprocess single visual observation.
 
         Args:
@@ -382,7 +360,7 @@ class HivexVecEnvWrapper(VecEnv):
         else:
             return single_visual_obs
 
-    def _get_n_vis_obs(self) -> int:
+    def get_vis_obs_count(self) -> int:
         """Get the number of visual observations.
 
         Returns:
@@ -394,7 +372,7 @@ class HivexVecEnvWrapper(VecEnv):
                 result += 1
         return result
 
-    def _get_vis_obs_shape(self) -> List[Tuple]:
+    def get_vis_obs_shape(self) -> List[Tuple]:
         """Get the shape of the visual observation.
 
         Returns:
@@ -406,7 +384,7 @@ class HivexVecEnvWrapper(VecEnv):
                 result.append(obs_spec.shape)
         return result
 
-    def _get_vis_obs_list(
+    def get_vis_obs_list(
         self, step_result: Union[DecisionSteps, TerminalSteps]
     ) -> List[np.ndarray]:
         """Get visual observation list.
@@ -422,7 +400,7 @@ class HivexVecEnvWrapper(VecEnv):
                 result.append(obs)
         return result
 
-    def _get_vector_obs(
+    def get_vector_obs(
         self, step_result: Union[DecisionSteps, TerminalSteps]
     ) -> np.ndarray:
         """Get vector observation.
@@ -449,3 +427,23 @@ class HivexVecEnvWrapper(VecEnv):
             if len(obs_spec.shape) == 1:
                 result += obs_spec.shape[0]
         return result
+
+    def action_is_continuous(self):
+        """Check if environment includes continous actions."""
+        return self.group_spec.action_spec.continuous_size > 0
+
+    def action_is_discrete(self):
+        """Check if environment includes discrete actions."""
+        return self.group_spec.action_spec.discrete_size > 0
+
+    def generate_rnd_actions(self) -> np.array:
+        actions = np.array(
+            [
+                [
+                    (action_space[0].sample() if action_space[0] is not None else None),
+                    (action_space[1].sample() if action_space[1] is not None else None),
+                ]
+                for action_space in self.action_space
+            ]
+        )
+        return actions

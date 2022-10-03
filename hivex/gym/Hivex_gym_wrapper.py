@@ -19,11 +19,8 @@
 import numpy as np
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-# import gym
 from gym import error, Env, spaces, Space
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
-
-# from mlagents_envs import ActionTuple
 
 from mlagents_envs import logging_util
 
@@ -63,12 +60,14 @@ class HivexGymWrapper(Env):
 
         self.name = list(self.env.behavior_specs.keys())[0]
         """Behavior name."""
+
         self.group_spec = self.env.behavior_specs[self.name]
         """Environment specs."""
 
         # Check for number of agents in scene.
         decision_steps, _ = self.env.get_steps(self.name)
         """Next non-terminal step(s)."""
+
         self.n_agents = len(decision_steps)
         """Number of agent(s)."""
 
