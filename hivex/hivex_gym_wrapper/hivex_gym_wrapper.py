@@ -24,7 +24,7 @@ from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
 from mlagents_envs import logging_util
 
-from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
+from hivex.hivex_wrapper_utils.hivex_wrapper_utils import UnityEnvironment
 
 
 logger = logging_util.get_logger(__name__)

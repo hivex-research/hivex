@@ -25,7 +25,7 @@ import dm_env
 from dm_env import specs
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
-from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
+from hivex.hivex_wrapper_utils.hivex_wrapper_utils import UnityEnvironment
 
 
 class HivexDmEnvWrapper(dm_env.Environment):
@@ -170,17 +170,19 @@ class HivexDmEnvWrapper(dm_env.Environment):
         # Return new state(s)
         decision_steps, terminal_steps = self.env.get_steps(self.name)
 
+        rewards = np.zeros(self.n_agents)
+
         # Check for termination.
         if len(terminal_steps) != 0:
             # The agent is done
             # self.reset_next_step = True
-            return dm_env.termination(
-                reward=terminal_steps.reward, observation=self.observation()
-            )
+            for i, agent_id in enumerate(terminal_steps.agent_id):
+                rewards[agent_id] = terminal_steps.reward[i]
+
+            return dm_env.termination(reward=rewards, observation=self.observation())
         else:
-            return dm_env.transition(
-                reward=decision_steps.reward, observation=self.observation()
-            )
+            rewards = decision_steps.reward
+            return dm_env.transition(reward=rewards, observation=self.observation())
 
     def observation_spec(self) -> specs.BoundedArray:
         """Returns the observation spec.
@@ -219,20 +221,20 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
         if len(decision_step) == 0:
             info = terminal_step
-            print("terminal step")
+            # print("terminal step")
         else:
             info = decision_step
-            print("decision step")
+            # print("decision step")
 
             observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
 
             visual_obs = self.get_vis_obs_list(info)
             # print(visual_obs)
-            print(len(visual_obs))
+            # print(len(visual_obs))
             vector_obs = self.get_vector_obs(info)
             # print(vector_obs)
-            print(len(vector_obs))
-            print("")
+            # print(len(vector_obs))
+            # print("")
 
             for agent in range(self.n_agents):
                 # visual observation

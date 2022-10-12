@@ -4,21 +4,21 @@ from sys import platform
 import random
 
 import hivex
-from hivex.dm_env.Hivex_dm_env_wrapper import *
-from hivex.dm_env.utilities import dm_env_test
+from hivex.hivex_dm_env_wrapper.hivex_dm_env_wrapper import *
+from hivex.hivex_dm_env_wrapper.utilities import dm_env_test
 
-from hivex.gym.Hivex_gym_wrapper import *
+from hivex.hivex_gym_wrapper.hivex_gym_wrapper import *
 
 from stable_baselines3 import PPO
-from hivex.stable_baselines3.Hivex_stable_baselines3_VecEnv_wrapper import (
+from hivex.hivex_stable_baselines3_wrapper.hivex_stable_baselines3_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
 
-from hivex.pettingzoo.Hivex_pettingzoo_ParallelEnv_wrapper import (
+from hivex.hivex_pettingzoo_wrapper.hivex_pettingzoo_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )
 
-from hivex.utils.Hivex_wrapper_utils import *
+from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
 
 
 ENV_PATH = ""
@@ -36,7 +36,7 @@ elif platform == "win32":
 
 ID = 0
 
-AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4]
+AGENT_TYPE_PARAMETERS = [0]  # , 1, 2, 3, 4, 5]
 
 
 def initialize_unity_environment(agentType: int) -> UnityEnvironment:
@@ -53,7 +53,7 @@ def initialize_unity_environment(agentType: int) -> UnityEnvironment:
     return unity_env
 
 
-@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
+@pytest.mark.parametrize("agentType", [])
 def test_dm_env(agentType):
     # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)
@@ -93,7 +93,7 @@ def test_dm_env(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
+@pytest.mark.parametrize("agentType", [])
 def test_gym(agentType):
     # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)
@@ -136,7 +136,7 @@ def test_pettingzoo(agentType):
     env = HivexParallelEnvWrapper(unity_env=unity_env)
 
     model = PPO("MlpPolicy", env, verbose=1)
-    model.learn(total_timesteps=6000)
+    model.learn(total_timesteps=100)
 
     # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
 
@@ -151,8 +151,8 @@ def test_stable_baselines3(agentType):
 
     env = HivexVecEnvWrapper(unity_env=unity_env)
 
-    model = PPO(policy="MlpPolicy", env=env, verbose=1)
-    model.learn(total_timesteps=6000)
+    model = PPO(policy="MlpPolicy", env=env, verbose=1, n_steps=100)
+    model.learn(total_timesteps=100)
 
     env.close()
     print("Closed environment")

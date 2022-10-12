@@ -12,31 +12,36 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""HiveX pettingzoo ParallelEnv training example."""
+"""HiveX stablebaselines3 VecEnv training example."""
 
-
-from hivex.pettingzoo.Hivex_pettingzoo_ParallelEnv_wrapper import HivexParallelEnvWrapper
 from stable_baselines3 import PPO
+from hivex.hivex_stable_baselines3_wrapper.hivex_stable_baselines3_vec_env_wrapper import (
+    HivexVecEnvWrapper,
+)
 
-from hivex.utils.Hivex_wrapper_utils import UnityEnvironment
+from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
 
-ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+ENV_PATH = (
+    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+)
+
 
 def train():
+    channel = EnvironmentParametersChannel()
+    channel.set_float_parameter("agent_type", 0)
     unity_env = UnityEnvironment(
-        file_name=ENV_PATH,
-        no_graphics=True,
-        seed=0,
+        file_name=ENV_PATH, worker_id=0, no_graphics=False, side_channels=[channel]
     )
+    unity_env.reset()
 
-    env = HivexParallelEnvWrapper(unity_env=unity_env, max_cycles=100)
+    vec_env = HivexVecEnvWrapper(unity_env=unity_env)
 
-    model = PPO("MlpPolicy", env, verbose=1)
-    model.learn(total_timesteps=6000)
+    model = PPO(policy="MlpPolicy", env=vec_env, verbose=2)  # n_steps=2048
+    model.learn(total_timesteps=10000)
 
     # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
 
-    env.close()
+    vec_env.close()
     print("Closed environment")
 
 

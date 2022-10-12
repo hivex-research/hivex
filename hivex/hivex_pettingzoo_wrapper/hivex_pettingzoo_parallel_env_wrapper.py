@@ -25,7 +25,10 @@ from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
 from pettingzoo.utils.env import ParallelEnv
 
-from hivex.utils.Hivex_wrapper_utils import UnityEnvironment, ActionFlattener
+from hivex.hivex_wrapper_utils.hivex_wrapper_utils import (
+    UnityEnvironment,
+    ActionFlattener,
+)
 
 logger = logging_util.get_logger(__name__)
 """Logger."""
@@ -49,16 +52,11 @@ PLAYER_STR_FORMAT = "player_{index}"
 """Agent player-id format."""
 
 
-class HivexUnityGymException(error.Error):
-    """
-    Any error related to the gym wrapper of ml-agents.
-    """
-
-    pass
-
-
 class HivexParallelEnvWrapper(ParallelEnv):
     """UnityEnvironment to pettingzoo ParallelEnv wrapper class."""
+
+    # TODO:
+    metadata = {"render_modes": ["human"], "name": "rps_v2"}
 
     def __init__(self, unity_env: UnityEnvironment):
         """Construct a HivexParallelEnvWrapper environment.
@@ -70,25 +68,27 @@ class HivexParallelEnvWrapper(ParallelEnv):
         Attributes:
             unity_env (UnityEnvironment): Unity environment.
         """
+
         self.env = unity_env
         """Unity environment."""
-        self.env.reset()
 
+        self.env.step()
+        """Step the environment once to get specs."""
+
+        # Get name of behavior and environment specs
         self.name = list(self.env.behavior_specs.keys())[0]
         """Behavior name."""
 
         self.group_spec = self.env.behavior_specs[self.name]
         """Environment specs."""
-        self.continuous_size = self.group_spec.action_spec.continuous_size
-        """Continous action space size."""
-        self.discrete_size = self.group_spec.action_spec.discrete_size
-        """Discrete action space size."""
-        self.discrete_branches = self.group_spec.action_spec.discrete_branches
-        """Discrete action branches."""
 
+        # Check for number of agents in scene.
         decision_steps, _ = self.env.get_steps(self.name)
+        """Next non-terminal step(s)."""
+
         self.num_players = len(decision_steps.agent_id)
         """Number of agent(s)."""
+
         self.possible_agents = [
             PLAYER_STR_FORMAT.format(index=index) for index in range(self.num_players)
         ]
@@ -96,85 +96,72 @@ class HivexParallelEnvWrapper(ParallelEnv):
         self.agents = self.possible_agents
         """All agent(s)."""
 
-        flatten_branched = True
-
-        # Set action spaces
-        # Set discrete action space
-        if self.group_spec.action_spec.is_discrete():
-            self.action_size = self.group_spec.action_spec.discrete_size
-            """Discrete action space size."""
-            branches = self.group_spec.action_spec.discrete_branches
-            if self.group_spec.action_spec.discrete_size == 1:
-                self.action_spaces = {
-                    self.possible_agents[i]: spaces.Discrete(branches[0])
-                    for i in range(self.num_players)
-                }
-                """Action space(s)."""
-            else:
-                if flatten_branched:
-                    self._flattener = ActionFlattener(branches)
-                    """Action branch flattener."""
-                    self.action_spaces = {
-                        self.possible_agents[i]: self._flattener.action_space
-                        for i in range(self.num_players)
-                    }
-                    """Flattened action space(s)."""
-                else:
-                    self.action_spaces = {
-                        self.possible_agents[i]: spaces.MultiDiscrete(branches)
-                        for i in range(self.num_players)
-                    }
-                    """Branched action space(s)."""
-
+        # --- Set action space of a single Agent ---
         # Set continous action space
-        # TODO test with continous actions
-        elif self.group_spec.action_spec.is_continuous():
-            if flatten_branched:
-                logger.warning(
-                    "The environment has a non-discrete action space. It will "
-                    "not be flattened."
-                )
+        continous_action_range_min = []
+        continous_action_range_max = []
+        self.continous_action_count = 0
+        if self.action_is_continuous():
+            self.continous_action_count = self.group_spec.action_spec.continuous_size
+            continous_action_range_min = [-1] * self.continous_action_count
+            continous_action_range_max = [1] * self.continous_action_count
+            """Continous actions."""
 
-            self.action_size = self.group_spec.action_spec.continuous_size
-            """Total action space size."""
-            high = np.array([1] * self.group_spec.action_spec.continuous_size)
-            self.action_spaces = spaces.Box(0.0, high, dtype=np.float32)
-            """Action space."""
-        else:
-            raise HivexUnityGymException(
-                "The gym wrapper does not provide explicit support for both discrete "
-                "and continuous actions."
+        # Set discrete action space
+        discrete_action_range_min = []
+        discrete_action_range_max = []
+        self.discrete_action_count = 0
+        if self.action_is_discrete():
+            self.discrete_action_count = len(
+                self.group_spec.action_spec.discrete_branches
             )
+            discrete_action_range_min = [0] * self.discrete_action_count
+            discrete_action_range_max = [
+                action_size
+                for action_size in self.group_spec.action_spec.discrete_branches
+            ]
+            """Discrete actions."""
 
-        # TODO
-        uint8_visual = False
-        self.allow_multiple_obs = False
-        """Allow multiple observations."""
+        self.action_space = []
+        self.action_space = spaces.Box(
+            low=np.array(continous_action_range_min + discrete_action_range_min),
+            high=np.array(continous_action_range_max + discrete_action_range_max),
+        )
 
-        # Set observations space
-        list_spaces: List[Space] = []
-        shapes = self.get_vis_obs_shape()
-        for shape in shapes:
-            if uint8_visual:
-                list_spaces.append(spaces.Box(0, 255, dtype=np.uint8, shape=shape))
-            else:
-                list_spaces.append(spaces.Box(0, 1, dtype=np.float32, shape=shape))
+        self.action_spaces = {
+            self.possible_agents[i]: self.action_space for i in range(self.num_players)
+        }
+
+        # --- Set observations space of a single Agent ---
+        # get all visual observations
+        visual_obs_range_min = []
+        visual_obs_range_max = []
+        if self.get_vis_obs_count() > 0:
+            shapes = self.get_vis_obs_shape()
+            for shape in shapes:
+                visual_obs_range_min = [0] * shape[0] * shape[1]
+                visual_obs_range_max = [1] * shape[0] * shape[1]
+                pass
+        """Visual observations."""
+
+        vec_obs_range_min = []
+        vec_obs_range_max = []
         if self.get_vec_obs_size() > 0:
-            # vector observation is last
-            high = np.array([np.inf] * self.get_vec_obs_size())
-            list_spaces = {
-                self.possible_agents[i]: spaces.Box(-high, high, dtype=np.float32)
-                for i in range(self.num_players)
-            }
-        if self.allow_multiple_obs:
-            self.observation_spaces = {
-                self.possible_agents[i]: spaces.Tuple(list_spaces)
-                for i in range(self.num_players)
-            }
-            """Multi-Observation space."""
-        else:
-            self.observation_spaces = list_spaces
-            """Single-Observation space."""
+            # for vector observation
+            vec_obs_range_min = [np.inf] * self.get_vec_obs_size()
+            vec_obs_range_max = [-np.inf] * self.get_vec_obs_size()
+        """Vector observations."""
+
+        self.observation_space = spaces.Box(
+            low=np.array(visual_obs_range_min + vec_obs_range_min),
+            high=np.array(visual_obs_range_max + vec_obs_range_max),
+            dtype=np.float32,
+        )
+
+        self.observation_spaces = {
+            self.possible_agents[i]: self.observation_space
+            for i in range(self.num_players)
+        }
 
     def reset(
         self,
@@ -402,6 +389,38 @@ class HivexParallelEnvWrapper(ParallelEnv):
         for obs_spec in self.group_spec.observation_specs:
             if len(obs_spec.shape) == 3:
                 result.append(obs_spec.shape)
+        return result
+
+    def get_vec_obs_size(self) -> int:
+        """Get vector observation size.
+
+        Returns:
+            vector observations size (int): Vector observation size in the form of `int`.
+        """
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 1:
+                result += obs_spec.shape[0]
+        return result
+
+    def action_is_continuous(self):
+        """Check if environment includes continous actions."""
+        return self.group_spec.action_spec.continuous_size > 0
+
+    def action_is_discrete(self):
+        """Check if environment includes discrete actions."""
+        return self.group_spec.action_spec.discrete_size > 0
+
+    def get_vis_obs_count(self) -> int:
+        """Get the number of visual observations.
+
+        Returns:
+            visual observation count (int): Visual observation count value as `int`.
+        """
+        result = 0
+        for obs_spec in self.group_spec.observation_specs:
+            if len(obs_spec.shape) == 3:
+                result += 1
         return result
 
 

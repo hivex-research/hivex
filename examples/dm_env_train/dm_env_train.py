@@ -14,9 +14,9 @@
 # ============================================================================
 """HiveX dm_env training example."""
 
-from hivex.dm_env.Hivex_dm_env_wrapper import *
-
-from hivex.utils.Hivex_wrapper_utils import *
+import hivex
+from hivex.hivex_dm_env_wrapper.hivex_dm_env_wrapper import *
+from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
 
 ENV_PATH = (
     "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
@@ -31,22 +31,22 @@ def train():
     )
     unity_env.reset()
 
-    dm_env = HivexDmEnvWrapper(unity_env=unity_env)
+    hivex_dm_env = HivexDmEnvWrapper(unity_env=unity_env)
     StepType = dm_env._environment.StepType
 
     print_per_step_results = False
     for episode in range(9):
-        dm_env.reset()
+        hivex_dm_env.reset()
         tracked_agent = 0
         done = False  # For the tracked_agent
         episode_rewards = 0  # For the tracked_agent
         step = 0
         while not done:
             # Generate an action for all agents
-            actions = dm_env.generate_rnd_actions()
+            actions = hivex_dm_env.generate_rnd_actions()
 
             # Get the new simulation results
-            time_step = dm_env.step(actions=actions)
+            time_step = hivex_dm_env.step(actions=actions)
 
             obs = time_step.observation
             rew = time_step.reward
@@ -62,7 +62,7 @@ def train():
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
-    dm_env.env.close()
+    hivex_dm_env.env.close()
     print("Closed environment")
 
 
