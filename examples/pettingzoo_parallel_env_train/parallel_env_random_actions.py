@@ -1,0 +1,67 @@
+# Copyright 2022 The HiveX Authors. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or  implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ============================================================================
+"""HiveX pettingzoo ParallelEnv training example."""
+
+from hivex.hivex_wrapper_utils.hivex_wrapper_utils import UnityEnvironment
+
+from hivex.hivex_pettingzoo_wrapper.hivex_pettingzoo_parallel_env_wrapper import (
+    HivexParallelEnvWrapper,
+)
+
+ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+
+
+def train():
+    unity_env = UnityEnvironment(
+        file_name=ENV_PATH,
+        no_graphics=True,
+        seed=0,
+    )
+
+    parallel_env = HivexParallelEnvWrapper(unity_env=unity_env)
+
+    print_per_step_results = True
+    for episode in range(2):
+        tracked_agent = parallel_env.agents[0]
+        done = False  # For the tracked_agent
+        episode_rewards = 0  # For the tracked_agent
+        step = 0
+        parallel_env.reset()
+        while not done:
+            actions = {
+                agent: parallel_env.action_space(agent).sample()
+                for agent in parallel_env.agents
+            }
+            observations, rewards, terminations, truncations, info = parallel_env.step(
+                actions
+            )
+            done = any(terminations)
+
+            episode_rewards += rewards[tracked_agent]
+
+            # Per step print
+            if print_per_step_results:
+                step += 1
+                print(
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                )
+        print(f"Total rewards for episode {episode} is {episode_rewards}")
+
+    parallel_env.close()
+    print("Closed environment")
+
+
+if __name__ == "__main__":
+    train()
