@@ -36,10 +36,32 @@ def train():
 
     vec_env = HivexVecEnvWrapper(unity_env=unity_env)
 
-    model = PPO(policy="MlpPolicy", env=vec_env, verbose=2)  # n_steps=2048
-    model.learn(total_timesteps=10000)
+    print_per_step_results = False
+    for episode in range(9):
+        vec_env.reset()
+        tracked_agent = 0
+        done = False  # For the tracked_agent
+        episode_rewards = 0  # For the tracked_agent
+        step = 0
+        while not done:
+            # Generate an action for all agents
+            actions = vec_env.generate_rnd_actions()
 
-    # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
+            # Get the new simulation results
+            obs, rewards, dones, info = vec_env.step(actions)
+            done = any(dones)
+
+            print(dones)
+
+            episode_rewards += rewards
+
+            # Per step print
+            if print_per_step_results:
+                step += 1
+                print(
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                )
+        print(f"Total rewards for episode {episode} is {episode_rewards}")
 
     vec_env.close()
     print("Closed environment")
