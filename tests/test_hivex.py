@@ -1,11 +1,9 @@
 import pytest
 from pytest import raises
 from sys import platform
-import random
 
 import hivex
 from hivex.hivex_dm_env_wrapper.hivex_dm_env_wrapper import *
-from hivex.hivex_dm_env_wrapper.utilities import dm_env_test
 
 from hivex.hivex_gym_wrapper.hivex_gym_wrapper import *
 
@@ -20,7 +18,6 @@ from hivex.hivex_pettingzoo_wrapper.hivex_pettingzoo_parallel_env_wrapper import
 
 from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
 
-
 ENV_PATH = ""
 
 # TODO: Test this on WSL
@@ -34,18 +31,32 @@ elif platform == "win32":
     # Windows
     ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 
-ID = 0
+# 0 - RollerAgent w/ continous and discrete actions, vector observations, multi-agent
+# 1 - RollerAgent w/ continous actions, vector observations, multi-agent
+# 2 - RollerAgent w/ continous actions, vector observations w/ 100 max steps, multi-agent
+# 3 - RollerAgent w/ continous actions, vector and visual observations, multi-agent
+# 4 - RollerAgent w/ continous actions, visual observations, multi-agent
+# 5 - RollerAgent w/ discrete actions, vector observations, multi-agent
+# 6 - RollerAgent w/ continous actions, vector observations, single-agent
 
-AGENT_TYPE_PARAMETERS = [0]  # , 1, 2, 3, 4, 5]
+AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4, 5, 6]
+
+WORKER_ID = 0
 
 
 def initialize_unity_environment(agentType: int) -> UnityEnvironment:
-    global ID
-    ID += 1
-    channel = EnvironmentParametersChannel()
-    channel.set_float_parameter("agent_type", agentType)
+    global WORKER_ID
+    WORKER_ID += 1
+    envParameterChannel = EnvironmentParametersChannel()
+    envParameterChannel.set_float_parameter("agent_type", agentType)
+    engineConfigChannel = EngineConfigurationChannel()
+    engineConfigChannel.set_configuration_parameters(time_scale=20.0)
+
     unity_env = UnityEnvironment(
-        file_name=ENV_PATH, worker_id=ID, no_graphics=True, side_channels=[channel]
+        file_name=ENV_PATH,
+        worker_id=WORKER_ID,
+        no_graphics=True,
+        side_channels=[envParameterChannel, engineConfigChannel],
     )
 
     unity_env.reset()
@@ -53,9 +64,8 @@ def initialize_unity_environment(agentType: int) -> UnityEnvironment:
     return unity_env
 
 
-@pytest.mark.parametrize("agentType", [])
+@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
 def test_dm_env(agentType):
-    # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)
 
     dm_env_env = HivexDmEnvWrapper(unity_env=unity_env)
@@ -75,17 +85,17 @@ def test_dm_env(agentType):
             # Get the new simulation results
             time_step = dm_env_env.step(actions=actions)
 
-            obs = time_step.observation
-            rew = time_step.reward
+            observations = time_step.observation
+            rewards = time_step.reward
             done = time_step.step_type == StepType.LAST
 
-            episode_rewards += rew
+            episode_rewards += rewards
 
             # Per step print
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs[tracked_agent]}; reward: {rew[tracked_agent]}, done: {done}"
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
@@ -93,7 +103,7 @@ def test_dm_env(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", [])
+@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
 def test_gym(agentType):
     # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)
@@ -112,15 +122,15 @@ def test_gym(agentType):
             actions = gym_env.generate_rnd_actions()
 
             # Get the new simulation results
-            obs, rew, done, info = gym_env.step(actions)
+            observations, rewards, done, info = gym_env.step(actions)
 
-            episode_rewards += rew
+            episode_rewards += rewards
 
             # Per step print
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs[tracked_agent]}; reward: {rew[tracked_agent]}, done: {done}"
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
@@ -133,35 +143,69 @@ def test_pettingzoo(agentType):
 
     unity_env = initialize_unity_environment(agentType)
 
-    env = HivexParallelEnvWrapper(unity_env=unity_env)
+    parallel_env = HivexParallelEnvWrapper(unity_env=unity_env)
 
-    model = PPO("MlpPolicy", env, verbose=1)
-    model.learn(total_timesteps=100)
+    print_per_step_results = True
+    for episode in range(2):
+        tracked_agent = parallel_env.agents[0]
+        done = False  # For the tracked_agent
+        episode_rewards = 0  # For the tracked_agent
+        step = 0
+        parallel_env.reset()
+        while not done:
+            actions = {
+                agent: parallel_env.action_space(agent).sample()
+                for agent in parallel_env.agents
+            }
+            observations, rewards, terminations, truncations, info = parallel_env.step(
+                actions
+            )
+            done = any(terminations)
 
-    # TODO: add save model etc. https://github.com/deepmind/meltingpot/blob/main/examples/pettingzoo/sb3_train.py
+            episode_rewards += rewards[tracked_agent]
 
-    unity_env.close()
+            # Per step print
+            if print_per_step_results:
+                step += 1
+                print(
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                )
+        print(f"Total rewards for episode {episode} is {episode_rewards}")
+
+    parallel_env.close()
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", [])
+@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
 def test_stable_baselines3(agentType):
-    # dm_env_test.check_unity_dm_environment()
     unity_env = initialize_unity_environment(agentType)
 
-    env = HivexVecEnvWrapper(unity_env=unity_env)
+    vec_env = HivexVecEnvWrapper(unity_env=unity_env)
 
-    model = PPO(policy="MlpPolicy", env=env, verbose=1, n_steps=100)
-    model.learn(total_timesteps=100)
+    print_per_step_results = False
+    for episode in range(2):
+        vec_env.reset()
+        tracked_agent = 0
+        done = False  # For the tracked_agent
+        episode_rewards = 0  # For the tracked_agent
+        step = 0
+        while not done:
+            # Generate an action for all agents
+            actions = vec_env.generate_rnd_actions()
 
-    env.close()
+            # Get the new simulation results
+            observations, rewards, dones, info = vec_env.step(actions)
+            done = any(dones)
+
+            episode_rewards += rewards
+
+            # Per step print
+            if print_per_step_results:
+                step += 1
+                print(
+                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                )
+        print(f"Total rewards for episode {episode} is {episode_rewards}")
+
+    vec_env.close()
     print("Closed environment")
-
-
-@pytest.mark.parametrize("agentType", [])
-def test_ml_agents(agentType):
-    unity_env = initialize_unity_environment(agentType)
-
-    unity_env.reset()
-
-    unity_env.close()
