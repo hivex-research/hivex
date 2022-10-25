@@ -15,8 +15,8 @@
 """HiveX dm_env training example."""
 
 import hivex
-from hivex.hivex_dm_env_wrapper.hivex_dm_env_wrapper import *
-from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
+from hivex.unity_dm_env.unity_dm_env_wrapper import *
+from hivex.utils.wrapper_utils import *
 
 ENV_PATH = (
     "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"

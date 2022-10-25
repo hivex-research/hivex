@@ -1,3 +1,3 @@
-from hivex.hivex_pettingzoo_wrapper.hivex_pettingzoo_parallel_env_wrapper import (
+from hivex.unity_pettingzoo.unity_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )

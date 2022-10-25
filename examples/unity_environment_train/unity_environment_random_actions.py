@@ -14,7 +14,7 @@
 # ============================================================================
 """HiveX UnityEnvironment training example."""
 
-from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
+from hivex.utils.wrapper_utils import *
 
 # ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
 # ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"

@@ -3,20 +3,20 @@ from pytest import raises
 from sys import platform
 
 import hivex
-from hivex.hivex_dm_env_wrapper.hivex_dm_env_wrapper import *
+from hivex.unity_dm_env.unity_dm_env_wrapper import *
 
-from hivex.hivex_gym_wrapper.hivex_gym_wrapper import *
+from hivex.unity_gym.unity_gym_wrapper import *
 
 from stable_baselines3 import PPO
-from hivex.hivex_stable_baselines3_wrapper.hivex_stable_baselines3_vec_env_wrapper import (
+from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
 
-from hivex.hivex_pettingzoo_wrapper.hivex_pettingzoo_parallel_env_wrapper import (
+from hivex.unity_pettingzoo.unity_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )
 
-from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
+from hivex.utils.wrapper_utils import *
 
 ENV_PATH = ""
 

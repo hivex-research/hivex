@@ -25,7 +25,7 @@ from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
 from pettingzoo.utils.env import ParallelEnv
 
-from hivex.hivex_wrapper_utils.hivex_wrapper_utils import (
+from hivex.utils.wrapper_utils import (
     UnityEnvironment,
     ActionFlattener,
 )

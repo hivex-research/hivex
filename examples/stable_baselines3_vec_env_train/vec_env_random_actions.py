@@ -15,11 +15,11 @@
 """HiveX stablebaselines3 VecEnv training example."""
 
 from stable_baselines3 import PPO
-from hivex.hivex_stable_baselines3_wrapper.hivex_stable_baselines3_vec_env_wrapper import (
+from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
 
-from hivex.hivex_wrapper_utils.hivex_wrapper_utils import *
+from hivex.utils.wrapper_utils import *
 
 ENV_PATH = (
     "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"

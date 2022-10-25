@@ -25,7 +25,7 @@ import dm_env
 from dm_env import specs
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
-from hivex.hivex_wrapper_utils.hivex_wrapper_utils import UnityEnvironment
+from hivex.utils.wrapper_utils import UnityEnvironment
 
 
 class HivexDmEnvWrapper(dm_env.Environment):
