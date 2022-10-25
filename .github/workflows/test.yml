@@ -45,13 +45,10 @@ jobs:
       run: |
         # C:\Miniconda\condabin\conda.bat env update --file environment.yml --name base
         # C:\Miniconda\condabin\conda.bat init powershell
-        # C:\Miniconda\condabin\conda.bat activate base
+        C:\Miniconda\condabin\conda.bat activate base
         C:\Miniconda\condabin\conda.bat install pip
         C:\Miniconda\condabin\conda.bat install numpy
         C:\Miniconda\condabin\conda.bat install pytest
         pip install -r requirements\full.txt
-    - name: Test with pytest
-      run: |
-        # Activate the base environment
-        # C:\Miniconda\condabin\conda.bat activate base        
-        pytest tests\test_hivex.py
+        pytest tests\test_hivex.py 
+        
