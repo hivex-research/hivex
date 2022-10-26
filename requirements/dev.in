@@ -3,3 +3,4 @@ pip-compile-multi
 twine
 pdoc3
 pytest
+click==8.0.4
