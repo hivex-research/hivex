@@ -2,6 +2,8 @@ name: hivex
 channels:
   - anaconda-fusion
   - defaults
+  - pytorch
+  - conda-forge
 dependencies:
   - ca-certificates=2022.07.19=haa95532_0
   - openssl=1.1.1q=h2bbff1b_0
