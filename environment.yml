@@ -113,5 +113,3 @@ dependencies:
     - webencodings==0.5.1
     - werkzeug==2.2.2
     - zipp==3.8.1
-prefix: C:\Users\Philipp\Anaconda3\envs\hivex
-
