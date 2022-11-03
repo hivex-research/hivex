@@ -32,6 +32,8 @@ jobs:
           # Activate the base environment
           C:\Miniconda\condabin\conda.bat activate base
           C:\Miniconda\condabin\conda.bat install pytest
+          C:\Miniconda\condabin\conda.bat install numpy
+          C:\Miniconda\condabin\conda.bat install dm-env
           pytest
   
   build-linux:
