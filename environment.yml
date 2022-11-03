@@ -2,9 +2,9 @@ name: hivex
 channels:
   - anaconda-fusion
 dependencies:
-  - pip
-  - pip-tools
+  - pip  
   - pip:
+    - pip-tools
     - typer
     - tqdm
     - pathlib
@@ -18,3 +18,4 @@ dependencies:
     - pdoc3
     - pytest
     - click==8.0.4
+    - dm-env
