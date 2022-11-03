@@ -14,8 +14,8 @@
 # ============================================================================
 """HiveX gym training example."""
 
-from hivex.unity_gym.unity_gym_wrapper import *
-from hivex.utils.wrapper_utils import *
+from hivex.unity_gym.unity_gym_wrapper import HivexGymWrapper
+from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
 
 ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 
@@ -50,7 +50,12 @@ def train():
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs[tracked_agent]}; reward: {rew[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + "agent id: {tracked_agent}; "
+                    + "action: {actions[tracked_agent]}; "
+                    + "observations: {obs[tracked_agent]}; "
+                    + "reward: {rew[tracked_agent]}; "
+                    + "done: {done}"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 

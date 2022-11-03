@@ -12,14 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""HiveX stablebaselines3 VecEnv training example."""
+"""HiveX stablebaselines3 VecEnv random actions example."""
 
 from stable_baselines3 import PPO
 from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
 
-from hivex.utils.wrapper_utils import *
+from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
 
 ENV_PATH = (
     "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
@@ -59,7 +59,12 @@ def train():
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + "agent id: {tracked_agent}; "
+                    + "action: {actions[tracked_agent]}; "
+                    + "observations: {obs[tracked_agent]}; "
+                    + "reward: {rewards[tracked_agent]}; "
+                    + "done: {done}"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 

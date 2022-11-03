@@ -33,7 +33,8 @@ setup(
     author="Philipp D Siedler",
     author_email="p.d.siedler@gmail.com",
     description=(
-        "Real-World Multi-Agent Reinforcement Learning problems, potentially yielding a high positive impact on society when solved."
+        "Real-World Multi-Agent Reinforcement Learning problems, "
+        + "potentially yielding a high positive impact on society when solved."
     ),
     long_description=open("README.md").read(),
     long_description_content_type="text/markdown",

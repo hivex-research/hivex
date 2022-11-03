@@ -14,9 +14,8 @@
 # ============================================================================
 """HiveX dm_env training example."""
 
-import hivex
-from hivex.unity_dm_env.unity_dm_env_wrapper import *
-from hivex.utils.wrapper_utils import *
+from hivex.unity_dm_env.unity_dm_env_wrapper import dm_env, HivexDmEnvWrapper
+from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
 
 ENV_PATH = (
     "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
@@ -58,7 +57,12 @@ def train():
             if print_per_step_results and not done:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs[tracked_agent]}; reward: {rew[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + "agent id: {tracked_agent}; "
+                    + "action: {actions[tracked_agent]}; "
+                    + "observations: {obs[tracked_agent]}; "
+                    + "reward: {rew[tracked_agent]}; "
+                    + "done: {done}"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 

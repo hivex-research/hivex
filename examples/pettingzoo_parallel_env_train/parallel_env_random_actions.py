@@ -55,7 +55,12 @@ def train():
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + "agent id: {tracked_agent}; "
+                    + "action: {actions[tracked_agent]}; "
+                    + "observations: {observations[tracked_agent]}; "
+                    + "reward: {rewards[tracked_agent]}; "
+                    + "done: {done}"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 

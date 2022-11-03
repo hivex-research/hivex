@@ -23,7 +23,11 @@ from examples.stable_baselines3_vec_env_train.vec_env_callback import (
     EvaluationCallback,
 )
 
-from hivex.utils.wrapper_utils import *
+from hivex.utils.wrapper_utils import (
+    EnvironmentParametersChannel,
+    EngineConfigurationChannel,
+    UnityEnvironment,
+)
 
 from torch import nn
 
