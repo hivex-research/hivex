@@ -3,6 +3,16 @@ channels:
   - anaconda-fusion
   - defaults
 dependencies:
+  - ca-certificates=2022.07.19
+  - openssl=1.1.1q
+  - pip=22.1.2
+  - python=3.8.0
+  - setuptools=63.4.1
+  - sqlite=3.39.2
+  - vc=14.2
+  - vs2015_runtime
+  - wheel=0.37.1
+  - wincertstore=0.2
   - pip:
     - absl-py==1.2.0
     - aiosignal==1.2.0
@@ -103,4 +113,3 @@ dependencies:
     - webencodings==0.5.1
     - werkzeug==2.2.2
     - zipp==3.8.1
-
