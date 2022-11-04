@@ -30,7 +30,7 @@ jobs:
           # Activate the base environment
           C:\Miniconda\condabin\conda.bat activate base
           C:\Miniconda\condabin\conda.bat install pytest
-          pytest
+          pytest tests/test_hivex.py
   
   build-linux:
     runs-on: ubuntu-latest
