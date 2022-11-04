@@ -84,7 +84,12 @@ def train():
                 # TODO: we don't have a step info from unity env?
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {obs}; reward: {rew}, done: {done}"
+                    f"step: {step}; "
+                    + f"agent id: {tracked_agent}; "
+                    + f"action: {actions[tracked_agent]}; "
+                    + f"observations: {obs}; "
+                    + f"reward: {rew}; "
+                    + f"done: {done};"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 

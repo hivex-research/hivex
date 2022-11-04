@@ -43,7 +43,7 @@ elif platform == "win32":
 # 5 - RollerAgent w/ discrete actions, vector observations, multi-agent
 # 6 - RollerAgent w/ continous actions, vector observations, single-agent
 
-AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4, 5, 6]
+AGENT_TYPE_PARAMETERS = []  # [0, 1, 2, 3, 4, 5, 6]
 
 WORKER_ID = 0
 
@@ -99,7 +99,12 @@ def test_dm_env(agentType):
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + f"agent id: {tracked_agent}; "
+                    + f"action: {actions[tracked_agent]}; "
+                    + f"observations: {observations[tracked_agent]}; "
+                    + f"reward: {rewards[tracked_agent]}; "
+                    + f"done: {done};"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
@@ -134,7 +139,12 @@ def test_gym(agentType):
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + f"agent id: {tracked_agent}; "
+                    + f"action: {actions[tracked_agent]}; "
+                    + f"observations: {observations[tracked_agent]}; "
+                    + f"reward: {rewards[tracked_agent]}; "
+                    + f"done: {done};"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
@@ -172,7 +182,12 @@ def test_pettingzoo(agentType):
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + f"agent id: {tracked_agent}; "
+                    + f"action: {actions[tracked_agent]}; "
+                    + f"observations: {observations[tracked_agent]}; "
+                    + f"reward: {rewards[tracked_agent]}; "
+                    + f"done: {done};"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
@@ -207,7 +222,12 @@ def test_stable_baselines3(agentType):
             if print_per_step_results:
                 step += 1
                 print(
-                    f"step: {step}; agent id: {tracked_agent}; action: {actions[tracked_agent]}; observations: {observations[tracked_agent]}; reward: {rewards[tracked_agent]}, done: {done}"
+                    f"step: {step}; "
+                    + f"agent id: {tracked_agent}; "
+                    + f"action: {actions[tracked_agent]}; "
+                    + f"observations: {observations[tracked_agent]}; "
+                    + f"reward: {rewards[tracked_agent]}; "
+                    + f"done: {done};"
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
