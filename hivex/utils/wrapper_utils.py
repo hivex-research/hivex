@@ -24,8 +24,6 @@ from mlagents_envs.side_channel.engine_configuration_channel import (
     EngineConfigurationChannel,
 )
 
-from mlagents.trainers.torch.action_flattener import ActionFlattener
-
 
 def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):
     """Check if unity environment is built correctly.

@@ -25,10 +25,7 @@ from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
 from pettingzoo.utils.env import ParallelEnv
 
-from hivex.utils.wrapper_utils import (
-    UnityEnvironment,
-    ActionFlattener,
-)
+from hivex.utils.wrapper_utils import UnityEnvironment
 
 logger = logging_util.get_logger(__name__)
 """Logger."""
