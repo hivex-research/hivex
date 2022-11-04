@@ -132,7 +132,9 @@ class HivexDmEnvWrapper(dm_env.Environment):
             observation (np.array): A NumPy array, or a nested dict, list or tuple of arrays. Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place of a scalar array. Must conform to the specification returned by `observation_spec()`.
         """
 
-        self.env.reset()
+        self.env.step()
+
+        # self.env.reset()
         # self.reset_next_step = False
         # return dm_env.restart(self.observation())
 
@@ -164,8 +166,10 @@ class HivexDmEnvWrapper(dm_env.Environment):
             action_tuple.add_discrete(discrete_action)
 
         # Set action(s)
-        self.env.set_actions(self.name, action_tuple)
-        # Step environment with new action(s)
+        if len(self.env._env_state[self.name][0]) != 0:
+            self.env.set_actions(self.name, action_tuple)
+
+        # Step environment
         self.env.step()
         # Return new state(s)
         decision_steps, terminal_steps = self.env.get_steps(self.name)

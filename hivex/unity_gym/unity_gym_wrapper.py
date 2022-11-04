@@ -163,7 +163,9 @@ class HivexGymWrapper(Env):
             action_tuple.add_discrete(discrete_action)
 
         # Set action(s)
-        self.env.set_actions(self.name, action_tuple)
+        if len(self.env._env_state[self.name][0]) != 0:
+            self.env.set_actions(self.name, action_tuple)
+
         # Step environment with new action(s)
         self.env.step()
         # Return new state(s)

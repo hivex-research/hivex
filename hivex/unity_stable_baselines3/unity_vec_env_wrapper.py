@@ -224,12 +224,10 @@ class HivexVecEnvWrapper(VecEnv):
             action_tuple.add_discrete(discrete_action)
 
         # Set action(s)
-
         if len(self.env._env_state[self.name][0]) != 0:
-
             self.env.set_actions(self.name, action_tuple)
 
-            # Step environment with new action(s)
+        # Step environment
         self.env.step()
         # Return new state(s)
         observations, rewards, dones, info = self.parse_brain_info()
