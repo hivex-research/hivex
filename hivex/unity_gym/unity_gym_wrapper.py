@@ -307,7 +307,8 @@ class HivexGymWrapper(Env):
         return self.visual_obs
 
     def close(self, timeout: Optional[int] = None) -> None:
-        """Override _close in your subclass to perform any necessary cleanup. Environments will automatically close() themselves when garbage collected or when the program exits."""
+        """Override _close in your subclass to perform any necessary cleanup.
+        Environments will automatically close() themselves when garbage collected or when the program exits."""
         # Close the Unity environment
         if timeout is not None:
             self.env._close(timeout=timeout)

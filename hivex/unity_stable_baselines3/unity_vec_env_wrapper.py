@@ -17,7 +17,7 @@
 import numpy as np
 from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
 
-from gym import error, spaces, Wrapper, Space
+from gym import error, spaces, Wrapper
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
@@ -159,7 +159,8 @@ class HivexVecEnvWrapper(VecEnv):
 
         Returns:
             A `VecEnvObs` namedtuple containing:
-            observation (VecEnvObs): Observations of all agent(s) in the form of `np.ndarray`, `Dict[str, np.ndarray]` or `Tuple[np.ndarray, ...]`.
+            observation (VecEnvObs): Observations of all agent(s) in the form of `np.ndarray`,
+                `Dict[str, np.ndarray]` or `Tuple[np.ndarray, ...]`.
         """
 
         self.env.step()

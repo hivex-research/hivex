@@ -67,7 +67,11 @@ def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):
     env.set_actions(behavior_name, spec.action_spec.empty_action(len(decision_steps)))
 
     print(
-        f"Check complete. Environment sample specs: actions: {actions};  observations: {obs}; rewards: {decision_steps.reward}, done: {terminal_steps.interrupted}"
+        f"Check complete. Environment sample specs: "
+        + f"actions: {actions}; "
+        + f"observations: {obs}; "
+        + f"rewards: {decision_steps.reward}; "
+        + f"done: {terminal_steps.interrupted};"
     )
 
     return (behavior_name, spec)

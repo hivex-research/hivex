@@ -1,13 +1,12 @@
 import pytest
-from pytest import raises
+
+# from pytest import raises
 from sys import platform
 
-import hivex
 from hivex.unity_dm_env.unity_dm_env_wrapper import dm_env, HivexDmEnvWrapper
 
 from hivex.unity_gym.unity_gym_wrapper import HivexGymWrapper
 
-from stable_baselines3 import PPO
 from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
@@ -24,13 +23,9 @@ from hivex.utils.wrapper_utils import (
 
 ENV_PATH = ""
 
-# TODO: Test this on WSL
 if platform == "linux" or platform == "linux2":
     # Linux
     ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_linux/"
-# elif platform == "darwin":
-# OS X
-# FILE_NAME = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 elif platform == "win32":
     # Windows
     ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"

@@ -19,7 +19,7 @@
 """HiveX UnityEnvironment to dm_env wrapper."""
 
 import numpy as np
-from typing import List, Any, Tuple, Union
+from typing import List, Tuple, Union
 
 import dm_env
 from dm_env import specs
@@ -129,7 +129,10 @@ class HivexDmEnvWrapper(dm_env.Environment):
             step_type (StepType): A `StepType` of `FIRST`.
             reward (None): `None`, indicating the reward is undefined.
             discount (None): `None`, indicating the discount is undefined.
-            observation (np.array): A NumPy array, or a nested dict, list or tuple of arrays. Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place of a scalar array. Must conform to the specification returned by `observation_spec()`.
+            observation (np.array): A NumPy array, or a nested dict, list or tuple of arrays.
+            Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also
+            valid in place of a scalar array. Must conform to the specification returned by
+            `observation_spec()`.
         """
 
         self.env.step()
@@ -147,9 +150,13 @@ class HivexDmEnvWrapper(dm_env.Environment):
         Returns:
             A `TimeStep` namedtuple containing:
             step_type (StepType): A `StepType` value.
-            reward (np.array): Reward at this timestep, or None if step_type is `StepType.FIRST`. Must conform to the specification returned by `reward_spec()`.
-            discount (np.array): A discount in the range [0, 1], or None if step_type is `StepType.FIRST`. Must conform to the specification returned by `discount_spec()`.
-            observation (np.ndarray): A NumPy array, or a nested dict, list or tuple of arrays. Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place of a scalar array. Must conform to the specification returned by `observation_spec()`.
+            reward (np.array): Reward at this timestep, or None if step_type is `StepType.FIRST`.
+            Must conform to the specification returned by `reward_spec()`.
+            discount (np.array): A discount in the range [0, 1], or None if step_type is `StepType.FIRST`.
+            Must conform to the specification returned by `discount_spec()`.
+            observation (np.ndarray): A NumPy array, or a nested dict, list or tuple of arrays.
+            Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place
+            of a scalar array. Must conform to the specification returned by `observation_spec()`.
         """
         # if self.reset_next_step:
         #    return self.reset()
@@ -345,18 +352,6 @@ class HivexDmEnvWrapper(dm_env.Environment):
     def action_is_discrete(self):
         """Check if environment includes discrete actions."""
         return self.group_spec.action_spec.discrete_size > 0
-
-    def get_vis_obs_shape(self) -> List[Tuple]:
-        """Get the shape of the visual observation.
-
-        Returns:
-            visual observation shape (list(tuple)): Visual observation shape as a `List(Tuple)`.
-        """
-        result: List[Tuple] = []
-        for obs_spec in self.group_spec.observation_specs:
-            if len(obs_spec.shape) == 3:
-                result.append(obs_spec.shape)
-        return result
 
     def action_space(self) -> np.ndarray:
         """Returns action space.

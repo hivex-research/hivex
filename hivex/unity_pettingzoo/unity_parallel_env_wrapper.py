@@ -18,8 +18,7 @@
 import numpy as np
 from typing import Union, Dict, List, Optional, Tuple, TypeVar
 
-from abc import ABC, abstractmethod
-from gym import spaces, Space, error
+from gym import spaces, Space
 
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
@@ -315,7 +314,8 @@ class HivexParallelEnvWrapper(ParallelEnv):
         Returns:
             action space specs (gym.Space): Returns the action space specs per agent id.
         """
-        # warnings.warn("Your environment should override the action_space function. Attempting to use the action_spaces dict attribute.")
+        # warnings.warn("Your environment should override the action_space function.
+        # Attempting to use the action_spaces dict attribute.")
         return self.action_spaces[agent]
 
     @property
@@ -408,18 +408,6 @@ class HivexParallelEnvWrapper(ParallelEnv):
         for obs_spec in self.group_spec.observation_specs:
             if len(obs_spec.shape) == 3:
                 result.append(obs_spec.shape)
-        return result
-
-    def get_vec_obs_size(self) -> int:
-        """Get vector observation size.
-
-        Returns:
-            vector observations size (int): Vector observation size in the form of `int`.
-        """
-        result = 0
-        for obs_spec in self.group_spec.observation_specs:
-            if len(obs_spec.shape) == 1:
-                result += obs_spec.shape[0]
         return result
 
     def action_is_continuous(self):

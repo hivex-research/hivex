@@ -14,7 +14,6 @@
 # ============================================================================
 """HiveX stablebaselines3 VecEnv random actions example."""
 
-from stable_baselines3 import PPO
 from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
