@@ -43,7 +43,7 @@ elif platform == "win32":
 # 5 - RollerAgent w/ discrete actions, vector observations, multi-agent
 # 6 - RollerAgent w/ continous actions, vector observations, single-agent
 
-AGENT_TYPE_PARAMETERS = []  # [0, 1, 2, 3, 4, 5, 6]
+AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4, 5, 6]
 
 WORKER_ID = 0
 
