@@ -55,6 +55,10 @@ jobs:
         flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
         # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
         flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+    - name: Set permissions
+      run: |
+        !chmod -R 755 environments/test/hivex_test_env_rolling_ball_headless_linux/ML-Rolling-Ball_Unity.x86_64
+        !chmod -R 755 environments/test/hivex_test_env_rolling_ball_headless_linux/UnityPlayer.so
     - name: Test with pytest
       run: |
         conda install pytest
