@@ -25,7 +25,7 @@ ENV_PATH = ""
 
 if platform == "linux" or platform == "linux2":
     # Linux
-    ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_linux/"
+    ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_linux/ML-Rolling-Ball_Unity.x86_64"
 elif platform == "win32":
     # Windows
     ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
