@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/images/hivex_thumbnail.jpg"
+  <img src="docs/images/hivex_thumbnail.png"
       style="border-radius:20px"
       alt="hivex header image"/>
 </div>
@@ -155,7 +155,7 @@ Full documentation is available
 
 ## TODO
 
-Add `Stable-Baselines3` training example for `gym`
+Add `Stable-Baselines3` training example for `gym`<br>
 Add `RLLib` training example for `pettingzoo`
 
 ## Citing HiveX
