@@ -1,16 +1,16 @@
 <div align="center">
   <img src="docs/images/hivex_thumbnail.jpg"
       style="border-radius:20px"
-      alt="HiveX header image"/>
+      alt="hivex header image"/>
 </div>
 
-# HiveX
+# hivex
 
 *Real-World Multi-Agent Reinforcement Learning problems, potentially yielding a high positive impact on society when solved.*
 
 ## About
 
-The motivation of the HiveX suite is to provide advanced  reinforcement learning benchmarking environments with an emphasis on: (1) ***real-world*** scenarios, (2) ***multi-agent*** systems, (3) investigating problems and solutions with ***high impact on society***, (4) ***cooperation and communication*** mechanisms.
+The motivation of the hivex suite is to provide advanced  reinforcement learning benchmarking environments with an emphasis on: (1) ***real-world*** scenarios, (2) ***multi-agent*** systems, (3) investigating problems and solutions with ***high impact on society***, (4) ***cooperation and communication*** mechanisms.
 
 ## Available Environments
 
@@ -20,8 +20,7 @@ The motivation of the HiveX suite is to provide advanced  reinforcement learning
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/02/MA_WT_thumb.png" height="auto" width="150" style="border-radius:10px" alt="Wildfire"></a>|Wildfire-Management<br>Resource Distribution|Catastrophe Management|[Link](https://arxiv.org/abs/2204.11350)<br>(ICLR'22)|<code>"Wildfire"</code>|
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/11/thumbnail_1602_803_v5.jpg" height="auto" width="150" style="border-radius:10px" alt="Reforestation"></a>|Drone based<br>Reforestation|Autonomous Nature Preservation|[Link]()<br>(Neurips'22)|<code>"Reforestation"</code>|
 <br>
----
-<br>
+
 ## pytest hivex testing status on using conda on windows and linux
 
 ![testing hivex](https://github.com/philippds/hivex/actions/workflows/hivex_tests.yml/badge.svg)
@@ -54,15 +53,15 @@ as follows:
 
 2.  Install `hivex`:
     ```shell
-    git clone -b main https://github.com/philippds/HiveX
-    cd HiveX
+    git clone -b main https://github.com/philippds/hivex
+    cd hivex
     pip install .
     ```
 
-3. Test the `hivex` installation:
+3. Test the `hivex` installation using `pytest`:
     ```shell
-    cd <hivex_root>/examples/UnityEnvironment
-    python UnityEnvironment_train.py
+    pip install pytest
+    pytest tests/test_hivex.py
     ```
 
 ### More manual installation
@@ -88,8 +87,8 @@ Choose any one of `dm_env`, `pettingzoo`, `rllib` or `stable_baselines3` to use 
 #### UnityEnvironment | Random
 
 ```shell
-cd <hivex_root>/examples/UnityEnvironment
-python UnityEnvironment_train.py
+cd <hivex_root>
+python examples/unity_environment_train/unity_environment_random_actions.py
 ```
 
 ### Training agents with [ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
@@ -97,8 +96,8 @@ python UnityEnvironment_train.py
 #### UnityEnvironment | ML-Agents
 
 ```shell
-cd <hivex_root>/examples/ml_agents
-mlagents-learn config/WindFarm.yaml --env=<hivex_root>/hivex/environments/hivex_WindFarm_x86_64 --run-id="WindFarm_Test_01"
+cd <hivex_root>
+mlagents-learn examples/ml_agents_train/config/WindFarm.yaml --env=environments/hivex_WindFarm_x86_64 --run-id="Windfarm_training_01"
 ```
 
 ### Training agents with [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) (Environment Interface | Learning Framework)
@@ -110,29 +109,28 @@ cd <hivex_root>
 pip install -e .[stable-baselines3]
 ```
 ```shell
-cd <hivex_root>/examples/stable_baselines3
-python VecEnv_train.py
+python examples/stable_baselines3_vec_env_train/vec_env_train_ppo.py
 ```
 
-#### [Gym](https://github.com/openai/gym) | Stable-Baselines3
+#### [Gym](https://github.com/openai/gym) | Random
 
 ```shell
-cd <hivex_root>/examples/gym
-python gym_train.py
+cd <hivex_root>
+python examples/gym_train/gym_random_actions.py
 ```
 
 #### [dm_env](https://github.com/deepmind/dm_env) | Random
 
 
 ```shell
-cd <hivex_root>/examples/dm_env
-python dm_env_train.py
+cd <hivex_root>
+python examples/dm_env_train/dm_env_random_actions.py
 ```
 
 Interface Test (Optional)
 ```shell
-cd <hivex_root>/examples/dm_env/utilities
-python dm_env_test.py
+cd <hivex_root>
+python hivex/unity_dm_env/utilities/dm_env_test.py
 ```
 
 ### Training agents with [RLLib](https://github.com/ray-project/ray) (Linux Only) (Environment Interface | Learning Framework)
@@ -143,18 +141,11 @@ pip install -e .[rllib]
 pip install -e .[pettingzoo]
 ```
 
-#### [PettingZoo ParallelEnv (AEC)](https://github.com/Farama-Foundation/PettingZoo) | RLLib
+#### [PettingZoo ParallelEnv (AEC)](https://github.com/Farama-Foundation/PettingZoo) | Random
 
 ```shell
-cd <hivex_root>/examples/pettingzoo_ParallelEnv
-python ParallelEnv_train.py
-```
-
-[Interface Test](https://github.com/Farama-Foundation/PettingZoo/tree/master/pettingzoo/test) (Optional)
-```shell
-cd <hivex_root>/examples/pettingzoo_ParallelEnv/utilities
-python api_test.py
-python parallel_api_test.py
+cd <hivex_root>
+python examples/pettingzoo_parallel_env_train/parallel_env_random_actions.py
 ```
 
 ## Documentation
@@ -162,13 +153,18 @@ python parallel_api_test.py
 Full documentation is available
 [here](hivex/docs/html/wrappers/index.html)
 
+## TODO
+
+Add `Stable-Baselines3` training example for `gym`
+Add `RLLib` training example for `pettingzoo`
+
 ## Citing HiveX
 
-If you use HiveX in your work, please cite:
+If you use hivex in your work, please cite:
 
 ```bibtex
 @inproceedings{siedler2022hivex,
-    title={},
+    title={HIVEX - High Impact Multi-Agent Environments},
     author={Philipp D. Siedler},
     year={2022},
     journal={},
