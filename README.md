@@ -21,7 +21,7 @@ The motivation of the hivex suite is to provide advanced  reinforcement learning
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/11/thumbnail_1602_803_v5.jpg" height="auto" width="150" style="border-radius:10px" alt="Reforestation"></a>|Drone based<br>Reforestation|Autonomous Nature Preservation|[Link]()<br>(Neurips'22)|<code>"Reforestation"</code>|
 <br>
 
-## pytest hivex testing status on using conda on windows and linux
+## pytest status using conda on windows and linux
 
 ![testing hivex](https://github.com/philippds/hivex/actions/workflows/hivex_tests.yml/badge.svg)
 
