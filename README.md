@@ -18,10 +18,10 @@ The motivation of the hivex suite is to provide advanced  reinforcement learning
 |-----|-----|-----|-----|-----|
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2021/11/210527_Multi-Agent-Wind-Turbine-Farm_Thumbnail_04.jpg" height="auto" width="150" style="border-radius:10px" alt="WindFarm"></a>|Windfarm Orientation Optimisation|Distributed Energy Grids|[Link](https://arxiv.org/abs/2111.15611)<br>(Neurips'21)|<code>"WindFarm"</code>|
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/02/MA_WT_thumb.png" height="auto" width="150" style="border-radius:10px" alt="Wildfire"></a>|Wildfire-Management<br>Resource Distribution|Catastrophe Management|[Link](https://arxiv.org/abs/2204.11350)<br>(ICLR'22)|<code>"Wildfire"</code>|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/11/thumbnail_1602_803_v5.jpg" height="auto" width="150" style="border-radius:10px" alt="Reforestation"></a>|Drone based<br>Reforestation|Autonomous Nature Preservation|[Link]()<br>(Neurips'22)|<code>"Reforestation"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/11/thumbnail_1602_803_v5.jpg" height="auto" width="150" style="border-radius:10px" alt="Reforestation"></a>|Drone based<br>Reforestation|Autonomous Nature Preservation|[Link](https://arxiv.org/abs/2211.15414)<br>(Neurips'22)|<code>"Reforestation"</code>|
 <br>
 
-## pytest status using conda on windows and linux
+## Pytest status using conda on windows and linux
 
 ![testing hivex](https://github.com/philippds/hivex/actions/workflows/hivex_tests.yml/badge.svg)
 
@@ -97,7 +97,7 @@ python examples/unity_environment_train/unity_environment_random_actions.py
 
 ```shell
 cd <hivex_root>
-mlagents-learn examples/ml_agents_train/config/WindFarm.yaml --env=environments/hivex_WindFarm_x86_64 --run-id="Windfarm_training_01"
+mlagents-learn examples/ml_agents_train/config/WindFarm.yaml --env=environments/WindFarm/hivex_WindFarm_x86_64 --run-id="Windfarm_training_01"
 ```
 
 ### Training agents with [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) (Environment Interface | Learning Framework)
