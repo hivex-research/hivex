@@ -57,7 +57,7 @@ environment_parameters:
 | `1` | `Default` | `8` | `8` | `1790` | `Multi-Agent Communication by Choice` | [The Power of Communication in a Distributed Multi-Agent System](https://arxiv.org/abs/2111.15611) | `1` |
 | `1` | `Default` | `8` | `8` | `1756` | `Multi-Agent Communication Broadcasting` | [The Power of Communication in a Distributed Multi-Agent System](https://arxiv.org/abs/2111.15611) | `2` |
 | `1` | `Default` | `8` | `8` | `1733` | `Multi-Agent baseline` | | `3` |
-|
+||
 | `1` | `Default` | `8` | `1` | `1596` | `Single-Agent baseline` | [The Power of Communication in a Distributed Multi-Agent System](https://arxiv.org/abs/2111.15611) | `4` |
 
 ---
