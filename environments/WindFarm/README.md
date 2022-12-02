@@ -9,11 +9,11 @@
 | **Goal:** | The agents must learn to generate as much energy as possiple by `orienting the turbine` in parallel against the wind direction. |
 | **Agents:** | By default the environment contains `8 agents` with same Behavior Parameters. |
 |**Behavior Parameters**|
-|
+||
 |**Observation(s)**|
 |**Visual Observation Space:**| `None`|
 |**Vector Observation Space:** |`12 float values`, corresponding to normalized 2D vectors: position, orientation and local wind direction, over `two observation stacks`.|
-|
+||
 |**Action(s)**|
 |**Continous Action(s):**| `None`|
 |**Discrete Action(s):**| `1 branch` with `3 possible actions`. In branch 1, action 0 is ideling, 1 is rotate right and 2 is rotate left.|
