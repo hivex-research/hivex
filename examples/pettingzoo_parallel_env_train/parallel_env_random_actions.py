@@ -20,7 +20,7 @@ from hivex.unity_pettingzoo.unity_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )
 
-ENV_PATH = "./environments/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+ENV_PATH = "./environments/WindFarm/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
 
 
 def train():
