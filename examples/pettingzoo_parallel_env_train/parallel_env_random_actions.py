@@ -14,20 +14,22 @@
 # ============================================================================
 """HiveX pettingzoo ParallelEnv training example."""
 
-from hivex.utils.wrapper_utils import UnityEnvironment
+from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
 
 from hivex.unity_pettingzoo.unity_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )
 
-ENV_PATH = "./environments/WindFarm/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
+ENV_PATH = (
+    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+)
 
 
 def train():
+    channel = EnvironmentParametersChannel()
+    channel.set_float_parameter("agent_type", 0)
     unity_env = UnityEnvironment(
-        file_name=ENV_PATH,
-        no_graphics=True,
-        seed=0,
+        file_name=ENV_PATH, worker_id=0, no_graphics=False, side_channels=[channel]
     )
 
     parallel_env = HivexParallelEnvWrapper(unity_env=unity_env)
