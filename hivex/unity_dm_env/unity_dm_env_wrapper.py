@@ -27,7 +27,6 @@ from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
 from hivex.utils.wrapper_utils import UnityEnvironment
 
-
 class HivexDmEnvWrapper(dm_env.Environment):
     """UnityEnvironment to dm_env wrapper class."""
 
@@ -118,7 +117,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
             self._observation_space[agent][1] = vector_obs
 
         # Initialize environment
-        # self.reset_next_step = True
+        self.reset_next_step = True
         """Indicate initial step."""
 
     def reset(self) -> dm_env.TimeStep:
@@ -135,11 +134,10 @@ class HivexDmEnvWrapper(dm_env.Environment):
             `observation_spec()`.
         """
 
-        self.env.step()
-
-        # self.env.reset()
-        # self.reset_next_step = False
-        # return dm_env.restart(self.observation())
+        # self.env.step()
+        self.env.reset()
+        self.reset_next_step = False
+        return dm_env.restart(self.observation())
 
     def step(self, actions: np.ndarray) -> dm_env.TimeStep:
         """Updates the environment according to the action and returns a `TimeStep`.
@@ -158,8 +156,8 @@ class HivexDmEnvWrapper(dm_env.Environment):
             Scalar values that can be cast to NumPy arrays (e.g. Python floats) are also valid in place
             of a scalar array. Must conform to the specification returned by `observation_spec()`.
         """
-        # if self.reset_next_step:
-        #    return self.reset()
+        if self.reset_next_step:
+            return self.reset()
 
         # Construct an `ActionTuple` as this is the action format for the `UnityEnvironment` environment.
         # Dimensions are of (n_agents, continuous_size) and (n_agents, discrete_size)
