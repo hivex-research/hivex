@@ -79,7 +79,7 @@ def test_dm_env(agentType):
         step = 0
         while not done:
             # Generate an action for all agents
-            actions = dm_env_env.generate_rnd_actions()
+            actions = dm_env_env._action_space.generate_value()
 
             # Get the new simulation results
             time_step = dm_env_env.step(actions=actions)
@@ -90,9 +90,12 @@ def test_dm_env(agentType):
 
             episode_rewards += rewards
 
+            step += 1
+            if step == 2000:
+                done = True
+
             # Per step print
             if print_per_step_results:
-                step += 1
                 print(
                     f"step: {step}; "
                     + f"agent id: {tracked_agent}; "
@@ -130,9 +133,12 @@ def test_gym(agentType):
 
             episode_rewards += rewards
 
+            step += 1
+            if step == 2000:
+                done = True
+
             # Per step print
             if print_per_step_results:
-                step += 1
                 print(
                     f"step: {step}; "
                     + f"agent id: {tracked_agent}; "
@@ -173,9 +179,12 @@ def test_pettingzoo(agentType):
 
             episode_rewards += rewards[tracked_agent]
 
+            step += 1
+            if step == 2000:
+                done = True
+
             # Per step print
             if print_per_step_results:
-                step += 1
                 print(
                     f"step: {step}; "
                     + f"agent id: {tracked_agent}; "
@@ -213,9 +222,12 @@ def test_stable_baselines3(agentType):
 
             episode_rewards += rewards
 
+            step += 1
+            if step == 2000:
+                done = True
+
             # Per step print
             if print_per_step_results:
-                step += 1
                 print(
                     f"step: {step}; "
                     + f"agent id: {tracked_agent}; "

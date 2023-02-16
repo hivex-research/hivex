@@ -24,6 +24,10 @@ from mlagents_envs.side_channel.engine_configuration_channel import (
     EngineConfigurationChannel,
 )
 
+from typing import List, Tuple, Union
+import numpy as np
+from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
+
 
 def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):
     """Check if unity environment is built correctly.
@@ -75,3 +79,84 @@ def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):
     )
 
     return (behavior_name, spec)
+
+
+def get_vector_obs(step_result: Union[DecisionSteps, TerminalSteps]) -> np.ndarray:
+    """Get vector observation.
+
+    Args:
+        step_result (DecisionSteps/TerminalSteps): Decision or terminal step tuple (observation, reward, done, info).
+    Returns:
+        vector observations (np.ndarray): Vector observation in the form of `np.ndarray`.
+    """
+    result: List[np.ndarray] = []
+    for obs in step_result.obs:
+        if len(obs) != 0 and len(obs.shape) == 2:
+            result.append(obs)
+    return np.concatenate(result, axis=1) if len(result) != 0 else result
+
+
+def get_vec_obs_size(group_spec) -> int:
+    """Get vector observation size.
+
+    Returns:
+        vector observations size (int): Vector observation size in the form of `int`.
+    """
+    result = 0
+    for obs_spec in group_spec.observation_specs:
+        if len(obs_spec.shape) == 1:
+            result += obs_spec.shape[0]
+    return result
+
+
+def get_vis_obs_count(group_spec) -> int:
+    """Get the number of visual observations.
+
+    Returns:
+        visual observation count (int): Visual observation count value as `int`.
+    """
+    result = 0
+    for obs_spec in group_spec.observation_specs:
+        if len(obs_spec.shape) == 3:
+            result += 1
+    return result
+
+
+def get_vis_obs_shape(group_spec) -> List[Tuple]:
+    """Get the shape of the visual observation.
+
+    Returns:
+        visual observation shape (list(tuple)): Visual observation shape as a `List(Tuple)`.
+    """
+    result: List[Tuple] = []
+    for obs_spec in group_spec.observation_specs:
+        if len(obs_spec.shape) == 3:
+            result.append(obs_spec.shape)
+    return result
+
+
+def get_vis_obs_list(
+    step_result: Union[DecisionSteps, TerminalSteps]
+) -> List[np.ndarray]:
+    """Get visual observation list.
+
+    Args:
+        step_result (DecisionSteps/TerminalSteps): Decision or terminal step tuple (observation, reward, done, info).
+    Returns:
+        list of visual observations (list(np.ndarray)): List of visual observation in the form of `List(np.ndarray)`.
+    """
+    result: List[np.ndarray] = []
+    for obs in step_result.obs:
+        if len(obs) != 0 and len(obs.shape) == 4:
+            result.append(obs)
+    return result
+
+
+def action_is_continuous(group_spec):
+    """Check if environment includes continous actions."""
+    return group_spec.action_spec.continuous_size > 0
+
+
+def action_is_discrete(group_spec):
+    """Check if environment includes discrete actions."""
+    return group_spec.action_spec.discrete_size > 0
