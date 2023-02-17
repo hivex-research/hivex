@@ -6,9 +6,9 @@
 #    pip-compile-multi
 #
 -r base.txt
-dm-env==1.5
+dm-env==1.6
     # via -r requirements\dm_env.in
-dm-tree==0.1.7
+dm-tree==0.1.8
     # via dm-env
 
 # The following packages are considered to be unsafe in a requirements file:
