@@ -6,8 +6,8 @@ Library: lib_burst_generated
 --dump=Function
 --float-precision=Standard
 --disable-warnings=BC1370
---compilation-defines=UNITY_2021_2_10
---compilation-defines=UNITY_2021_2
+--compilation-defines=UNITY_2021_3_5
+--compilation-defines=UNITY_2021_3
 --compilation-defines=UNITY_2021
 --compilation-defines=UNITY_5_3_OR_NEWER
 --compilation-defines=UNITY_5_4_OR_NEWER
@@ -30,12 +30,14 @@ Library: lib_burst_generated
 --compilation-defines=UNITY_2020_3_OR_NEWER
 --compilation-defines=UNITY_2021_1_OR_NEWER
 --compilation-defines=UNITY_2021_2_OR_NEWER
+--compilation-defines=UNITY_2021_3_OR_NEWER
 --compilation-defines=PLATFORM_ARCH_64
 --compilation-defines=UNITY_64
 --compilation-defines=USE_SEARCH_ENGINE_API
 --compilation-defines=USE_SEARCH_TABLE
 --compilation-defines=USE_SEARCH_MODULE
 --compilation-defines=USE_PROPERTY_DATABASE
+--compilation-defines=USE_SEARCH_EXTENSION_API
 --compilation-defines=SCENE_TEMPLATE_MODULE
 --compilation-defines=ENABLE_AUDIO
 --compilation-defines=ENABLE_CACHING
@@ -119,15 +121,27 @@ Library: lib_burst_generated
 --generate-link-xml=Temp\burst.link.xml
 --output=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Plugins\lib_burst_generated
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.dll
---root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Telemetry.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\UnityEngine.UI.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Mathematics.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.ONNX.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Timeline.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Assembly-CSharp.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.TextMeshPro.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Burst.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.CommunicatorObjects.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Configuration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Networking.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Analytics.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Scheduler.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Registration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Device.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Threading.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.BurstBLAS.dll
 --assembly-folder=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\
 --pdb-search-paths=Temp/ManagedSymbols/
@@ -280,8 +294,8 @@ Library: lib_burst_generated
 --dump=Function
 --float-precision=Standard
 --disable-warnings=BC1370
---compilation-defines=UNITY_2021_2_10
---compilation-defines=UNITY_2021_2
+--compilation-defines=UNITY_2021_3_5
+--compilation-defines=UNITY_2021_3
 --compilation-defines=UNITY_2021
 --compilation-defines=UNITY_5_3_OR_NEWER
 --compilation-defines=UNITY_5_4_OR_NEWER
@@ -304,12 +318,14 @@ Library: lib_burst_generated
 --compilation-defines=UNITY_2020_3_OR_NEWER
 --compilation-defines=UNITY_2021_1_OR_NEWER
 --compilation-defines=UNITY_2021_2_OR_NEWER
+--compilation-defines=UNITY_2021_3_OR_NEWER
 --compilation-defines=PLATFORM_ARCH_64
 --compilation-defines=UNITY_64
 --compilation-defines=USE_SEARCH_ENGINE_API
 --compilation-defines=USE_SEARCH_TABLE
 --compilation-defines=USE_SEARCH_MODULE
 --compilation-defines=USE_PROPERTY_DATABASE
+--compilation-defines=USE_SEARCH_EXTENSION_API
 --compilation-defines=SCENE_TEMPLATE_MODULE
 --compilation-defines=ENABLE_AUDIO
 --compilation-defines=ENABLE_CACHING
@@ -393,15 +409,27 @@ Library: lib_burst_generated
 --generate-link-xml=Temp\burst.link.xml
 --output=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Plugins\lib_burst_generated
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.dll
---root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Telemetry.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\UnityEngine.UI.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Mathematics.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.ONNX.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Timeline.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Assembly-CSharp.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.TextMeshPro.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Burst.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.CommunicatorObjects.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Configuration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Networking.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Analytics.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Scheduler.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Registration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Device.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Threading.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.BurstBLAS.dll
 --assembly-folder=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\
 --pdb-search-paths=Temp/ManagedSymbols/
@@ -452,7 +480,6 @@ Library: lib_burst_generated
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+RoundJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+RoundJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--38ba2ce2fc9d65b8973e01de393376b3
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+ReciprocalJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+ReciprocalJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--096a7419c4bd4502512be5a65dda5fd9
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+ExpJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+ExpJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--b81e56abb2908d4e81ab81b03a843fc6
---method=Unity.Burst.Intrinsics.X86, Unity.Burst, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::DoGetCSRTrampoline()--89425a97f3f500fa810ad03f0c382542
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+LogJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+LogJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--be374eb6d9d9c160c4314a0f7ee795e8
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+SqrtJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+SqrtJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--a516ec3e299d091d164b9c239d7e7fd0
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+AcosJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+AcosJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--f08556a5aadb16369fc29b10ab9ef5a7
@@ -500,6 +527,7 @@ Library: lib_burst_generated
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+BroadcastDivJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+BroadcastDivJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--3307fb8ba4b01180c5dac4b285e573bf
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+ScalarBroadcastMinJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+ScalarBroadcastMinJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--9682f34f69d5a8a98b130653a85471ba
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+BroadcastMinJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+BroadcastMinJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--41767210188fcfe80a19ee9d2d80b34e
+--method=Unity.Burst.Intrinsics.X86, Unity.Burst, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::DoGetCSRTrampoline()--89425a97f3f500fa810ad03f0c382542
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+ScalarBroadcastMaxJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+ScalarBroadcastMaxJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--5195d265d8c664ea532c8cade0aefbaf
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+BroadcastMaxJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+BroadcastMaxJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--939438f98ccaca95c51648cce110f1d3
 --method=Unity.Jobs.IJobParallelForExtensions+ParallelForJobStruct`1[[Unity.Barracuda.BurstCPUOps+ScalarBroadcastPowJob_Full_Half, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(Unity.Barracuda.BurstCPUOps+ScalarBroadcastPowJob_Full_Half&, Unity.Barracuda, Version=2.3.1.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--e9630dcd4772d355c929ebb9239db6b5
@@ -555,8 +583,8 @@ Library: lib_burst_generated
 --float-precision=Low
 --float-mode=Fast
 --disable-warnings=BC1370
---compilation-defines=UNITY_2021_2_10
---compilation-defines=UNITY_2021_2
+--compilation-defines=UNITY_2021_3_5
+--compilation-defines=UNITY_2021_3
 --compilation-defines=UNITY_2021
 --compilation-defines=UNITY_5_3_OR_NEWER
 --compilation-defines=UNITY_5_4_OR_NEWER
@@ -579,12 +607,14 @@ Library: lib_burst_generated
 --compilation-defines=UNITY_2020_3_OR_NEWER
 --compilation-defines=UNITY_2021_1_OR_NEWER
 --compilation-defines=UNITY_2021_2_OR_NEWER
+--compilation-defines=UNITY_2021_3_OR_NEWER
 --compilation-defines=PLATFORM_ARCH_64
 --compilation-defines=UNITY_64
 --compilation-defines=USE_SEARCH_ENGINE_API
 --compilation-defines=USE_SEARCH_TABLE
 --compilation-defines=USE_SEARCH_MODULE
 --compilation-defines=USE_PROPERTY_DATABASE
+--compilation-defines=USE_SEARCH_EXTENSION_API
 --compilation-defines=SCENE_TEMPLATE_MODULE
 --compilation-defines=ENABLE_AUDIO
 --compilation-defines=ENABLE_CACHING
@@ -668,15 +698,27 @@ Library: lib_burst_generated
 --generate-link-xml=Temp\burst.link.xml
 --output=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Plugins\lib_burst_generated
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.dll
---root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Telemetry.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\UnityEngine.UI.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Mathematics.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.ONNX.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Timeline.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Assembly-CSharp.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.TextMeshPro.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Burst.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.CommunicatorObjects.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Configuration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Networking.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Analytics.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Scheduler.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Registration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Device.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Threading.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.BurstBLAS.dll
 --assembly-folder=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\
 --pdb-search-paths=Temp/ManagedSymbols/
@@ -720,8 +762,8 @@ Library: lib_burst_generated
 --float-precision=Low
 --float-mode=Fast
 --disable-warnings=BC1370
---compilation-defines=UNITY_2021_2_10
---compilation-defines=UNITY_2021_2
+--compilation-defines=UNITY_2021_3_5
+--compilation-defines=UNITY_2021_3
 --compilation-defines=UNITY_2021
 --compilation-defines=UNITY_5_3_OR_NEWER
 --compilation-defines=UNITY_5_4_OR_NEWER
@@ -744,12 +786,14 @@ Library: lib_burst_generated
 --compilation-defines=UNITY_2020_3_OR_NEWER
 --compilation-defines=UNITY_2021_1_OR_NEWER
 --compilation-defines=UNITY_2021_2_OR_NEWER
+--compilation-defines=UNITY_2021_3_OR_NEWER
 --compilation-defines=PLATFORM_ARCH_64
 --compilation-defines=UNITY_64
 --compilation-defines=USE_SEARCH_ENGINE_API
 --compilation-defines=USE_SEARCH_TABLE
 --compilation-defines=USE_SEARCH_MODULE
 --compilation-defines=USE_PROPERTY_DATABASE
+--compilation-defines=USE_SEARCH_EXTENSION_API
 --compilation-defines=SCENE_TEMPLATE_MODULE
 --compilation-defines=ENABLE_AUDIO
 --compilation-defines=ENABLE_CACHING
@@ -833,15 +877,27 @@ Library: lib_burst_generated
 --generate-link-xml=Temp\burst.link.xml
 --output=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Plugins\lib_burst_generated
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.dll
---root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Telemetry.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\UnityEngine.UI.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Mathematics.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.ONNX.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Timeline.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Assembly-CSharp.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.TextMeshPro.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.Internal.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Burst.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.ML-Agents.CommunicatorObjects.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Configuration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Environments.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Networking.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Analytics.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Scheduler.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Registration.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Device.dll
+--root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Services.Core.Threading.dll
 --root-assembly=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\Unity.Barracuda.BurstBLAS.dll
 --assembly-folder=D:\dev\hivex_project\unity_projects\Hivex-Test-Env-Rolling-Ball\Temp\StagingArea\Data\Managed\
 --pdb-search-paths=Temp/ManagedSymbols/

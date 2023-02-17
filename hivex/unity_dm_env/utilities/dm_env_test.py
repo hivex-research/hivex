@@ -32,7 +32,7 @@ unity_env = UnityEnvironment(
 
 class HivexTest(test_utils.EnvironmentTestMixin, absltest.TestCase):
     def make_object_under_test(self):
-        return HivexDmEnvWrapper(env=unity_env)
+        return HivexDmEnvWrapper(unity_env=unity_env)
 
 
 def check_unity_dm_environment():

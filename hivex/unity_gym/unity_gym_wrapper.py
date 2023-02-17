@@ -24,7 +24,12 @@ from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
 from mlagents_envs import logging_util
 
-from hivex.utils.wrapper_utils import UnityEnvironment
+from hivex.utils.wrapper_utils import (
+    UnityEnvironment,
+    get_vis_obs_list,
+    get_vector_obs,
+    update_observations,
+)
 
 
 logger = logging_util.get_logger(__name__)
@@ -121,6 +126,10 @@ class HivexGymWrapper(Env):
             # vector observation
             self._observation_space[agent][1] = vector_obs
 
+        # dynamic agent fields
+        self.multi_agent_observations = [None] * self.n_agents
+        self.multi_agent_rewards = np.zeros(self.n_agents, dtype=np.float32)
+
     def reset(self) -> Union[List[np.ndarray], np.ndarray]:
         """Resets the state of the environment and returns an initial observation.
 
@@ -169,15 +178,21 @@ class HivexGymWrapper(Env):
         # Step environment with new action(s)
         self.env.step()
         # Return new state(s)
-        decision_step, terminal_step = self.env.get_steps(self.name)
+        decision_steps, terminal_steps = self.env.get_steps(self.name)
+
+        self.multi_agent_rewards = np.zeros(self.n_agents, dtype=np.float32)
 
         # Check for termination.
-        if len(terminal_step) != 0:
+        if len(terminal_steps) > 0:
             # The agent is done
             self.game_over = True
-            return self.single_step(terminal_step)
-        else:
-            return self.single_step(decision_step)
+            for index, reward in enumerate(terminal_steps.reward):
+                self.multi_agent_rewards[terminal_steps.agent_id[index]] = reward
+            return self.single_step(terminal_steps)
+        if len(decision_steps) > 0:
+            for index, reward in enumerate(decision_steps.reward):
+                self.multi_agent_rewards[decision_steps.agent_id[index]] = reward
+            return self.single_step(decision_steps)
 
     def single_step(self, info: Union[DecisionSteps, TerminalSteps]) -> GymStepResult:
         """Performs a single step.
@@ -196,22 +211,32 @@ class HivexGymWrapper(Env):
         """
 
         # check if environment is done
-        done = isinstance(info, TerminalSteps)
+        dones = [False] * self.n_agents
+        if isinstance(info, TerminalSteps):
+            for agent in info:
+                dones[agent] = True
 
-        observations = np.ndarray(shape=(0, 2), dtype=object)
+        decision_steps, terminal_steps = self.env.get_steps(behavior_name=self.name)
 
-        if not done:
-            observations = np.ndarray(shape=(self.n_agents, 2), dtype=object)
+        if len(decision_steps) > 0:
+            update_observations(
+                info=decision_steps,
+                multi_agent_observations=self.multi_agent_observations,
+                n_agents=self.n_agents,
+            )
+        if len(terminal_steps) > 0:
+            update_observations(
+                info=terminal_steps,
+                multi_agent_observations=self.multi_agent_observations,
+                n_agents=self.n_agents,
+            )
 
-            visual_obs = self.get_vis_obs_list(info)
-            vector_obs = self.get_vector_obs(info)
-            for agent in range(self.n_agents):
-                # visual observation
-                observations[agent][0] = [obs[agent] for obs in visual_obs]
-                # vector observation
-                observations[agent][1] = [obs[agent] for obs in vector_obs]
-
-        return (observations, info.reward, done, {"step": info})
+        return (
+            self.multi_agent_observations,
+            self.multi_agent_rewards,
+            dones,
+            {"step": info},
+        )
 
     def preprocess_single_vis_obs(self, single_visual_obs: np.ndarray) -> np.ndarray:
         """Preprocess single visual observation.
