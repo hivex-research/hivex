@@ -9,7 +9,7 @@ dependencies:
     - typer
     - tqdm
     - pathlib
-    - torch 1.7.1 #==1.12.1 #1.7.1
+    - torch==1.7.1 #==1.12.1 #1.7.1
     - mlagents==0.28.0
     - gym==0.21.0
     - click==8.0.4
