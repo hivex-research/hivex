@@ -170,4 +170,6 @@ cython_debug/
 
 example_pdoc_html_creation.txt
 
+debug_sandbox.py
+
 # /requirements
