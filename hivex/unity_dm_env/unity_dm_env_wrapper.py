@@ -26,13 +26,12 @@ from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
 from hivex.utils.wrapper_utils import (
     UnityEnvironment,
-    get_vis_obs_list,
-    get_vector_obs,
     action_is_continuous,
     action_is_discrete,
     get_vis_obs_count,
     get_vec_obs_size,
     get_vis_obs_shape,
+    update_observations,
 )
 
 from typing import Dict, Union
@@ -284,14 +283,14 @@ class HivexDmEnvWrapper(dm_env.Environment):
         if len(terminal_steps) != 0:
             # The agent is done
             self.reset_next_step = True
-            for i, agent_id in enumerate(terminal_steps.agent_id):
-                rewards[agent_id] = terminal_steps.reward[i]
+            for index, reward in enumerate(terminal_steps.reward):
+                rewards[terminal_steps.agent_id[index]] = reward
 
             return dm_env.termination(reward=rewards, observation=self.observation())
         else:
             rewards = decision_steps.reward
-            for i, agent_id in enumerate(decision_steps.agent_id):
-                rewards[agent_id] = decision_steps.reward[i]
+            for index, reward in enumerate(decision_steps.reward):
+                rewards[decision_steps.agent_id[index]] = reward
 
             return dm_env.transition(reward=rewards, observation=self.observation())
 
@@ -321,34 +320,6 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
         return self._action_space
 
-    def _update_observations(self, info: Union[DecisionSteps, TerminalSteps]):
-        agents_to_be_updated = info.agent_id
-        observations = self._construct_observations(info=info)
-
-        for agent in agents_to_be_updated:
-            self.multi_agent_observations[agent] = observations[agent]
-
-    def _construct_observations(self, info):
-        agents_to_be_updated = info.agent_id
-
-        observations = [None] * self.n_agents
-
-        visual_obs = get_vis_obs_list(step_result=info)
-        vector_obs = get_vector_obs(step_result=info)
-
-        for agent in agents_to_be_updated:
-            # visual observation
-            if len(visual_obs) > 0:
-                vis_obs = [obs[agent] for obs in visual_obs]
-            else:
-                vis_obs = []
-            # vector observation
-            if len(vector_obs) > 0:
-                vec_obs = vector_obs[agent]
-            observations[agent] = [vis_obs, vec_obs]
-
-        return observations
-
     def observation(self) -> np.array:
         """Returns the observation of the current state of the environment.
 
@@ -360,9 +331,17 @@ class HivexDmEnvWrapper(dm_env.Environment):
         decision_step, terminal_step = self.env.get_steps(behavior_name=self.name)
 
         if len(decision_step) > 0:
-            self._update_observations(info=decision_step)
+            update_observations(
+                info=decision_step,
+                multi_agent_observations=self.multi_agent_observations,
+                n_agents=self.n_agents,
+            )
         if len(terminal_step) > 0:
-            self._update_observations(info=terminal_step)
+            update_observations(
+                info=terminal_step,
+                multi_agent_observations=self.multi_agent_observations,
+                n_agents=self.n_agents,
+            )
 
         return self.multi_agent_observations
 

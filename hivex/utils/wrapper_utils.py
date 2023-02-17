@@ -160,3 +160,35 @@ def action_is_continuous(group_spec):
 def action_is_discrete(group_spec):
     """Check if environment includes discrete actions."""
     return group_spec.action_spec.discrete_size > 0
+
+
+def update_observations(
+    info: Union[DecisionSteps, TerminalSteps], multi_agent_observations, n_agents
+):
+    agents_to_be_updated = info.agent_id
+    observations = construct_observations(info=info, n_agents=n_agents)
+
+    for agent in agents_to_be_updated:
+        multi_agent_observations[agent] = observations[agent]
+
+
+def construct_observations(info, n_agents):
+    agents_to_be_updated = info.agent_id
+
+    observations = [None] * n_agents
+
+    visual_obs = get_vis_obs_list(step_result=info)
+    vector_obs = get_vector_obs(step_result=info)
+
+    for index, agent_id in enumerate(agents_to_be_updated):
+        # visual observation
+        if len(visual_obs) > 0:
+            vis_obs = [obs[index] for obs in visual_obs]
+        else:
+            vis_obs = []
+        # vector observation
+        if len(vector_obs) > 0:
+            vec_obs = vector_obs[index]
+        observations[agent_id] = [vis_obs, vec_obs]
+
+    return observations
