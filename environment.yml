@@ -1,30 +1,18 @@
 name: hivex
+
 channels:
   - anaconda-fusion
   - default
+
 dependencies:
   - python=3.9
   - pip
   - numpy
-  - pip:
-    - pip-tools
-    - typer
-    - tqdm
-    - pathlib
-    #- torch==1.7.1 #==1.12.1 #1.7.1
-    #- torch <1.9.0, >=1.8.0
-    - torch==1.17.1
-    - mlagents==0.30.0
-    - gym==0.21.0
-    - click==8.0.4
-    - black
-    - pip-compile-multi
-    - twine
-    - pdoc3
-    - pytest
-    - click==8.0.4
-    - dm-env
-    - pettingzoo==1.18.1
-    - ray
-    - stable-baselines3==1.5.0
-  
+  - torch==1.7.1+cu110
+  - mlagents==0.30.0
+  - pytest
+  - gym==0.21.0
+  - dm-env
+  - pettingzoo==1.18.1
+  - ray
+  - stable-baselines3==1.5.0
