@@ -11,8 +11,8 @@ dependencies:
     - pathlib
     #- torch==1.7.1 #==1.12.1 #1.7.1
     #- torch <1.9.0, >=1.8.0
-    - torch==1.13.1
-    - mlagents==0.28.0
+    - torch==1.17.1
+    - mlagents==0.30.0
     - gym==0.21.0
     - click==8.0.4
     - black
@@ -25,4 +25,3 @@ dependencies:
     - pettingzoo==1.18.1
     - ray
     - stable-baselines3==1.5.0
-    #- protobuf==3.20.*
