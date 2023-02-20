@@ -6,14 +6,14 @@ channels:
 
 dependencies:
   - python=3.9
-  - pip
   - numpy
+  - pip
   - pip:
     - torch~=1.7.1
     - mlagents==0.30.0
     - pytest
     - gym==0.21.0
-    - dm-env
     - pettingzoo==1.18.1
     - ray
     - stable-baselines3==1.5.0
+  - dm-env
