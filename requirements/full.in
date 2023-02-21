@@ -1,4 +1,5 @@
 -r base.in
+-r dev.in
 -r dm_env.in
 -r pettingzoo.in
 -r rllib.in
