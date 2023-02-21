@@ -3,21 +3,26 @@ name: Testing Hivex
 on: [push]
 
 jobs:
-
   build-linux:
-      runs-on: ubuntu-latest
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.9]
 
-      steps:
-      - uses: actions/checkout@v3.1.0
-      - name: Set up Python 3.9
-        uses: actions/setup-python@v4.3.0
-        with:
-          python-version: 3.9
-      - name: Install dependencies
-        run: |
-          sudo apt-get install libgcc-9-dev
-          python -m pip install --upgrade pip
-          pip install -r requirements/full.txt
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    - name: Set up Python 3.9
+      uses: actions/setup-python@v2
+      with:
+        python-version: 3.9
+
+    - name: Install dependencies
+      run: pip install -r requirements/full.txt
+
+    - name: Test with pytest
+      run: pytest tests/test_hivex.py
 
 #          pip install -e .
 
