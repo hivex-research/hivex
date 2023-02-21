@@ -1,2 +1,2 @@
 -r base.in
-pettingzoo==1.18.1
+pettingzoo #==1.18.1

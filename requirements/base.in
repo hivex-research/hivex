@@ -4,6 +4,7 @@ pathlib
 pip
 pip-tools
 torch #==1.7.1+cu110 #torch<1.9.0,>=1.8.0
-mlagents==0.28.0
+mlagents
 gym==0.21.0
 click==8.0.4
+numpy==1.21.2
