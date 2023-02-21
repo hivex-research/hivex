@@ -1,24 +1,31 @@
-name: Testing hivex
+name: Test hivex on Linux
 
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  build-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.9]
 
     steps:
-    - uses: actions/checkout@v3
-    - name: Set up Python 3.9
-      uses: actions/setup-python@v4
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    - name: Set up Conda environment
+      uses: conda-incubator/setup-miniconda@v2
       with:
-        python-version: 3.9
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements/full.txt
+        environment-file: environment.yml
+
+    - name: Activate Conda environment
+      run: conda activate hivex
+
     - name: Test with pytest
-      run: |
-        pytest tests/test_hivex.py
+      run: pytest tests/test_hivex.py

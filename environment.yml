@@ -8,12 +8,19 @@ dependencies:
   - python=3.9
   - numpy
   - pip
-  - pip:
-    - torch~=1.7.1
-    - mlagents==0.30.0
-    - pytest
-    - gym==0.21.0
-    - pettingzoo==1.18.1
-    - ray
-    - stable-baselines3==1.5.0
+  - torch~=1.7.1
+  - mlagents==0.30.0
+  - pytest
+  - gym==0.21.0
+  - pettingzoo==1.18.1
+  - ray
+  - stable-baselines3==1.5.0
   - dm-env
+
+# Windows-specific dependencies
+win:
+  - pywin32
+
+# Linux-specific dependencies
+linux:
+  - libgcc
