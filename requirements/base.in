@@ -8,3 +8,4 @@ mlagents
 gym==0.21.0
 click==8.0.4
 numpy==1.21.2
+protobuf==3.20.3
