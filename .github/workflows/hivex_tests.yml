@@ -1,6 +1,12 @@
-name: Testing Hivex
+name: Test hivex on Linux
 
-on: [push]
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   build-linux:
@@ -19,18 +25,7 @@ jobs:
         python-version: 3.9
 
     - name: Install dependencies
-      run: pip install -r requirements/full.txt
+      run: pip install --no-deps -r requirements/full.txt
 
     - name: Test with pytest
       run: pytest tests/test_hivex.py
-
-#          pip install -e .
-
-# how can i add Linux-specific dependencies libgcc to the hivex_tedts.yml file?
-# i tried adding the following to the linux section:
-# - name: Install dependencies
-#   run: |
-#     sudo apt-get install libgcc-9-dev
-
-
-# sudo apt-get install libgcc-9-dev
