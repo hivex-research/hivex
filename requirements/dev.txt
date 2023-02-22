@@ -51,7 +51,7 @@ mako==1.2.4
     # via pdoc3
 markdown==3.4.1
     # via pdoc3
-markdown-it-py==2.1.0
+markdown-it-py==2.2.0
     # via rich
 markupsafe==2.1.2
     # via mako

@@ -9,3 +9,6 @@ gym==0.21.0
 click==8.0.4
 numpy==1.21.2
 protobuf==3.20.3
+
+pypiwin32==223; platform_system=='Windows'
+pywin32==305; platform_system=='Windows'
