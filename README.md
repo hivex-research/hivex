@@ -21,7 +21,7 @@ The motivation of the hivex suite is to provide advanced  reinforcement learning
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/11/thumbnail_1602_803_v5.jpg" height="auto" width="150" style="border-radius:10px" alt="Reforestation"></a>|Drone based<br>Reforestation|Autonomous Nature Preservation|[Link](https://arxiv.org/abs/2211.15414)<br>(Neurips'22)|<code>"Reforestation"</code>|
 <br>
 
-## Pytest status using conda on windows and linux
+## Pytest Status on Windows and Linux
 
 ![testing hivex](https://github.com/philippds/hivex/actions/workflows/hivex_tests.yml/badge.svg)
 
@@ -36,7 +36,7 @@ pip install hivex
 Installation extra requirement parameters:
 
 ```shell
-pip install hivex[stable_baselines3, pettingzoo, dm_env, rllib, dev, full]
+pip install hivex[stable_baselines3, pettingzoo, dm_env, rllib, dev]
 ```
 
 ### Manual install using conda virtual environment
@@ -47,7 +47,7 @@ as follows:
 1. Create and activate a virtual environment, e.g.:
 
     ```shell
-    conda create -n hivex python=3.8
+    conda create -n hivex python=3.9
     conda activate hivex
     ```
 
@@ -55,12 +55,12 @@ as follows:
     ```shell
     git clone -b main https://github.com/philippds/hivex
     cd hivex
-    pip install .
+    pip install -e .
     ```
 
 3. Test the `hivex` installation using `pytest`:
     ```shell
-    pip install pytest
+    pip install -e .[dev]
     pytest tests/test_hivex.py
     ```
 
@@ -153,17 +153,12 @@ python examples/pettingzoo_parallel_env_train/parallel_env_random_actions.py
 Full documentation is available
 [here](hivex/docs/html/wrappers/index.html)
 
-## TODO
-
-Add `Stable-Baselines3` training example for `gym`<br>
-Add `RLLib` training example for `pettingzoo`
-
 ## Citing HiveX
 
 If you use hivex in your work, please cite:
 
 ```bibtex
-@inproceedings{siedler2022hivex,
+@inproceedings{siedler2023hivex,
     title={HIVEX - High Impact Multi-Agent Environments},
     author={Philipp D. Siedler},
     year={2022},
