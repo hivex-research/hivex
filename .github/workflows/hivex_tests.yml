@@ -38,8 +38,8 @@ jobs:
         pip install -r requirements/full.txt
     - name: Set permissions
       run: |
-        chmod -R 755 environments/test/hivex_test_env_rolling_ball_headless_linux/ML-Rolling-Ball_Unity.x86_64
-        chmod -R 755 environments/test/hivex_test_env_rolling_ball_headless_linux/UnityPlayer.so
+        chmod -R 755 tests/environment/hivex_test_env_rolling_ball_headless_linux/ML-Rolling-Ball_Unity.x86_64
+        chmod -R 755 tests/environment/hivex_test_env_rolling_ball_headless_linux/UnityPlayer.so
     - name: Test with pytest
       run: |
         pytest tests/test_hivex.py

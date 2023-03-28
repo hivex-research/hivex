@@ -33,7 +33,7 @@ from torch import nn
 
 
 ENV_PATH = (
-    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+    "./tests/environment/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
 )
 
 
