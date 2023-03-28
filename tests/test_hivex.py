@@ -25,10 +25,10 @@ ENV_PATH = ""
 
 if platform == "linux" or platform == "linux2":
     # Linux
-    ENV_PATH = "test_environments/hivex_test_env_rolling_ball_headless_linux/ML-Rolling-Ball_Unity.x86_64"
+    ENV_PATH = "./tests/test_environment/hivex_test_env_rolling_ball_headless_linux/ML-Rolling-Ball_Unity.x86_64"
 elif platform == "win32":
     # Windows
-    ENV_PATH = "test_environments/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
+    ENV_PATH = "./tests/test_environment/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 
 # 0 - RollerAgent w/ continous and discrete actions, vector observations, multi-agent
 # 1 - RollerAgent w/ continous actions, vector observations, multi-agent

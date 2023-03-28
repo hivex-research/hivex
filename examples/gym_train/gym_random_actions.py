@@ -17,7 +17,7 @@
 from hivex.unity_gym.unity_gym_wrapper import HivexGymWrapper
 from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
 
-ENV_PATH = "./tests/test_environments/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
+ENV_PATH = "./tests/test_environment/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 
 
 def train():

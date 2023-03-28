@@ -21,7 +21,7 @@ from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
 from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
 
 ENV_PATH = (
-    "./tests/test_environments/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+    "./tests/test_environment/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
 )
 
 
