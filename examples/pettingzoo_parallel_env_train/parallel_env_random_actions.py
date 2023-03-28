@@ -21,7 +21,7 @@ from hivex.unity_pettingzoo.unity_parallel_env_wrapper import (
 )
 
 ENV_PATH = (
-    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+    "./tests/test_environments/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
 )
 
 

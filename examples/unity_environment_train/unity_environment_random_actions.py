@@ -20,12 +20,9 @@ from hivex.utils.wrapper_utils import (
     check_unity_environment,
 )
 
-# ENV_PATH = "./environments/WindFarm/hivex_WindFarm_x86_64/Wind-Farm-Agents_Unity.exe"
-# ENV_PATH = "./environments/test/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 ENV_PATH = (
-    "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
+    "./tests/test_environments/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
 )
-
 
 def train():
     channel = EnvironmentParametersChannel()
