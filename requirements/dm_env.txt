@@ -7,9 +7,13 @@
 #
 -r base.txt
 dm-env==1.6
-    # via -r requirements\dm_env.in
+    # via
+    #   -c requirements\full.txt
+    #   -r requirements\dm_env.in
 dm-tree==0.1.8
-    # via dm-env
+    # via
+    #   -c requirements\full.txt
+    #   dm-env
 
 # The following packages are considered to be unsafe in a requirements file:
 # pip
