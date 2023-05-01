@@ -19,6 +19,10 @@ frozenlist==1.3.3
     #   -c requirements\full.txt
     #   aiosignal
     #   ray
+importlib-resources==5.12.0
+    # via
+    #   -c requirements\full.txt
+    #   jsonschema
 jsonschema==4.17.3
     # via
     #   -c requirements\full.txt
@@ -27,6 +31,10 @@ msgpack==1.0.5
     # via
     #   -c requirements\full.txt
     #   ray
+pkgutil-resolve-name==1.3.10
+    # via
+    #   -c requirements\full.txt
+    #   jsonschema
 platformdirs==3.5.0
     # via
     #   -c requirements\full.txt
