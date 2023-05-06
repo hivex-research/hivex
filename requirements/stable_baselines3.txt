@@ -57,5 +57,3 @@ tzdata==2023.3
     #   pandas
 
 # The following packages are considered to be unsafe in a requirements file:
-# pip
-# setuptools

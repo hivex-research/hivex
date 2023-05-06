@@ -56,13 +56,6 @@ importlib-metadata==6.6.0
     #   keyring
     #   markdown
     #   twine
-<<<<<<< Updated upstream
-importlib-resources==5.12.0
-    # via
-    #   -c requirements\full.txt
-    #   keyring
-=======
->>>>>>> Stashed changes
 iniconfig==2.0.0
     # via
     #   -c requirements\full.txt
@@ -117,11 +110,7 @@ pdoc3==0.10.0
     # via
     #   -c requirements\full.txt
     #   -r requirements\dev.in
-<<<<<<< Updated upstream
-pip-compile-multi==2.6.2
-=======
 pip-compile-multi==2.6.3
->>>>>>> Stashed changes
     # via
     #   -c requirements\full.txt
     #   -r requirements\dev.in
@@ -162,11 +151,7 @@ readme-renderer==37.3
     # via
     #   -c requirements\full.txt
     #   twine
-<<<<<<< Updated upstream
-requests==2.29.0
-=======
 requests==2.30.0
->>>>>>> Stashed changes
     # via
     #   -c requirements\full.txt
     #   requests-toolbelt
@@ -205,12 +190,7 @@ typing-extensions==4.5.0
     # via
     #   -c requirements\full.txt
     #   black
-<<<<<<< Updated upstream
-    #   rich
-urllib3==1.26.15
-=======
 urllib3==2.0.2
->>>>>>> Stashed changes
     # via
     #   -c requirements\full.txt
     #   requests
@@ -229,5 +209,11 @@ zipp==3.15.0
     #   importlib-metadata
 
 # The following packages are considered to be unsafe in a requirements file:
-# pip
-# setuptools
+pip==23.1.2
+    # via
+    #   -c requirements\full.txt
+    #   pip-tools
+setuptools==65.5.0
+    # via
+    #   -c requirements\full.txt
+    #   pip-tools

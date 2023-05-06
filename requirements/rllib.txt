@@ -19,13 +19,6 @@ frozenlist==1.3.3
     #   -c requirements\full.txt
     #   aiosignal
     #   ray
-<<<<<<< Updated upstream
-importlib-resources==5.12.0
-    # via
-    #   -c requirements\full.txt
-    #   jsonschema
-=======
->>>>>>> Stashed changes
 jsonschema==4.17.3
     # via
     #   -c requirements\full.txt
@@ -34,13 +27,6 @@ msgpack==1.0.5
     # via
     #   -c requirements\full.txt
     #   ray
-<<<<<<< Updated upstream
-pkgutil-resolve-name==1.3.10
-    # via
-    #   -c requirements\full.txt
-    #   jsonschema
-=======
->>>>>>> Stashed changes
 platformdirs==3.5.0
     # via
     #   -c requirements\full.txt
@@ -59,5 +45,3 @@ virtualenv==20.21.0
     #   ray
 
 # The following packages are considered to be unsafe in a requirements file:
-# pip
-# setuptools
