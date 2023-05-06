@@ -1,3 +1,4 @@
+-r temp.in
 -r base.in
 -r dev.in
 -r dm_env.in
