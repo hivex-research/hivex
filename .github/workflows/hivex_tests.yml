@@ -18,7 +18,6 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install setuptools==65.5.0
         pip install -r requirements/full.txt
     - name: Test with pytest
       run: |
@@ -36,7 +35,6 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install setuptools==65.5.0
         pip install -r requirements/full.txt
     - name: Set permissions
       run: |

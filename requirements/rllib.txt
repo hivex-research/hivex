@@ -45,3 +45,5 @@ virtualenv==20.21.0
     #   ray
 
 # The following packages are considered to be unsafe in a requirements file:
+# pip
+# setuptools
