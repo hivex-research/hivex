@@ -37,8 +37,15 @@ pip install hivex
 Installation extra requirement parameters:
 
 ```shell
-pip install hivex[stable_baselines3, pettingzoo, dm_env, rllib, dev]
+pip install hivex[stable_baselines3,pettingzoo,dm_env,rllib,dev]
 ```
+
+Local editable extra requirements parameters:
+
+```shell
+pip install -e .[stable_baselines3,pettingzoo,dm_env,rllib,dev]
+```
+
 
 ### Manual install using conda virtual environment
 
