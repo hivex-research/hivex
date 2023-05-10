@@ -3,8 +3,8 @@ tqdm
 pathlib
 pip
 pip-tools
-torch #<1.9.0,>=1.8.0 #==1.7.1+cu110 #torch
-mlagents
+torch<=1.11.0,>=1.8.0 #<1.9.0,>=1.8.0 #torch<=1.11.0 and >=1.8.0
+mlagents #==0.29.0
 gym #==0.21.0
 click==8.0.4
 numpy==1.21.2
