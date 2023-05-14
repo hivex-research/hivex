@@ -29,7 +29,7 @@ matplotlib==3.7.1
     # via
     #   -c requirements\_all.txt
     #   seaborn
-numpy==1.24.3
+numpy==1.21.2
     # via
     #   -c requirements\_all.txt
     #   contourpy

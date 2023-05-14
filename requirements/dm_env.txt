@@ -17,7 +17,7 @@ dm-tree==0.1.8
     # via
     #   -c requirements\_all.txt
     #   dm-env
-numpy==1.24.3
+numpy==1.21.2
     # via
     #   -c requirements\_all.txt
     #   dm-env
