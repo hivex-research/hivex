@@ -5,6 +5,7 @@ pip
 pip-tools
 torch
 mlagents
+numpy<2.0,>=1.13.3
 gym
 grpcio==1.51.3
 
