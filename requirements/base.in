@@ -3,7 +3,7 @@ tqdm
 pathlib
 pip
 pip-tools
-torch
+torch<=1.11.0,>=1.8.0
 mlagents
 numpy==1.21.2
 gym
