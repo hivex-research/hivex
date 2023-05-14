@@ -1,2 +1,1 @@
--r base.in
-pettingzoo
+pettingzoo==1.15.0
