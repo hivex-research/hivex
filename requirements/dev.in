@@ -1,6 +1,5 @@
 black
 pip-compile-multi
 twine
+urllib3==1.26.15
 pdoc3
-pytest
-click==8.0.4

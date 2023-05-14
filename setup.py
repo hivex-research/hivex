@@ -5,24 +5,29 @@ from setuptools import setup, find_packages
 
 reqs_dir = Path("./requirements")
 
-requirements_base = (reqs_dir / "base.txt").read_text().splitlines()
-requirements_stable_baselines3 = (
-    (reqs_dir / "stable_baselines3.txt").read_text().splitlines()
-)
-requirements_pettingzoo = (reqs_dir / "pettingzoo.txt").read_text().splitlines()
-requirements_dm_env = (reqs_dir / "dm_env.txt").read_text().splitlines()
-requirements_dev = (reqs_dir / "dev.txt").read_text().splitlines()
-requirements_rllib = (reqs_dir / "rllib.txt").read_text().splitlines()
-<<<<<<< Updated upstream
-requirements_test = (reqs_dir / "test.txt").read_text().splitlines()
-=======
->>>>>>> Stashed changes
-requirements_full = (reqs_dir / "full.txt").read_text().splitlines()
+
+def read_requirements(filename: str):
+    requirements_file = reqs_dir / filename
+    if requirements_file.is_file():
+        return requirements_file.read_text().splitlines()
+    else:
+        return []
+
+
+requirements_base = read_requirements("base.txt")
+requirements_stable_baselines3 = read_requirements("stable_baselines3.txt")
+requirements_pettingzoo = read_requirements("pettingzoo.txt")
+requirements_dm_env = read_requirements("dm_env.txt")
+requirements_dev = read_requirements("dev.txt")
+requirements_rllib = read_requirements("rllib.txt")
+requirements_eval = read_requirements("eval.txt")
+
 
 def check_requirements_list(req_list):
     for req in req_list:
         if isinstance(req, str) == False:
             print(f"we have a problem with req: {req}")
+
 
 def get_version():
     spec = util.spec_from_file_location("_metadata", "hivex/_metadata.py")
@@ -59,22 +64,16 @@ setup(
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
     ],
     keywords="multi-agent reinforcement-learning python machine-learning",
-    #packages=find_packages(exclude=["examples"]),
     package_dir={"": "hivex"},
     packages=find_packages("hivex"),
     python_requires=">=3.9",
     install_requires=requirements_base,
-<<<<<<< Updated upstream
-    tests_require=requirements_test,
-=======
->>>>>>> Stashed changes
     extras_require={
-        "test": requirements_test,
         "stable_baselines3": requirements_stable_baselines3,
         "pettingzoo": requirements_pettingzoo,
         "dm_env": requirements_dm_env,
         "rllib": requirements_rllib,
         "dev": requirements_dev,
-        "full": requirements_full,
-    }
+        "eval": requirements_eval,
+    },
 )

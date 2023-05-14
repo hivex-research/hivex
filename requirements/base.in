@@ -3,12 +3,10 @@ tqdm
 pathlib
 pip
 pip-tools
-torch<=1.11.0,>=1.8.0
+torch
 mlagents
 gym
-click==8.0.4
-numpy==1.21.2
-protobuf==3.20.3
+grpcio==1.51.3
 
 pypiwin32==223; platform_system=='Windows'
 pywin32==305; platform_system=='Windows'

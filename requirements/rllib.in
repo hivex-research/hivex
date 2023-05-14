@@ -1,2 +1,2 @@
--r base.in
 ray
+urllib3==1.26.15
