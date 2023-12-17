@@ -21,7 +21,7 @@ from gym import error, spaces, Wrapper
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
-from hivex.utils.wrapper_utils import (
+from hivex.wrappers.wrapper_utils import (
     UnityEnvironment,
     action_is_continuous,
     action_is_discrete,

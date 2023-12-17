@@ -16,9 +16,9 @@
 
 from absl.testing import absltest
 from dm_env import test_utils
-from hivex.unity_dm_env.unity_dm_env_wrapper import HivexDmEnvWrapper
+from hivex.wrappers.unity_dm_env.unity_dm_env_wrapper import HivexDmEnvWrapper
 
-from hivex.utils.wrapper_utils import UnityEnvironment
+from hivex.wrappers.wrapper_utils import UnityEnvironment
 
 ENV_PATH = (
     "./environments/test/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"

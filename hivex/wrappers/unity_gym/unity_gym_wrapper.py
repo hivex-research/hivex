@@ -20,11 +20,13 @@ import numpy as np
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from gym import error, Env, spaces, Space
-from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
+# ML-Agents
+from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from mlagents_envs import logging_util
 
-from hivex.utils.wrapper_utils import (
+# hivex
+from hivex.wrappers.wrapper_utils import (
     UnityEnvironment,
     get_vis_obs_list,
     get_vector_obs,
@@ -333,7 +335,8 @@ class HivexGymWrapper(Env):
 
     def close(self, timeout: Optional[int] = None) -> None:
         """Override _close in your subclass to perform any necessary cleanup.
-        Environments will automatically close() themselves when garbage collected or when the program exits."""
+        Environments will automatically close() themselves when garbage collected or when the program exits.
+        """
         # Close the Unity environment
         if timeout is not None:
             self.env._close(timeout=timeout)

@@ -106,5 +106,5 @@ behaviors:
 Training command:
 
 ```shell
-mlagents-learn examples/ml_agents_train/config/WindFarm.yaml --env=environments/WindFarm/hivex_WindFarm_x86_64 --run-id="Windfarm_training_01"
+mlagents-learn hivex/wrappers/examples/ml_agents_train/config/WindFarm.yaml --env=environments/WindFarm/hivex_WindFarm_x86_64 --run-id="Windfarm_training_01"
 ```

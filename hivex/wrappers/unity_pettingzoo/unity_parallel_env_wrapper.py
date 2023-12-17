@@ -20,11 +20,13 @@ from typing import Union, Dict, List, Optional, Tuple, TypeVar
 
 from gym import spaces, Space
 
+# ML-Agents
 from mlagents_envs.base_env import DecisionSteps, TerminalSteps, ActionTuple
 from mlagents_envs import logging_util
 from pettingzoo.utils.env import ParallelEnv
 
-from hivex.utils.wrapper_utils import (
+# hivex
+from hivex.wrappers.wrapper_utils import (
     UnityEnvironment,
     action_is_continuous,
     action_is_discrete,

@@ -16,15 +16,15 @@
 
 from typing import Union, Tuple
 from pathlib import Path
-
 import torch
+import gym
+import numpy as np
+from tqdm import tqdm
+
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.vec_env import VecEnv
 from stable_baselines3.common.logger import Logger
 from stable_baselines3.common.base_class import BaseAlgorithm
-import gym
-import numpy as np
-from tqdm import tqdm
 
 DEVICE = torch.device("cpu")
 

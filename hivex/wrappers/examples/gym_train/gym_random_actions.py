@@ -14,8 +14,11 @@
 # ============================================================================
 """HiveX gym training example."""
 
-from hivex.unity_gym.unity_gym_wrapper import HivexGymWrapper
-from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
+from hivex.wrappers.unity_gym.unity_gym_wrapper import HivexGymWrapper
+from hivex.wrappers.wrapper_utils import (
+    EnvironmentParametersChannel,
+    UnityEnvironment,
+)
 
 ENV_PATH = "./tests/environment/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 

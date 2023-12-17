@@ -14,22 +14,23 @@
 # ============================================================================
 """HiveX stablebaselines3 VecEnv training example."""
 
+from torch import nn
 from stable_baselines3 import PPO
-from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
-    HivexVecEnvWrapper,
-)
 
-from examples.stable_baselines3_vec_env_train.vec_env_callback import (
+# TODO
+from .vec_env_callback import (
     EvaluationCallback,
 )
 
-from hivex.utils.wrapper_utils import (
+# hivex
+from hivex.wrappers.unity_stable_baselines3.unity_vec_env_wrapper import (
+    HivexVecEnvWrapper,
+)
+from hivex.wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     EngineConfigurationChannel,
     UnityEnvironment,
 )
-
-from torch import nn
 
 
 ENV_PATH = (
@@ -38,7 +39,6 @@ ENV_PATH = (
 
 
 def initialize_model(vec_env: HivexVecEnvWrapper):
-
     algorithm_specific_parameters = dict(
         target_kl=0.1,
         gae_lambda=0.95,

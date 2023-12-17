@@ -22,9 +22,12 @@ import numpy as np
 
 import dm_env
 from dm_env import specs
+
+# ML-Agents
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 
-from hivex.utils.wrapper_utils import (
+# hivex
+from hivex.wrappers.wrapper_utils import (
     UnityEnvironment,
     action_is_continuous,
     action_is_discrete,

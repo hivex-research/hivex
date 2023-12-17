@@ -14,11 +14,14 @@
 # ============================================================================
 """HiveX stablebaselines3 VecEnv random actions example."""
 
-from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
+from hivex.wrappers.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
 
-from hivex.utils.wrapper_utils import EnvironmentParametersChannel, UnityEnvironment
+from hivex.wrappers.wrapper_utils import (
+    EnvironmentParametersChannel,
+    UnityEnvironment,
+)
 
 ENV_PATH = (
     "./tests/environment/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
