@@ -16,10 +16,11 @@ The motivation of the hivex suite is to provide advanced  reinforcement learning
 
 |Thumbnail|Title|Domain|Paper|Env Name|
 |-----|-----|-----|-----|-----|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2021/11/210527_Multi-Agent-Wind-Turbine-Farm_Thumbnail_04.jpg" height="auto" width="150" style="border-radius:10px" alt="Wind Farm"></a>|Windfarm Orientation Optimisation|Distributed Energy Grids|[Link](https://arxiv.org/abs/2111.15611)<br>(Neurips'21)|<code>"WindFarm"</code>|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/02/MA_WT_thumb.png" height="auto" width="150" style="border-radius:10px" alt="Wildfire"></a>|Wildfire-Management<br>Resource Distribution|Catastrophe Management|[Link](https://arxiv.org/abs/2204.11350)<br>(ICLR'22)|<code>"Wildfire"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2021/11/210527_Multi-Agent-Wind-Turbine-Farm_Thumbnail_04.jpg" height="auto" width="150" style="border-radius:10px" alt="Wind Farm"></a>|Windfarm Orientation Optimisation|Distributed Energy Grids|[Link](https://arxiv.org/abs/2111.15611)<br>(Neurips'21)|<code>"WindFarmControl"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/02/MA_WT_thumb.png" height="auto" width="150" style="border-radius:10px" alt="Wildfire"></a>|Wildfire-Management<br>Resource Distribution|Catastrophe Management|[Link](https://arxiv.org/abs/2204.11350)<br>(ICLR'22)|<code>"WildfireResourcing"</code>|
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/11/thumbnail_1602_803_v5.jpg" height="auto" width="150" style="border-radius:10px" alt="Reforestation"></a>|Drone based<br>Reforestation|Autonomous Nature Preservation|[Link](https://arxiv.org/abs/2211.15414)<br>(Neurips'22)|<code>"Reforestation"</code>|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2023/04/opc_thumbnail-1.jpg" height="auto" width="150" style="border-radius:10px" alt="Ocean Plastic Collector"></a>|Ocean Plastic<br>Cleanup|Autonomous oceans<br>and marine systems preservation|[Link](https://arxiv.org/abs/2304.05872)<br>(ICLR'23)|<code>"OceanPlasticCollector"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2023/04/opc_thumbnail-1.jpg" height="auto" width="150" style="border-radius:10px" alt="Ocean Plastic Collector"></a>|Ocean Plastic<br>Cleanup|Autonomous oceans<br>and marine systems preservation|[Link](https://arxiv.org/abs/2304.05872)<br>(ICLR'23)|<code>"OceanPlasticCollection"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2023/04/opc_thumbnail-1.jpg" height="auto" width="150" style="border-radius:10px" alt="Aerial Wildfire Suppression"></a>|Aerial Wildfire<br>Suppression|Catastrophe<br>Management|[Link](https://arxiv.org/abs/2304.05872)<br>(XXXX'XX)|<code>"WildfireFighting"</code>|
 <br>
 
 ## Pytest Status on Windows and Linux
@@ -87,74 +88,6 @@ Choose any one of `dm_env`, `pettingzoo`, `rllib` or `stable_baselines3` to use 
 `requirements/pettingzoo.txt:` needed for the [PettingZoo ParallelEnv (AEC)](https://github.com/Farama-Foundation/PettingZoo) wrapper and example script.
 `requirements/rllib.txt:` needed for the [RLLib](https://github.com/ray-project/ray) wrapper and example script.
 `requirements/stable_baselines3.txt:` needed for the [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) wrapper and example script.
-
-## Example Usage
-
-### Training agents with [UnityEnvironment](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
-
-#### UnityEnvironment | Random
-
-```shell
-cd <hivex_root>
-python examples/unity_environment_train/unity_environment_random_actions.py
-```
-
-### Training agents with [ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Environment Interface | Learning Framework)
-
-#### UnityEnvironment | ML-Agents
-
-```shell
-cd <hivex_root>
-mlagents-learn examples/ml_agents_train/config/WindFarm.yaml --env=environments/WindFarm/hivex_WindFarm_x86_64 --run-id="Windfarm_training_01"
-```
-
-### Training agents with [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) (Environment Interface | Learning Framework)
-
-#### Stable-Baselines3 VecEnv | Stable-Baselines3
-
-```shell
-cd <hivex_root>
-pip install -e .[stable-baselines3]
-```
-```shell
-python examples/stable_baselines3_vec_env_train/vec_env_train_ppo.py
-```
-
-#### [Gym](https://github.com/openai/gym) | Random
-
-```shell
-cd <hivex_root>
-python examples/gym_train/gym_random_actions.py
-```
-
-#### [dm_env](https://github.com/deepmind/dm_env) | Random
-
-
-```shell
-cd <hivex_root>
-python examples/dm_env_train/dm_env_random_actions.py
-```
-
-Interface Test (Optional)
-```shell
-cd <hivex_root>
-python hivex/unity_dm_env/utilities/dm_env_test.py
-```
-
-### Training agents with [RLLib](https://github.com/ray-project/ray) (Linux Only) (Environment Interface | Learning Framework)
-
-```shell
-cd <hivex_root>
-pip install -e .[rllib]
-pip install -e .[pettingzoo]
-```
-
-#### [PettingZoo ParallelEnv (AEC)](https://github.com/Farama-Foundation/PettingZoo) | Random
-
-```shell
-cd <hivex_root>
-python examples/pettingzoo_parallel_env_train/parallel_env_random_actions.py
-```
 
 ## Documentation
 

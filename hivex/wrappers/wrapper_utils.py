@@ -191,3 +191,7 @@ def construct_observations(info, n_agents):
         observations[agent_id] = [vis_obs, vec_obs]
 
     return observations
+
+
+def remap(value, from1, to1, from2, to2):
+    return (value - from1) / (to1 - from1) * (to2 - from2) + from2
