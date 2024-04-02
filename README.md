@@ -16,11 +16,11 @@ The motivation of the hivex suite is to provide advanced  reinforcement learning
 
 |Thumbnail|Title|Domain|Paper|Env Name|
 |-----|-----|-----|-----|-----|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2021/11/210527_Multi-Agent-Wind-Turbine-Farm_Thumbnail_04.jpg" height="auto" width="150" style="border-radius:10px" alt="Wind Farm"></a>|Windfarm Orientation Optimisation|Distributed Energy Grids|[Link](https://arxiv.org/abs/2111.15611)<br>(Neurips'21)|<code>"WindFarmControl"</code>|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/02/MA_WT_thumb.png" height="auto" width="150" style="border-radius:10px" alt="Wildfire"></a>|Wildfire-Management<br>Resource Distribution|Catastrophe Management|[Link](https://arxiv.org/abs/2204.11350)<br>(ICLR'22)|<code>"WildfireResourcing"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2021/11/210527_Multi-Agent-Wind-Turbine-Farm_Thumbnail_04.jpg" height="auto" width="150" style="border-radius:10px" alt="Wind Farm Control"></a>|Windfarm Orientation Optimisation|Distributed Energy Grids|[Link](https://arxiv.org/abs/2111.15611)<br>(Neurips'21)|<code>"WindFarmControl"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/02/MA_WT_thumb.png" height="auto" width="150" style="border-radius:10px" alt="Wildfire"></a>|Wildfire-Management<br>Resource Distribution|Catastrophe Management|[Link](https://arxiv.org/abs/2204.11350)<br>(ICLR'22)|<code>"WildfireResourceManagement"</code>|
 |<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2022/11/thumbnail_1602_803_v5.jpg" height="auto" width="150" style="border-radius:10px" alt="Reforestation"></a>|Drone based<br>Reforestation|Autonomous Nature Preservation|[Link](https://arxiv.org/abs/2211.15414)<br>(Neurips'22)|<code>"Reforestation"</code>|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2023/04/opc_thumbnail-1.jpg" height="auto" width="150" style="border-radius:10px" alt="Ocean Plastic Collector"></a>|Ocean Plastic<br>Cleanup|Autonomous oceans<br>and marine systems preservation|[Link](https://arxiv.org/abs/2304.05872)<br>(ICLR'23)|<code>"OceanPlasticCollection"</code>|
-|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2023/04/opc_thumbnail-1.jpg" height="auto" width="150" style="border-radius:10px" alt="Aerial Wildfire Suppression"></a>|Aerial Wildfire<br>Suppression|Catastrophe<br>Management|[Link](https://arxiv.org/abs/2304.05872)<br>(XXXX'XX)|<code>"WildfireFighting"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2023/04/opc_thumbnail-1.jpg" height="auto" width="150" style="border-radius:10px" alt="Ocean Plastic Collector"></a>|Ocean Plastic<br>Cleanup|Autonomous oceans<br>and marine systems preservation|[Link](https://arxiv.org/abs/2304.05872)<br>(ICLR'23)|<code>"OceanPlasticCollector"</code>|
+|<a href="url"><img src="https://ai.philippsiedler.com/wp-content/uploads/2023/04/opc_thumbnail-1.jpg" height="auto" width="150" style="border-radius:10px" alt="Aerial Wildfire Suppression"></a>|Aerial Wildfire<br>Suppression|Catastrophe<br>Management|[Link](https://arxiv.org/abs/2304.05872)<br>(XXXX'XX)|<code>"AerialWildFireSuppression"</code>|
 <br>
 
 ## Pytest Status on Windows and Linux
@@ -92,9 +92,9 @@ Choose any one of `dm_env`, `pettingzoo`, `rllib` or `stable_baselines3` to use 
 ## Documentation
 
 Full documentation is available
-[here](hivex/docs/html/wrappers/index.html)
+[here](docs/html/wrappers/index.html)
 
-## Citing HiveX
+## Citing HIVEX
 
 If you use hivex in your work, please cite:
 

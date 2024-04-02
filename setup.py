@@ -30,7 +30,7 @@ def check_requirements_list(req_list):
 
 
 def get_version():
-    spec = util.spec_from_file_location("_metadata", "hivex/_metadata.py")
+    spec = util.spec_from_file_location("metadata", "metadata.py")
     mod = util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.__version__
@@ -64,8 +64,8 @@ setup(
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
     ],
     keywords="multi-agent reinforcement-learning python machine-learning",
-    package_dir={"": "hivex"},
-    packages=find_packages("hivex"),
+    package_dir={"": "src"},
+    packages=find_packages("src"),
     python_requires=">=3.9",
     install_requires=requirements_base,
     extras_require={

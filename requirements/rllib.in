@@ -1,2 +1,4 @@
 ray
 urllib3==1.26.15
+python-dotenv
+wandb

@@ -3,19 +3,22 @@ import pytest
 # from pytest import raises
 from sys import platform
 
-from hivex.unity_dm_env.unity_dm_env_wrapper import dm_env, HivexDmEnvWrapper
+from hivex.training.unity_dm_env.unity_dm_env_wrapper import (
+    dm_env,
+    HivexDmEnvWrapper,
+)
 
-from hivex.unity_gym.unity_gym_wrapper import HivexGymWrapper
+from hivex.training.unity_gym.unity_gym_wrapper import HivexGymWrapper
 
-from hivex.unity_stable_baselines3.unity_vec_env_wrapper import (
+from hivex.training.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
 
-from hivex.unity_pettingzoo.unity_parallel_env_wrapper import (
+from hivex.training.unity_pettingzoo.unity_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )
 
-from hivex.utils.wrapper_utils import (
+from hivex.training.wrapper_utils import (
     EnvironmentParametersChannel,
     EngineConfigurationChannel,
     UnityEnvironment,
