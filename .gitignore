@@ -163,9 +163,9 @@ cython_debug/
 # custom
 /experiments
 /backup
-/environments/3DBall_x86_64
-/environments/Banana_Windows_x86_64
-/hivex/docs/images/hivex_HX_logo.png
+/src/hivex/environments/3DBall_x86_64
+/src/hivex/environments/Banana_Windows_x86_64
+/docs/images/hivex_HX_logo.png
 /dev
 
 example_pdoc_html_creation.txt
