@@ -64,8 +64,8 @@ setup(
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
     ],
     keywords="multi-agent reinforcement-learning python machine-learning",
-    package_dir={"": "src"},
-    packages=find_packages("src"),
+    package_dir={"": "src/hivex"},
+    packages=find_packages("hivex"),
     python_requires=">=3.9",
     install_requires=requirements_base,
     extras_require={
