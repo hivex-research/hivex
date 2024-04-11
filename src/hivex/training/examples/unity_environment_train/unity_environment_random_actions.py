@@ -14,7 +14,7 @@
 # ============================================================================
 """HIVEX UnityEnvironment training example."""
 
-from hivex.training.wrapper_utils import (
+from hivex.training.env_wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     UnityEnvironment,
     check_unity_environment,

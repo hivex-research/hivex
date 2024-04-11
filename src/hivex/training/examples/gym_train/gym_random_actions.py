@@ -12,55 +12,49 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""HIVEX dm_env training example."""
+"""HIVEX gym training example."""
 
-from hivex.training.unity_dm_env.unity_dm_env_wrapper import (
-    dm_env,
-    HivexDmEnvWrapper,
-)
-from hivex.training.wrapper_utils import (
+from hivex.training.env_wrappers.unity_gym.unity_gym_wrapper import HivexGymWrapper
+from hivex.training.env_wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     UnityEnvironment,
 )
 
-ENV_PATH = (
-    "./tests/environment/hivex_test_env_rolling_ball_win/ML-Rolling-Ball_Unity.exe"
-)
+ENV_PATH = "tests/environments/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
 
 
-def train():
+def test_gym_random_actions():
     channel = EnvironmentParametersChannel()
     channel.set_float_parameter("agent_type", 0)
     unity_env = UnityEnvironment(
-        file_name=ENV_PATH, worker_id=0, no_graphics=False, side_channels=[channel]
+        file_name=ENV_PATH,
+        worker_id=0,
+        base_port=6000,
+        no_graphics=True,
+        side_channels=[channel],
     )
     unity_env.reset()
 
-    hivex_dm_env = HivexDmEnvWrapper(unity_env=unity_env)
-    StepType = dm_env._environment.StepType
+    gym_env = HivexGymWrapper(unity_env=unity_env)
 
     print_per_step_results = False
     for episode in range(9):
-        hivex_dm_env.reset()
+        gym_env.reset()
         tracked_agent = 0
         done = False  # For the tracked_agent
         episode_rewards = 0  # For the tracked_agent
         step = 0
         while not done:
             # Generate an action for all agents
-            actions = hivex_dm_env.generate_rnd_actions()
+            actions = gym_env.generate_rnd_actions()
 
             # Get the new simulation results
-            time_step = hivex_dm_env.step(actions=actions)
-
-            obs = time_step.observation
-            rew = time_step.reward
-            done = time_step.step_type == StepType.LAST
+            obs, rew, done, info = gym_env.step(actions)
 
             episode_rewards += rew
 
             # Per step print
-            if print_per_step_results and not done:
+            if print_per_step_results:
                 step += 1
                 print(
                     f"step: {step}; "
@@ -72,9 +66,5 @@ def train():
                 )
         print(f"Total rewards for episode {episode} is {episode_rewards}")
 
-    hivex_dm_env.env.close()
+    gym_env.close()
     print("Closed environment")
-
-
-if __name__ == "__main__":
-    train()

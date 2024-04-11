@@ -1,0 +1,23 @@
+
+name: "WFS_NN_6"
+env_parameters:
+    training: 1
+    arena_count: 1
+    communication: 0
+    human_intervention: 0
+    time_scale: 20
+    agent_count: 3
+    ext_fire_reward: 200
+    prep_tree_reward: 1
+    water_pickup_reward: 1
+    fire_out_reward: 0
+    crash_reward: -100
+    fire_close_to_city_reward: -100
+    difficulty: 1
+    reward_scale: 1
+no_graphics: True
+NN_only: True
+model: None
+stop_sequence: None
+shot: None
+decay: False

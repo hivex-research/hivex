@@ -14,13 +14,13 @@
 # ============================================================================
 """HIVEX pettingzoo ParallelEnv training example."""
 
-from hivex.training.wrapper_utils import (
-    EnvironmentParametersChannel,
-    UnityEnvironment,
+from hivex.training.env_wrappers.unity_pettingzoo.unity_parallel_env_wrapper import (
+    HivexParallelEnvWrapper,
 )
 
-from hivex.training.unity_pettingzoo.unity_parallel_env_wrapper import (
-    HivexParallelEnvWrapper,
+from hivex.training.env_wrappers.wrapper_utils import (
+    EnvironmentParametersChannel,
+    UnityEnvironment,
 )
 
 ENV_PATH = "tests/environments/hivex_test_env_rolling_ball_headless_win/ML-Rolling-Ball_Unity.exe"
