@@ -23,10 +23,10 @@ from .vec_env_callback import (
 )
 
 # hivex
-from hivex.training.env_wrappers.unity_stable_baselines3.unity_vec_env_wrapper import (
+from hivex.training.framework_wrappers.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
-from hivex.training.env_wrappers.wrapper_utils import (
+from hivex.training.framework_wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     EngineConfigurationChannel,
     UnityEnvironment,

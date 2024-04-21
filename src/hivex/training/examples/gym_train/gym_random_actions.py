@@ -14,8 +14,10 @@
 # ============================================================================
 """HIVEX gym training example."""
 
-from hivex.training.env_wrappers.unity_gym.unity_gym_wrapper import HivexGymWrapper
-from hivex.training.env_wrappers.wrapper_utils import (
+from hivex.training.framework_wrappers.unity_gym.unity_gym_wrapper import (
+    HivexGymWrapper,
+)
+from hivex.training.framework_wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     UnityEnvironment,
 )

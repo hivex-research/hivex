@@ -1,0 +1,7 @@
+name: "WFS_NN_7"
+env_parameters:
+  training: 1
+  agent_count: 3
+  difficulty: 1
+no_graphics: True
+NN_only: True

@@ -14,11 +14,11 @@
 # ============================================================================
 """HIVEX pettingzoo ParallelEnv training example."""
 
-from hivex.training.env_wrappers.unity_pettingzoo.unity_parallel_env_wrapper import (
+from hivex.training.framework_wrappers.unity_pettingzoo.unity_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )
 
-from hivex.training.env_wrappers.wrapper_utils import (
+from hivex.training.framework_wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     UnityEnvironment,
 )

@@ -14,11 +14,11 @@
 # ============================================================================
 """HIVEX dm_env training example."""
 
-from hivex.training.env_wrappers.unity_dm_env.unity_dm_env_wrapper import (
+from hivex.training.framework_wrappers.unity_dm_env.unity_dm_env_wrapper import (
     dm_env,
     HivexDmEnvWrapper,
 )
-from hivex.training.env_wrappers.wrapper_utils import (
+from hivex.training.framework_wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     UnityEnvironment,
 )

@@ -35,7 +35,9 @@ load_dotenv()
 wandb_api_key = os.getenv("WANDB_API_KEY")
 
 # FILE_NAME = "D:/dev/hivex_project/hi_marl/env/3DBall/UnityEnvironment.exe"
-FILE_NAME = "./env/Multi-Agent-Aerial-Wildfire-Suppression/Multi-Agent-Wild-Fire-Suppression.exe"
+FILE_NAME = (
+    "./env/Hivex_AerialWildfireSuppression_win/Hivex_AerialWildfireSuppression.exe"
+)
 # FILE_NAME = None
 # The max. number of `step()`s for any episode (per agent) before it'll be reset again automatically.
 EPISODE_HORIZON = 3000
@@ -45,7 +47,7 @@ EPISODE_HORIZON = 3000
 GAME_NAMES = GameNames
 # TODO: why does "torch" not work out of the box?
 FRAMEWORK = "torch"
-NUM_ROLLOUT_WORKERS = 1
+NUM_ROLLOUT_WORKERS = 4
 # Number of iterations to train.
 STOP_ITERS = 9999
 # Number of timesteps to train.
@@ -77,9 +79,6 @@ def train(experiment_config, game_name):
         AerialWildFireSuppressionEnv.get_policy_configs_for_game(game_name=game_name)
     )
 
-    # config = config.resources(num_gpus=0)
-    # config = config.rollouts(num_rollout_workers=1)
-
     param_space = (
         PPOConfig()
         .environment(
@@ -92,38 +91,37 @@ def train(experiment_config, game_name):
         .framework(FRAMEWORK)
         .rollouts(
             num_rollout_workers=NUM_ROLLOUT_WORKERS,
-            rollout_fragment_length=128,  # in ml agents: time_horizon
+            rollout_fragment_length="auto",
+            num_envs_per_worker=1,
         )
         .training(
             lr=0.0003,
             lambda_=0.95,
             gamma=0.995,
-            sgd_minibatch_size=256,  # in ml agents: batch_size
-            train_batch_size=2048,  # 4096  # in ml agents: buffer_size
+            sgd_minibatch_size=256,
+            train_batch_size=2048,
             num_sgd_iter=3,
             clip_param=0.2,
-            # model={
-            #     "conv_filters": [[16, [8, 8], 4], [32, [4, 4], 2]],
-            #     "conv_activation": "relu",
-            # },
             model={
-                # "conv_filters": [[16, [8, 8], 4], [32, [4, 4], 2]],
-                "fcnet_hiddens": [256, 256],
+                "fcnet_hiddens": [256, 256, 256],
             },
         )
-        .multi_agent(policies=policies, policy_mapping_fn=policy_mapping_fn)
-        # Use GPUs iff `RLLIB_NUM_GPUS` env var set to > 0.
+        # .evaluation(evaluation_num_workers=1, evaluation_interval=2)
+        .multi_agent(
+            policies=policies,
+            policy_mapping_fn=policy_mapping_fn,
+            count_steps_by="env_steps",
+        )
         .resources(
-            num_gpus=int(os.environ.get("RLLIB_NUM_GPUS", "0" if LOCAL_MODE else "1")),
-            num_gpus_per_worker=0 if LOCAL_MODE else 1,
+            num_gpus=1,
+            num_gpus_per_worker=1.0 / NUM_ROLLOUT_WORKERS,
+            num_cpus_per_worker=7,
         )
         .callbacks(CustomMetricsCallback)
     ).to_dict()
 
     stop = {
-        # "training_iteration": STOP_ITERS,
         "timesteps_total": STOP_TIMESTEPS,
-        # "episode_reward_mean": STOP_REWARD,
     }
 
     run_config = {
@@ -145,6 +143,7 @@ def train(experiment_config, game_name):
             config=run_config,
             group=run_config["name"],
             name=f"event_interpreter_data_{experiment_config['name']}",
+            dir="C:/",
         )
 
         wandb_callback = WandbLoggerCallback(
@@ -160,6 +159,7 @@ def train(experiment_config, game_name):
         verbose=run_config["verbose"],
         stop=run_config["stop"],
         callbacks=[wandb_callback] if not LOCAL_MODE else [],
+        local_dir="C:/ray",
     )
 
     tune.register_env(
@@ -206,6 +206,12 @@ auto_LLM_grid = "src/configs/training_config_auto_LLM_only_aa_grid.yml"
 auto_LLM_and_HI = "src/configs/training_config_auto_LLM_and_HI.yml"
 
 if __name__ == "__main__":
+    model_name_mapping = {
+        "luminous-supreme-control-v14": "LSCv14",
+        "luminous-base-control-v14": "LBCv14",
+        "luminous-extended-control-v14": "LECv14",
+    }
+
     game_name = GAME_NAMES.WildfireSuppression
     experiment_config_file = nn_only
 
@@ -235,7 +241,7 @@ if __name__ == "__main__":
                     )
                     experiment_config_copy = copy.deepcopy(experiment_config)
                     experiment_config_copy["name"] = (
-                        f"{experiment_config['name']}_{model}_{stop_sequence[0]}_{shot}"
+                        f"{experiment_config['name']}_{model_name_mapping[model]}_{stop_sequence[0]}_{shot}"
                     )
                     experiment_config_copy["model"] = model
                     experiment_config_copy["stop_sequence"] = stop_sequence
