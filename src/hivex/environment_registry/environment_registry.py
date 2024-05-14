@@ -6,7 +6,9 @@ class HivexEnvironmentRegistry:
         self.registry = UnityEnvRegistry()
         # TODO:
         # this needs to be replaced with path to environments in hivex-environments repository
-        self.registry.register_from_yaml("hivex/hivex_environment_registry.yaml")
+        self.registry.register_from_yaml(
+            "src/hivex/environment_registry/hivex_environment_registry.yaml"
+        )
 
     def make_env(self, environment_tag: str):
         return self.registry[environment_tag].make()
