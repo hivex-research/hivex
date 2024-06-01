@@ -167,10 +167,16 @@ cython_debug/
 /src/hivex/environments/Banana_Windows_x86_64
 /docs/images/hivex_HX_logo.png
 /dev
+/results
+/src/hivex/training/baseline/ml_agents/configs/mlagents/tmp
 docs/html
 
 example_pdoc_html_creation.txt
-
 debug_sandbox.py
 
+src/hivex/training/baseline/ml_agents/dev_environments/*
+src/hivex/training/baseline/rllib
+README_ORIGINAL.md
+sandbox.py
+wandb
 # /requirements

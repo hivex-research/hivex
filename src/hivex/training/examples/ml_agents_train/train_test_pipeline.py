@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess
 from tqdm import tqdm
 from pathlib import Path
-from utils import (
+from hivex.training.examples.ml_agents_train.utils import (
     load_hivex_config,
     clean_temp_configs,
     construct_command,

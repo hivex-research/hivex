@@ -1,5 +1,6 @@
+-r base.in
 black
 pip-compile-multi
 twine
-urllib3==1.26.15
+urllib3
 pdoc3

@@ -1,4 +1,3 @@
-from abc import ABC, abstractmethod
 import numpy as np
 import random
 import time
@@ -6,32 +5,22 @@ from typing import Callable, Optional, Tuple, List
 import random
 
 # RLlib
-from gymnasium.spaces import Box, Discrete, Tuple as TupleSpace
+from gymnasium.spaces import Box, Discrete, MultiDiscrete, Tuple as TupleSpace
 from ray.rllib.env.multi_agent_env import MultiAgentEnv
 from ray.rllib.policy.policy import PolicySpec
 from ray.rllib.utils.typing import MultiAgentDict, PolicyID, AgentID
-from ray.rllib.policy.policy import PolicySpec
 from ray.rllib.env.wrappers.unity3d_env import Unity3DEnv
-from policies.hivex_ppo_torch_policy import HIVEXPPOTorchPolicy
 
 # ML-Agents
 from mlagents_envs.side_channel.side_channel import SideChannel
 import mlagents_envs
 from mlagents_envs.environment import UnityEnvironment
+from mlagents_envs.base_env import ActionTuple
 
 
-class GameNames:
-    WindFarmControl = "WindFarmControl"
-    WildfireResourcing = "WildfireResourcing"
-    Reforestation = "Reforestation"
-    OceanPlasticCollection = "OceanPlasticCollection"
-    WildfireSuppression = "AerialWildfireSuppression"
-
-
-class HivexBaseEnv(Unity3DEnv, ABC):
+class HivexBaseEnv(Unity3DEnv):
     def __init__(
         self,
-        run_config,
         file_name: str = None,
         port: Optional[int] = None,
         seed: int = 0,
@@ -39,35 +28,9 @@ class HivexBaseEnv(Unity3DEnv, ABC):
         episode_horizon: int = 3000,
         stop_time_steps: int = 2000000,
         side_channel: List[SideChannel] = None,
-        no_graphics: bool = None,
-        NN_only: bool = None,
-        agent_interpreter_object: object = None,
-        task_decay: int = 500,
+        no_graphics: bool = True,
     ):
-        if no_graphics == None:
-            self.NN_only = run_config["NN_only"]
-        else:
-            self.NN_only = NN_only
-        if no_graphics == None:
-            self.no_graphics = run_config["no_graphics"]
-        else:
-            self.no_graphics = no_graphics
-
         self.stats_channel = side_channel[1]
-        self.human_intervention_channel = side_channel[2]
-
-        self.agent_interpreter_object = agent_interpreter_object
-        self.task_decay = task_decay
-
-        # Create event Interpreter
-        model = run_config["model"]
-        stop_sequence = run_config["stop_sequence"]
-        shot = run_config["shot"]
-        self.agent_interpreter = self.agent_interpreter_object(
-            name=run_config["name"], model=model, stop_sequence=stop_sequence, shot=shot
-        )
-
-        self.decay = run_config["decay"]
 
         # Skip env checking as the nature of the agent IDs depends on the game
         # running in the connected Unity editor.
@@ -103,7 +66,7 @@ class HivexBaseEnv(Unity3DEnv, ABC):
                     worker_id=worker_id_,
                     base_port=port_,
                     seed=seed,
-                    no_graphics=self.no_graphics,
+                    no_graphics=no_graphics,
                     timeout_wait=timeout_wait,
                     side_channels=side_channel,
                 )
@@ -113,9 +76,6 @@ class HivexBaseEnv(Unity3DEnv, ABC):
                 pass
             else:
                 break
-
-        # LLM vs NN
-        self.get_LLM_task_threshold = 1.0
 
         # ML-Agents API version.
         self.api_version = self.unity_env.API_VERSION.split(".")
@@ -128,11 +88,8 @@ class HivexBaseEnv(Unity3DEnv, ABC):
         self.episode_timesteps = 0
         self.total_time_steps = 0
 
-        self.task_count = 0
-        self.total_task_count = 0
-
         # self agent tracker: is agent following LLM instructions or receives actions from NN
-        self.unity_env.reset()
+        # self.unity_env.reset()
         self.behavior_name = list(self.unity_env.behavior_specs)[0]
         agent_ids = list(self.unity_env.get_steps(self.behavior_name)[0].keys())
         self.all_agent_keys = [
@@ -140,54 +97,81 @@ class HivexBaseEnv(Unity3DEnv, ABC):
         ]
 
         print(f"AGENT COUNT: {len(self.all_agent_keys)}")
-
-        self.agent_policy_state = {}
-        for agent_id in self.all_agent_keys:
-            self.agent_policy_state[agent_id] = {
-                "following": "NN",
-                "task_decay": self.task_decay,
-                "tasks": [],
-            }
-
         print("###################################################################")
         print("####################### ENVIRONMENT CREATED #######################")
         print("###################################################################")
 
-    @abstractmethod
     def step(
         self, action_dict: MultiAgentDict
     ) -> Tuple[
         MultiAgentDict, MultiAgentDict, MultiAgentDict, MultiAgentDict, MultiAgentDict
     ]:
-        """Abstract method to be implemented by subclasses to perform an action in the environment."""
-        pass
+        """Performs one multi-agent step through the game.
+
+        Args:
+            action_dict: Multi-agent action dict with:
+                keys=agent identifier consisting of
+                [MLagents behavior name, e.g. "Goalie?team=1"] + "_" +
+                [Agent index, a unique MLAgent-assigned index per single agent]
+
+        Returns:
+            tuple:
+                - obs: Multi-agent observation dict.
+                    Only those observations for which to get new actions are
+                    returned.
+                - rewards: Rewards dict matching `obs`.
+                - dones: Done dict with only an __all__ multi-agent entry in
+                    it. __all__=True, if episode is done for all agents.
+                - infos: An (empty) info dict.
+        """
+
+        # print(f"--- STEP {self.episode_timesteps} ---")
+
+        obs, _, _, _, _ = self._get_step_results()
+
+        infos = {}
+
+        # Set only the required actions (from the DecisionSteps) in Unity3D.
+        # brain name: Agent
+
+        actions = []
+        for agent_id in self.all_agent_keys:
+            # agent_id = Agent?team=0_0
+
+            if agent_id not in action_dict:
+                continue
+
+            actions.append(action_dict[agent_id])
+
+        if len(actions) > 0:
+            if isinstance(actions[0], tuple):
+                action_tuple = ActionTuple(
+                    continuous=np.array([c[0] for c in actions]),
+                    discrete=np.array([c[1] for c in actions]),
+                )
+            else:
+                if actions[0].dtype == np.float32:
+                    action_tuple = ActionTuple(continuous=np.array(actions))
+                else:
+                    action_tuple = ActionTuple(discrete=np.array(actions))
+            self.unity_env.set_actions(self.behavior_name, action_tuple)
+
+        # Do the step.
+        self.unity_env.step()
+        obs, rewards, terminateds, truncateds, _ = self._get_step_results()
+        self.episode_timesteps += 1
+        self.total_time_steps += 1
+
+        return obs, rewards, terminateds, truncateds, infos
 
     def reset(
         self, *, seed=None, options=None
     ) -> Tuple[MultiAgentDict, MultiAgentDict]:
-
-        print("-------------------------------------------------------------------")
-        print("####################### RESET #####################################")
-        print("-------------------------------------------------------------------")
+        print("### RESET ###")
 
         """Resets the entire Unity3D scene (a single multi-agent episode)."""
         self.episode_timesteps = 0
-        self.task_count = 0
         self.unity_env.reset()
-
-        if self.NN_only == False:
-            self.agent_interpreter.reset()
-
-        # infos = {}
-        for agent_id in self.all_agent_keys:
-            self.agent_policy_state[agent_id] = {
-                "following": "NN",
-                "task_decay": self.task_decay,
-                "tasks": [],
-            }
-
-            # infos[agent_id] = {"NN": (0, 0)}
-
         obs, _, _, _, infos = self._get_step_results()
         return obs, infos
 
@@ -258,33 +242,49 @@ class HivexBaseEnv(Unity3DEnv, ABC):
         # The RLlib server must know about the Spaces that the Client will be
         # using inside Unity3D, up-front.
         obs_spaces = {
-            "WindFarmControl": None,
-            "WildfireResourcing": None,
-            "Reforestation": None,
-            "OceanPlasticCollection": None,
+            "WindFarmControl": Box(float("-inf"), float("inf"), (6,), dtype=np.float32),
+            "WildfireResourceManagement": Box(
+                float("-inf"), float("inf"), (7,), dtype=np.float32
+            ),
+            "DroneBasedReforestation": TupleSpace(
+                [
+                    Box(float(0), float(1), (16, 16, 1)),
+                    Box(float("-inf"), float("inf"), (20,), dtype=np.float32),
+                ]
+            ),
+            "OceanPlasticCollection": TupleSpace(
+                [
+                    Box(float(0), float(1), (25, 25, 2)),
+                    Box(float("-inf"), float("inf"), (8,), dtype=np.float32),
+                ]
+            ),
             "AerialWildfireSuppression": TupleSpace(
                 [
-                    Box(float("-inf"), float("inf"), (42, 42, 3)),
-                    Box(float("-inf"), float("inf"), (11,), dtype=np.float32),
+                    Box(float(0), float(1), (42, 42, 3)),
+                    Box(float("-inf"), float("inf"), (8,), dtype=np.float32),
                 ]
             ),
         }
         action_spaces = {
-            "WindFarmControl": None,
-            "WildfireResourcing": None,
-            "Reforestation": None,
-            "OceanPlasticCollection": None,
+            "WindFarmControl": MultiDiscrete([3]),
+            "WildfireResourceManagement": MultiDiscrete([3, 3, 3, 3]),
+            "DroneBasedReforestation": TupleSpace(
+                [
+                    Box(float(-1), float(1), (3,), dtype=np.float32),
+                    MultiDiscrete([2]),
+                ]
+            ),
+            "OceanPlasticCollection": MultiDiscrete([2, 3]),
             "AerialWildfireSuppression": TupleSpace(
                 [
                     Box(float(-1), float(1), (1,), dtype=np.float32),
-                    TupleSpace([Discrete(2)]),
+                    MultiDiscrete([2]),
                 ]
             ),
         }
 
         policies = {
             game_name: PolicySpec(
-                policy_class=HIVEXPPOTorchPolicy,
                 observation_space=obs_spaces[game_name],
                 action_space=action_spaces[game_name],
             ),
