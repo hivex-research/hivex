@@ -110,14 +110,51 @@ def create_training_config_files(
     )
 
 
+def derive_test_config(config_path: Path, test_max_steps: int = None) -> Path:
+    """Derive a test config from the train config by zeroing learning rates,
+    setting schedule to constant, changing seed, and optionally overriding max_steps."""
+    output_folder_path = ROOT / Path("configs/mlagents/tmp")
+    output_folder_path.mkdir(parents=True, exist_ok=True)
+
+    with open(ROOT.as_posix() + config_path.as_posix(), "r") as f:
+        config = yaml.safe_load(f)
+
+    # Zero out all learning rates
+    for behavior in config.get("behaviors", {}).values():
+        hp = behavior.get("hyperparameters", {})
+        if "learning_rate" in hp:
+            hp["learning_rate"] = 0
+        if "learning_rate_schedule" in hp:
+            hp["learning_rate_schedule"] = "constant"
+        for signal in behavior.get("reward_signals", {}).values():
+            if "learning_rate" in signal:
+                signal["learning_rate"] = 0
+        if test_max_steps is not None:
+            behavior["max_steps"] = test_max_steps
+
+    # Change seed for inference
+    if "env_settings" in config:
+        train_seed = config["env_settings"].get("seed", 5000)
+        config["env_settings"]["seed"] = train_seed + 1000
+
+    test_config_path = output_folder_path / f"{config_path.stem}_test.yaml"
+    with open(test_config_path, "w") as f:
+        yaml.dump(config, f, default_flow_style=False)
+
+    # Return a relative path that create_config_files can use
+    return Path("/" + str(test_config_path.relative_to(ROOT)).replace("\\", "/"))
+
+
 def create_test_config_files(
-    test_config_path: Path, experiment_name: str, test_run_count: int
+    config_path: Path, experiment_name: str, test_run_count: int, test_max_steps: int = None
 ):
 
     output_folder_path = ROOT / Path("configs/mlagents/tmp/test")
     output_folder_path.mkdir(parents=True, exist_ok=True)
 
     train_results_dir = Path(f"results/{experiment_name}/train")
+
+    test_config_path = derive_test_config(config_path, test_max_steps)
 
     temp_test_config_file_paths = create_config_files(
         experiment_name=experiment_name,
@@ -195,6 +232,7 @@ def delete_folder(folder_path):
 def clean_temp_configs():
     delete_folder(folder_path="configs/mlagents/tmp/train")
     delete_folder(folder_path="configs/mlagents/tmp/test")
+    delete_folder(folder_path="configs/mlagents/tmp")
 
 
 def load_hivex_config(config_file_path: Path):
@@ -202,8 +240,8 @@ def load_hivex_config(config_file_path: Path):
         config = yaml.safe_load(f)
     return {
         "experiment_name": config["experiment_name"],
-        "train_config_path": Path(config["train_config_path"]),
-        "test_config_path": Path(config["test_config_path"]),
+        "config_path": Path(config["config_path"]),
         "test_run_count": config.get("test_run_count", 1),
         "train_run_count": config.get("train_run_count", 1),
+        "test_max_steps": config.get("test_max_steps", None),
     }

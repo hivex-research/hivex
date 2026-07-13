@@ -12,14 +12,14 @@ from hivex.training.baseline.ml_agents.utils import (
 
 
 def train(
-    train_config_path: Path,
+    config_path: Path,
     experiment_name: str,
     train_run_count: int = 1,
     port: str = "5005",
 ):
     batch_config_files = create_training_config_files(
         experiment_name=experiment_name,
-        train_config_path=train_config_path,
+        train_config_path=config_path,
         train_run_count=train_run_count,
     )
 
@@ -32,15 +32,17 @@ def train(
 
 
 def test(
-    test_config_path: Path,
+    config_path: Path,
     experiment_name: str,
     test_run_count: int = 1,
+    test_max_steps: int = None,
     port: str = "5005",
 ):
     batch_config_files = create_test_config_files(
-        test_config_path=test_config_path,
+        config_path=config_path,
         experiment_name=experiment_name,
         test_run_count=test_run_count,
+        test_max_steps=test_max_steps,
     )
 
     for batch_config_file in tqdm(batch_config_files, desc="test"):
@@ -57,15 +59,16 @@ def test(
 def run_pipeline(config: Path, port: str):
     hivex_config = load_hivex_config(config)
     train(
-        train_config_path=hivex_config["train_config_path"],
+        config_path=hivex_config["config_path"],
         experiment_name=hivex_config["experiment_name"],
         train_run_count=hivex_config["train_run_count"],
         port=port,
     )
     test(
-        test_config_path=hivex_config["test_config_path"],
+        config_path=hivex_config["config_path"],
         experiment_name=hivex_config["experiment_name"],
         test_run_count=hivex_config["test_run_count"],
+        test_max_steps=hivex_config["test_max_steps"],
         port=port,
     )
     clean_temp_configs()
