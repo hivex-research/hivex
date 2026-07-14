@@ -1,0 +1,208 @@
+# Copyright 2022 The HIVEX Authors. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or  implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ============================================================================
+"""Generic TorchRL train/test pipeline for HIVEX baselines.
+
+Iterates the task/difficulty/run grid declared in an experiment YAML, sets the
+matching Unity environment parameters, and delegates the actual optimization to
+an algorithm ``run`` function looked up in the algorithm registry. Handling of
+ports (for concurrent Unity instances) and Weights & Biases logging lives here
+so every algorithm shares it.
+"""
+
+from __future__ import annotations
+
+import itertools
+from pathlib import Path
+from typing import Callable, Dict, Iterator, List, Optional
+
+import yaml
+from tqdm import tqdm
+
+from hivex.training.baseline.torchrl.envs import make_env
+
+REPO_ROOT = Path(__file__).resolve().parents[5]
+"""Repository root (…/src/hivex/training/baseline/torchrl/ -> repo)."""
+
+
+def load_yaml(path: Path) -> dict:
+    with open(path, "r") as f:
+        return yaml.safe_load(f)
+
+
+def iter_grid(grid: Optional[Dict[str, List]]) -> Iterator[Dict[str, float]]:
+    """Yield every combination of the grid parameters as a dict.
+
+    ``{"task": [0, 1], "pattern": [0, 1]}`` yields ``{"task": 0, "pattern": 0}``,
+    ``{"task": 0, "pattern": 1}``, … Keys with scalar values are held constant.
+    """
+    if not grid:
+        yield {}
+        return
+    keys = list(grid.keys())
+    value_lists = [v if isinstance(v, list) else [v] for v in grid.values()]
+    for combination in itertools.product(*value_lists):
+        yield dict(zip(keys, combination))
+
+
+def run_name(experiment_name: str, params: Dict[str, float], run_id: int, mode: str) -> str:
+    """Build a deterministic run name, e.g. ``WFC_pattern_3_task_1_run_id_0_train``."""
+    suffix = "".join(
+        f"_{key}_{str(value).replace('.', '')}" for key, value in params.items()
+    )
+    return f"{experiment_name}{suffix}_run_id_{run_id}_{mode}"
+
+
+def resolve_env_path(env_path: str) -> str:
+    """Resolve an experiment ``env_path`` relative to the repo root if needed."""
+    path = Path(env_path)
+    if not path.is_absolute():
+        path = REPO_ROOT / env_path.lstrip("/\\")
+    return str(path)
+
+
+def make_logger(project: Optional[str], name: str, config: dict) -> Optional[Callable]:
+    """Return a ``log(metrics: dict, step: int)`` callback backed by wandb.
+
+    Returns ``None`` when no project is given or wandb is unavailable, in which
+    case the trainer skips logging.
+    """
+    if project is None:
+        return None
+    try:
+        import wandb
+    except ImportError:
+        return None
+
+    run = wandb.init(project=project, name=name, config=config, reinit=True)
+
+    def _log(metrics: dict, step: int) -> None:
+        run.log(metrics, step=step)
+
+    _log.finish = run.finish  # type: ignore[attr-defined]
+    return _log
+
+
+def run_pipeline(
+    experiment_config: Path,
+    algorithm: str,
+    algorithm_config: Optional[Path] = None,
+    results_root: Path = REPO_ROOT / "results_torchrl",
+    device: str = "cpu",
+    base_port: int = 5005,
+    no_graphics: bool = True,
+    wandb_project: Optional[str] = None,
+    do_train: bool = True,
+    do_test: bool = True,
+) -> None:
+    """Run the full train/test grid for one algorithm on one environment."""
+    from hivex.training.baseline.torchrl.algorithms import get_trainer
+
+    trainer = get_trainer(algorithm)
+    exp = load_yaml(experiment_config)
+
+    if algorithm_config is None:
+        algorithm_config = (
+            Path(__file__).parent / "configs" / "algorithms" / f"{algorithm}.yaml"
+        )
+    algo_cfg = load_yaml(algorithm_config)
+
+    experiment_name = exp["experiment_name"]
+    env_path = resolve_env_path(exp["env_path"])
+    grid = exp.get("environment_parameters", {})
+    train_run_count = exp.get("train_run_count", 1)
+    test_run_count = exp.get("test_run_count", 1)
+    seed = exp.get("seed", 5000)
+
+    # Each (permutation, run) pair gets a unique worker id so concurrent Unity
+    # instances never share a port.
+    worker_id = 0
+
+    algo_results = results_root / algorithm / experiment_name
+    permutations = list(iter_grid(grid))
+
+    if do_train:
+        for run_id in range(train_run_count):
+            for params in tqdm(permutations, desc=f"{algorithm}:{experiment_name}:train"):
+                name = run_name(experiment_name, params, run_id, "train")
+                run_dir = algo_results / "train" / name
+                run_dir.mkdir(parents=True, exist_ok=True)
+
+                current_worker = worker_id
+                worker_id += 1
+
+                def env_fn(current_worker=current_worker, params=params):
+                    return make_env(
+                        env_path=env_path,
+                        worker_id=current_worker,
+                        base_port=base_port,
+                        no_graphics=no_graphics,
+                        seed=seed + run_id,
+                        env_parameters=params,
+                        device=device,
+                        add_state=algo_cfg.get("requires_state", False),
+                    )
+
+                logger = make_logger(wandb_project, name, {**algo_cfg, **params})
+                trainer(
+                    make_env=env_fn,
+                    config=algo_cfg,
+                    device=device,
+                    run_dir=run_dir,
+                    mode="train",
+                    checkpoint_dir=None,
+                    logger=logger,
+                    seed=seed + run_id,
+                )
+                if logger is not None:
+                    logger.finish()
+
+    if do_test:
+        for run_id in range(test_run_count):
+            for params in tqdm(permutations, desc=f"{algorithm}:{experiment_name}:test"):
+                train_dir = algo_results / "train" / run_name(
+                    experiment_name, params, run_id, "train"
+                )
+                name = run_name(experiment_name, params, run_id, "test")
+                run_dir = algo_results / "test" / name
+                run_dir.mkdir(parents=True, exist_ok=True)
+
+                current_worker = worker_id
+                worker_id += 1
+
+                def env_fn(current_worker=current_worker, params=params):
+                    return make_env(
+                        env_path=env_path,
+                        worker_id=current_worker,
+                        base_port=base_port,
+                        no_graphics=no_graphics,
+                        seed=seed + 1000 + run_id,
+                        env_parameters=params,
+                        device=device,
+                        add_state=algo_cfg.get("requires_state", False),
+                    )
+
+                logger = make_logger(wandb_project, name, {**algo_cfg, **params})
+                trainer(
+                    make_env=env_fn,
+                    config=algo_cfg,
+                    device=device,
+                    run_dir=run_dir,
+                    mode="test",
+                    checkpoint_dir=train_dir,
+                    logger=logger,
+                    seed=seed + 1000 + run_id,
+                )
+                if logger is not None:
+                    logger.finish()
