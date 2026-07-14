@@ -98,6 +98,10 @@ class HivexParallelEnvWrapper(ParallelEnv):
         self.group_spec = self.env.behavior_specs[self.behavior_name]
         """Environment specs."""
 
+        # Reset before counting: after a single step not every agent has
+        # necessarily reported yet, but after a reset all live agents appear in
+        # the decision steps.
+        self.env.reset()
         decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
         self.num_players = len(decision_steps) + len(terminal_steps)
         """Number of agent(s)."""
