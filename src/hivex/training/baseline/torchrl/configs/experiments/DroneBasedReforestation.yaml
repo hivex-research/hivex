@@ -1,0 +1,11 @@
+# HIVEX DroneBasedReforestation — TorchRL baseline experiment.
+experiment_name: DroneBasedReforestation
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_DroneBasedReforestation_win/Hivex_DroneBasedReforestation.exe
+seed: 5000
+train_run_count: 3
+test_run_count: 3
+environment_parameters:
+  difficulty: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  # Main: 0, Find Closest Tree: 1, Pick Up Seed: 2, Drop Seed: 3,
+  # Find High Potential Area: 4, Find High Terrain: 5, Explore Furthest: 6
+  task: [0, 1, 2, 3, 4, 5, 6]

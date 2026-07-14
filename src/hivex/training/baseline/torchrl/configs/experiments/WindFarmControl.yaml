@@ -1,0 +1,12 @@
+# HIVEX WindFarmControl — TorchRL baseline experiment.
+experiment_name: WindFarmControl
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_WindFarmControl_win/Hivex_WindfarmControl.exe
+seed: 5000
+train_run_count: 3
+test_run_count: 3
+environment_parameters:
+  # Pattern: 0 Default, 1 Grid, 2 Chain, 3 Circle, 4 Square, 5 Cross,
+  # 6 Two_Rows, 7 Field, 8 Random
+  pattern: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  # Generate Energy: 0, Avoid Damage: 1
+  task: [0, 1]

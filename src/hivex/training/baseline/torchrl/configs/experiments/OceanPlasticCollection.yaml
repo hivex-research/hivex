@@ -1,0 +1,9 @@
+# HIVEX OceanPlasticCollection — TorchRL baseline experiment.
+experiment_name: OceanPlasticCollection
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_OceanPlasticCollection_win/Hivex_OceanPlasticCollection.exe
+seed: 5000
+train_run_count: 3
+test_run_count: 3
+environment_parameters:
+  # Main: 0, Find High Pollution Area: 1, Group up: 2, Avoid Plastic: 3
+  task: [0, 1, 2, 3]
