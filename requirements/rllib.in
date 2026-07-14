@@ -1,3 +1,0 @@
-# -r base.in
-ray[rllib]==2.8.1
-GPUtil
