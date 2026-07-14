@@ -1,0 +1,28 @@
+# HAPPO — Heterogeneous-Agent PPO: sequential per-agent updates with an
+# accumulated importance-sampling ratio and a centralized critic.
+name: happo
+requires_state: false
+centralized_critic: true
+
+# Collection
+frames_per_batch: 6000
+total_frames: 1000000
+
+# Policy / value network (per-agent MLP, independent parameters per agent)
+num_cells: 256
+num_layers: 2
+share_policy_params: false     # HAPPO updates agents sequentially/heterogeneously
+
+# PPO optimization
+num_epochs: 10
+minibatch_size: 400
+clip_epsilon: 0.2
+gamma: 0.99
+lmbda: 0.9
+entropy_coef: 0.001
+critic_coef: 1.0
+lr: 0.0003
+max_grad_norm: 1.0
+
+# Evaluation (test phase)
+eval_episodes: 10

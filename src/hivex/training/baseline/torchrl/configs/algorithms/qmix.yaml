@@ -1,0 +1,36 @@
+# QMIX — value factorization with a monotonic mixing network.
+# Discrete-action environments only (WFC, WRM, OPC).
+name: qmix
+requires_state: true           # mixer conditions on the global state
+
+# Collection
+frames_per_batch: 6000
+total_frames: 1000000
+
+# Per-agent Q-network
+num_cells: 256
+num_layers: 2
+
+# Mixing network
+mixer_embed_dim: 32
+
+# Optimization
+gamma: 0.99
+lr: 0.0005
+max_grad_norm: 1.0
+
+# Replay buffer
+buffer_size: 100000
+batch_size: 128
+utd_ratio: 1                   # optimization steps per collected batch (updates-to-data)
+
+# Target network (soft update)
+tau: 0.005
+
+# Epsilon-greedy exploration
+eps_init: 1.0
+eps_end: 0.05
+annealing_frames: 200000
+
+# Evaluation (test phase)
+eval_episodes: 10

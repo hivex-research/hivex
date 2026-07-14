@@ -1,0 +1,26 @@
+# PPO / IPPO — independent PPO with parameter sharing (decentralized critic).
+name: ppo
+requires_state: false
+centralized_critic: false
+
+# Collection
+frames_per_batch: 6000
+total_frames: 1000000
+
+# Policy / value network (per-agent MLP, shared parameters)
+num_cells: 256
+num_layers: 2
+
+# PPO optimization
+num_epochs: 10
+minibatch_size: 400
+clip_epsilon: 0.2
+gamma: 0.99
+lmbda: 0.9
+entropy_coef: 0.001
+critic_coef: 1.0
+lr: 0.0003
+max_grad_norm: 1.0
+
+# Evaluation (test phase)
+eval_episodes: 10
