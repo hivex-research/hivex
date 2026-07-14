@@ -1,0 +1,253 @@
+# Copyright 2022 The HIVEX Authors. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or  implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ============================================================================
+"""Shared building blocks for the PPO-family baselines (PPO, MAPPO, HAPPO).
+
+Provides action-space introspection, a multi-branch categorical distribution
+for ``MultiDiscrete`` Unity action spaces, and factory functions for the
+per-agent policy and (optionally centralized) critic.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import List, Tuple
+
+import torch
+import torch.distributions as D
+from tensordict.nn import TensorDictModule
+from torchrl.data import (
+    BoundedTensorSpec,
+    DiscreteTensorSpec,
+    MultiDiscreteTensorSpec,
+    OneHotDiscreteTensorSpec,
+    UnboundedContinuousTensorSpec,
+)
+from torchrl.modules import (
+    MultiAgentMLP,
+    NormalParamExtractor,
+    ProbabilisticActor,
+    TanhNormal,
+    ValueOperator,
+)
+
+from hivex.training.baseline.torchrl import GROUP
+
+CONTINUOUS_SPECS = (BoundedTensorSpec, UnboundedContinuousTensorSpec)
+DISCRETE_SPECS = (
+    DiscreteTensorSpec,
+    MultiDiscreteTensorSpec,
+    OneHotDiscreteTensorSpec,
+)
+
+
+class MultiCategorical(D.Distribution):
+    """Independent categoricals over the branches of a ``MultiDiscrete`` action.
+
+    ``logits`` has size ``sum(nvec)`` on its last dimension and is split into one
+    categorical per branch. ``log_prob`` and ``entropy`` sum across branches so
+    the returned shape matches the per-agent convention used by TorchRL losses.
+    """
+
+    arg_constraints: dict = {}
+    has_enumerate_support = False
+
+    def __init__(self, logits: torch.Tensor, nvec, validate_args=None):
+        self.nvec = [int(n) for n in nvec]
+        self.logits = logits
+        self._cats = [
+            D.Categorical(logits=chunk)
+            for chunk in logits.split(self.nvec, dim=-1)
+        ]
+        batch_shape = logits.shape[:-1]
+        super().__init__(
+            batch_shape=batch_shape,
+            event_shape=torch.Size([len(self.nvec)]),
+            validate_args=validate_args,
+        )
+
+    def sample(self, sample_shape=torch.Size()):
+        return torch.stack(
+            [cat.sample(sample_shape) for cat in self._cats], dim=-1
+        )
+
+    @property
+    def mode(self) -> torch.Tensor:
+        return torch.stack(
+            [torch.argmax(cat.logits, dim=-1) for cat in self._cats], dim=-1
+        )
+
+    @property
+    def deterministic_sample(self) -> torch.Tensor:
+        return self.mode
+
+    def log_prob(self, value: torch.Tensor) -> torch.Tensor:
+        log_probs = [
+            cat.log_prob(value[..., i]) for i, cat in enumerate(self._cats)
+        ]
+        return torch.stack(log_probs, dim=-1).sum(-1)
+
+    def entropy(self) -> torch.Tensor:
+        return torch.stack([cat.entropy() for cat in self._cats], dim=-1).sum(-1)
+
+
+# --------------------------------------------------------------------- specs
+def group_obs_dim(env, group: str = GROUP) -> Tuple[int, int]:
+    """Return ``(n_agents, obs_dim)`` for a group's observation spec."""
+    spec = env.observation_spec[group, "observation"]
+    return spec.shape[-2], spec.shape[-1]
+
+
+def group_action_spec(env, group: str = GROUP):
+    return env.full_action_spec[group, "action"]
+
+
+def action_is_continuous(spec) -> bool:
+    return isinstance(spec, CONTINUOUS_SPECS)
+
+
+def discrete_nvec(spec) -> List[int]:
+    """Branch sizes for a discrete action spec (``[n]`` for a single Discrete)."""
+    if isinstance(spec, MultiDiscreteTensorSpec):
+        return [int(n) for n in spec.nvec]
+    if isinstance(spec, OneHotDiscreteTensorSpec):
+        return [int(spec.space.n)]
+    if isinstance(spec, DiscreteTensorSpec):
+        return [int(spec.space.n)]
+    raise TypeError(f"Unsupported discrete action spec: {type(spec)}")
+
+
+# ------------------------------------------------------------------ modules
+def build_policy(
+    env,
+    config: dict,
+    device: str,
+    group: str = GROUP,
+    share_params: bool = True,
+) -> ProbabilisticActor:
+    """Build a shared-parameter per-agent stochastic policy.
+
+    Continuous action spaces use a ``TanhNormal``; discrete (``MultiDiscrete``)
+    spaces use :class:`MultiCategorical`.
+    """
+    n_agents, obs_dim = group_obs_dim(env, group)
+    action_spec = group_action_spec(env, group)
+    num_cells = config["num_cells"]
+    depth = config["num_layers"]
+
+    if action_is_continuous(action_spec):
+        action_dim = action_spec.shape[-1]
+        backbone = MultiAgentMLP(
+            n_agent_inputs=obs_dim,
+            n_agent_outputs=2 * action_dim,
+            n_agents=n_agents,
+            centralized=False,
+            share_params=share_params,
+            device=device,
+            depth=depth,
+            num_cells=num_cells,
+            activation_class=torch.nn.Tanh,
+        )
+        net = torch.nn.Sequential(backbone, NormalParamExtractor())
+        module = TensorDictModule(
+            net,
+            in_keys=[(group, "observation")],
+            out_keys=[(group, "loc"), (group, "scale")],
+        )
+        return ProbabilisticActor(
+            module=module,
+            spec=env.full_action_spec[group, "action"],
+            in_keys=[(group, "loc"), (group, "scale")],
+            out_keys=[(group, "action")],
+            distribution_class=TanhNormal,
+            distribution_kwargs={
+                "low": action_spec.space.low,
+                "high": action_spec.space.high,
+            },
+            return_log_prob=True,
+            log_prob_key=(group, "sample_log_prob"),
+        )
+
+    # Discrete (MultiDiscrete) action space.
+    nvec = discrete_nvec(action_spec)
+    backbone = MultiAgentMLP(
+        n_agent_inputs=obs_dim,
+        n_agent_outputs=sum(nvec),
+        n_agents=n_agents,
+        centralized=False,
+        share_params=share_params,
+        device=device,
+        depth=depth,
+        num_cells=num_cells,
+        activation_class=torch.nn.Tanh,
+    )
+    module = TensorDictModule(
+        backbone,
+        in_keys=[(group, "observation")],
+        out_keys=[(group, "logits")],
+    )
+    return ProbabilisticActor(
+        module=module,
+        spec=env.full_action_spec[group, "action"],
+        in_keys={"logits": (group, "logits")},
+        out_keys=[(group, "action")],
+        distribution_class=MultiCategorical,
+        distribution_kwargs={"nvec": nvec},
+        return_log_prob=True,
+        log_prob_key=(group, "sample_log_prob"),
+    )
+
+
+def build_critic(
+    env,
+    config: dict,
+    device: str,
+    group: str = GROUP,
+    centralized: bool = False,
+) -> ValueOperator:
+    """Build a per-agent value network.
+
+    ``centralized=True`` (MAPPO/HAPPO) makes each agent's value a function of the
+    concatenation of every agent's observation; ``False`` (IPPO) keeps it local.
+    """
+    n_agents, obs_dim = group_obs_dim(env, group)
+    critic_net = MultiAgentMLP(
+        n_agent_inputs=obs_dim,
+        n_agent_outputs=1,
+        n_agents=n_agents,
+        centralized=centralized,
+        share_params=True,
+        device=device,
+        depth=config["num_layers"],
+        num_cells=config["num_cells"],
+        activation_class=torch.nn.Tanh,
+    )
+    return ValueOperator(
+        module=critic_net,
+        in_keys=[(group, "observation")],
+        out_keys=[(group, "state_value")],
+    )
+
+
+# --------------------------------------------------------------- checkpoints
+def save_policy(policy: torch.nn.Module, run_dir: Path) -> Path:
+    run_dir.mkdir(parents=True, exist_ok=True)
+    path = run_dir / "policy.pt"
+    torch.save(policy.state_dict(), path)
+    return path
+
+
+def load_policy(policy: torch.nn.Module, checkpoint_dir: Path) -> None:
+    path = Path(checkpoint_dir) / "policy.pt"
+    policy.load_state_dict(torch.load(path, map_location="cpu"))
