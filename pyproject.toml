@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hivex"
+version = "1.0.1a0"
+description = "Real-World Multi-Agent Reinforcement Learning problems, potentially yielding a high positive impact on society when solved."
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Philipp D Siedler", email = "p.d.siedler@gmail.com" }]
+keywords = ["reinforcement-learning", "multi-agent", "unity", "ml-agents", "hivex"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Core runtime dependencies shared by every workflow.
+dependencies = [
+    "mlagents==0.30.0",
+    "numpy>=1.21.2,<1.24.0",
+    "protobuf==3.20.3",
+    "torch>=2.2,<2.4",
+    "wandb",
+    "python-dotenv",
+    "tqdm",
+    "typer>=0.9",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+# TorchRL MARL stack (PPO / MAPPO / QMIX / HAPPO).
+torchrl = [
+    "torchrl>=0.4,<0.6",
+    "tensordict>=0.4,<0.6",
+]
+# PettingZoo ParallelEnv API required by the TorchRL wrapper.
+pettingzoo = [
+    "pettingzoo>=1.24",
+]
+dev = [
+    "black",
+    "pdoc3",
+    "twine",
+]
+test = [
+    "pytest",
+]
+
+[project.urls]
+Homepage = "https://github.com/philippds/hivex"
+Repository = "https://github.com/philippds/hivex"
+
+[project.scripts]
+hivex-baselines = "hivex.training.baseline.torchrl.run_baselines:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hivex"]
+
+[tool.uv]
+# ML-Agents 0.30 declares torch<=1.11 (on non-win32) and old numpy/protobuf
+# caps that predate the TorchRL stack. HIVEX has always run a modern torch
+# alongside it, so we override those transitive pins to a coherent set.
+override-dependencies = [
+    "torch>=2.2,<2.4",
+    "numpy>=1.21.2,<1.24.0",
+    "protobuf==3.20.3",
+    "pettingzoo>=1.24",
+]
