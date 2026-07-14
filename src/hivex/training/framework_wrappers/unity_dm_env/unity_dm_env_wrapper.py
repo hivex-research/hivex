@@ -152,7 +152,7 @@ class HivexDmEnvWrapper(dm_env.Environment):
 
             discrete_action_space = specs.BoundedArray(
                 (self.group_spec.action_spec.discrete_size,),
-                dtype=np.int,
+                dtype=np.int32,
                 minimum=0,
                 maximum=[branch for branch in branches],
                 name="discrete_action_space",
