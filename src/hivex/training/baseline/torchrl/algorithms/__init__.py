@@ -12,4 +12,36 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""HIVEX TorchRL algorithm implementations."""
+"""HIVEX TorchRL algorithm registry.
+
+Maps an algorithm name to its ``run(**kwargs)`` entry point. Each trainer
+accepts the same keyword contract the pipeline calls it with: ``make_env``,
+``config``, ``device``, ``run_dir``, ``mode``, ``checkpoint_dir``, ``logger``,
+``seed``.
+"""
+
+from typing import Callable, List
+
+from hivex.training.baseline.torchrl.algorithms import happo, mappo, ppo, qmix
+
+_REGISTRY = {
+    "ppo": ppo.run,
+    "mappo": mappo.run,
+    "qmix": qmix.run,
+    "happo": happo.run,
+}
+
+
+def get_trainer(name: str) -> Callable:
+    """Return the ``run`` entry point for ``name``."""
+    key = name.lower()
+    if key not in _REGISTRY:
+        raise KeyError(
+            f"Unknown algorithm '{name}'. Available: {', '.join(_REGISTRY)}."
+        )
+    return _REGISTRY[key]
+
+
+def available_algorithms() -> List[str]:
+    """List the registered algorithm names."""
+    return list(_REGISTRY)
