@@ -118,9 +118,16 @@ def action_is_continuous(spec) -> bool:
 
 
 def discrete_nvec(spec) -> List[int]:
-    """Branch sizes for a discrete action spec (``[n]`` for a single Discrete)."""
+    """Branch sizes for a discrete action spec (``[n]`` for a single Discrete).
+
+    A group spec replicates ``nvec`` across the agent dimension, so reduce any
+    leading dimensions to the per-agent branch vector.
+    """
     if isinstance(spec, MultiDiscreteTensorSpec):
-        return [int(n) for n in spec.nvec]
+        nvec = spec.nvec
+        while getattr(nvec, "ndim", 0) > 1:
+            nvec = nvec[0]
+        return [int(n) for n in nvec]
     if isinstance(spec, OneHotDiscreteTensorSpec):
         return [int(spec.space.n)]
     if isinstance(spec, DiscreteTensorSpec):
