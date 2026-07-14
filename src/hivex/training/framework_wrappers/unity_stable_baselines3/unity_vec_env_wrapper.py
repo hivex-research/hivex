@@ -21,7 +21,7 @@ from gym import error, spaces, Wrapper
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
-from hivex.training.wrapper_utils import (
+from hivex.training.framework_wrappers.wrapper_utils import (
     UnityEnvironment,
     action_is_continuous,
     action_is_discrete,
@@ -141,6 +141,9 @@ class HivexVecEnvWrapper(VecEnv):
             high=np.array(visual_obs_range_max + vec_obs_range_max),
             dtype=np.float32,
         )
+
+        self.render_mode = None
+        """Render mode (headless)."""
 
         super().__init__(self.num_agents, self.observation_space, self.action_space)
 
@@ -322,7 +325,7 @@ class HivexVecEnvWrapper(VecEnv):
         Returns:
             attributes (List[Any]): List of values of 'attr_name' in all environments.
         """
-        pass
+        return [getattr(self, attr_name)] * self.num_envs
 
     def set_attr(
         self, attr_name: str, value: Any, indices: VecEnvIndices = None

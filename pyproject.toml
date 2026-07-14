@@ -40,6 +40,14 @@ torchrl = [
 pettingzoo = [
     "pettingzoo>=1.24",
 ]
+# Legacy single-agent framework wrappers (dm_env / gym / stable-baselines3).
+dm_env = [
+    "dm-env",
+]
+stable_baselines3 = [
+    "stable-baselines3",
+    "gym",
+]
 dev = [
     "black",
     "pdoc3",

@@ -18,7 +18,7 @@ from hivex.training.unity_stable_baselines3.unity_vec_env_wrapper import (
     HivexVecEnvWrapper,
 )
 
-from hivex.training.wrapper_utils import (
+from hivex.training.framework_wrappers.wrapper_utils import (
     EnvironmentParametersChannel,
     UnityEnvironment,
 )

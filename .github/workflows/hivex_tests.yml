@@ -9,7 +9,7 @@ on:
       - main
 
 jobs:
-  torchrl-baselines:
+  tests:
     strategy:
       fail-fast: false
       matrix:
@@ -22,14 +22,20 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v3
 
-      - name: Sync environment (Python 3.10 + torchrl/pettingzoo/test)
-        run: uv sync --python 3.10 --extra torchrl --extra pettingzoo --extra test
+      - name: Sync environment (Python 3.10 + all extras)
+        run: >-
+          uv sync --python 3.10
+          --extra torchrl --extra pettingzoo --extra test
+          --extra dm_env --extra stable_baselines3
 
       - name: Make Unity build executable (Linux)
         if: runner.os == 'Linux'
         run: |
           chmod -R 755 tests/environments/hivex_test_env_rolling_ball_headless_linux/ML-Rolling-Ball_Unity.x86_64
           chmod -R 755 tests/environments/hivex_test_env_rolling_ball_headless_linux/UnityPlayer.so
+
+      - name: Run framework wrapper tests
+        run: uv run --python 3.10 pytest tests/test_hivex.py -v
 
       - name: Run TorchRL baseline tests
         run: uv run --python 3.10 pytest tests/test_torchrl_baselines.py -v
