@@ -220,12 +220,19 @@ class HivexParallelEnvWrapper(ParallelEnv):
                 flat = np.concatenate(parts).astype(np.float32)
                 self._observations[PLAYER_STR_FORMAT.format(index=agent_id)] = flat
 
-    def _encode_actions(self, actions: ActionDict) -> ActionTuple:
-        """Convert a per-agent action dict into an ML-Agents ``ActionTuple``."""
+    def _encode_actions(self, actions: ActionDict, agent_ids) -> ActionTuple:
+        """Convert a per-agent action dict into an ML-Agents ``ActionTuple``.
+
+        ML-Agents expects exactly one row per agent currently requesting a
+        decision, in ``decision_steps`` order — not one row per possible agent.
+        Some environments (e.g. OceanPlasticCollection) only request decisions
+        for a subset of their agents on a given tick.
+        """
         continuous_rows: List[np.ndarray] = []
         discrete_rows: List[np.ndarray] = []
 
-        for agent in self.possible_agents:
+        for agent_id in agent_ids:
+            agent = PLAYER_STR_FORMAT.format(index=agent_id)
             a = np.asarray(actions[agent]).reshape(-1)
             if self.action_mode == CONTINUOUS:
                 continuous_rows.append(a.astype(np.float32))
@@ -285,9 +292,14 @@ class HivexParallelEnvWrapper(ParallelEnv):
             observations, rewards, terminations, truncations, infos — each a
             dictionary keyed by agent id.
         """
-        # Apply actions from the *previous* observation before advancing.
-        if len(self.env._env_state[self.behavior_name][0]) != 0:
-            self.env.set_actions(self.behavior_name, self._encode_actions(actions))
+        # Apply actions from the *previous* observation before advancing. Only
+        # the agents in the pending decision steps may be assigned an action.
+        pending_decision_steps = self.env._env_state[self.behavior_name][0]
+        if len(pending_decision_steps) != 0:
+            self.env.set_actions(
+                self.behavior_name,
+                self._encode_actions(actions, pending_decision_steps.agent_id),
+            )
         self.env.step()
 
         decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)

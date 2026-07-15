@@ -118,10 +118,14 @@ def action_is_continuous(spec) -> bool:
 
 
 def discrete_nvec(spec) -> List[int]:
-    """Branch sizes for a discrete action spec (``[n]`` for a single Discrete).
+    """Branch sizes for a discrete action spec.
 
-    A group spec replicates ``nvec`` across the agent dimension, so reduce any
-    leading dimensions to the per-agent branch vector.
+    A group action spec has shape ``(n_agents, n_branches)``. TorchRL represents
+    *ragged* branches as a ``MultiDiscreteTensorSpec`` carrying an explicit
+    ``nvec`` (replicated across the agent dimension), but collapses *uniform*
+    branches into a ``DiscreteTensorSpec`` whose last dimension is the branch
+    count and whose ``n`` is the shared branch size — so the branch count must be
+    recovered from the shape, not from ``n``.
     """
     if isinstance(spec, MultiDiscreteTensorSpec):
         nvec = spec.nvec
@@ -129,9 +133,11 @@ def discrete_nvec(spec) -> List[int]:
             nvec = nvec[0]
         return [int(n) for n in nvec]
     if isinstance(spec, OneHotDiscreteTensorSpec):
+        # Last dimension is the one-hot size, i.e. a single branch.
         return [int(spec.space.n)]
     if isinstance(spec, DiscreteTensorSpec):
-        return [int(spec.space.n)]
+        n_branches = spec.shape[-1] if len(spec.shape) > 1 else 1
+        return [int(spec.space.n)] * int(n_branches)
     raise TypeError(f"Unsupported discrete action spec: {type(spec)}")
 
 
