@@ -19,10 +19,17 @@ from pathlib import Path
 from sys import platform
 
 import pytest
+import torch
+from torchrl.data import Bounded, Categorical, MultiCategorical, UnboundedDiscrete
 
 from hivex.training.baseline.torchrl.algorithms import (
     available_algorithms,
     get_trainer,
+)
+from hivex.training.baseline.torchrl.algorithms.common import (
+    MultiBranchCategorical,
+    action_is_continuous,
+    discrete_nvec,
 )
 from hivex.training.baseline.torchrl.train_test_pipeline import load_yaml
 
@@ -67,6 +74,65 @@ def test_experiment_config_loads(env_name):
     cfg = load_yaml(CONFIG_DIR / "experiments" / f"{env_name}.yaml")
     assert cfg["experiment_name"] == env_name
     assert "env_path" in cfg
+
+
+def test_spec_imports_are_not_shadowed():
+    """`common` must expose torchrl's real specs, not shadow them.
+
+    torchrl's ``MultiCategorical`` *spec* shares its name with our
+    multi-branch *distribution*; a same-named class in ``common`` would shadow
+    the import and make ``discrete_nvec``'s isinstance checks silently fail.
+    """
+    from torchrl.data import Categorical as SpecCategorical
+    from torchrl.data import MultiCategorical as SpecMultiCategorical
+
+    from hivex.training.baseline.torchrl.algorithms import common
+
+    assert common.MultiCategorical is SpecMultiCategorical
+    assert common.Categorical is SpecCategorical
+    assert common.MultiBranchCategorical is not SpecMultiCategorical
+
+
+@pytest.mark.parametrize(
+    "spec, expected",
+    [
+        # WindFarmControl: MultiDiscrete([3]) -> single uniform branch.
+        (Categorical(n=3, shape=(8, 1)), [3]),
+        # WildfireResourceManagement: MultiDiscrete([3,3,3,3]). torchrl collapses
+        # uniform branches into a Categorical, so the branch count lives in the
+        # shape, not in `n`.
+        (Categorical(n=3, shape=(9, 4)), [3, 3, 3, 3]),
+        # OceanPlasticCollection: ragged MultiDiscrete([2,3]).
+        (MultiCategorical([2, 3], shape=(6, 2)), [2, 3]),
+    ],
+)
+def test_discrete_nvec(spec, expected):
+    assert discrete_nvec(spec) == expected
+
+
+def test_action_is_continuous():
+    assert action_is_continuous(Bounded(low=-1.0, high=1.0, shape=(3, 2)))
+    assert not action_is_continuous(Categorical(n=3, shape=(3, 1)))
+    # UnboundedDiscrete subclasses Unbounded, so it must not read as continuous.
+    assert not action_is_continuous(UnboundedDiscrete(shape=(3,)))
+
+
+def test_multi_branch_categorical():
+    """Shapes and decoding of the multi-branch categorical distribution."""
+    torch.manual_seed(0)
+    nvec = [3, 2]
+    logits = torch.randn(4, 5, sum(nvec))  # (batch, n_agents, sum(nvec))
+    dist = MultiBranchCategorical(logits=logits, nvec=nvec)
+
+    action = dist.sample()
+    assert tuple(action.shape) == (4, 5, len(nvec))
+    # Each branch must stay inside its own range.
+    assert int(action[..., 0].max()) < nvec[0]
+    assert int(action[..., 1].max()) < nvec[1]
+    # log_prob / entropy aggregate across branches to one value per agent.
+    assert tuple(dist.log_prob(action).shape) == (4, 5)
+    assert tuple(dist.entropy().shape) == (4, 5)
+    assert tuple(dist.mode.shape) == (4, 5, len(nvec))
 
 
 _ENV = _rolling_ball_path()

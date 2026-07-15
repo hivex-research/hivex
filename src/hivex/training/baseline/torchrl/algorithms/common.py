@@ -27,14 +27,12 @@ from typing import List, Tuple
 import torch
 import torch.distributions as D
 from tensordict.nn import TensorDictModule
-# Imported with a ``Spec`` suffix: torchrl's spec classes share names with the
-# distributions below (e.g. MultiCategorical), so aliasing keeps them distinct.
 from torchrl.data import (
-    Bounded as BoundedSpec,
-    Categorical as CategoricalSpec,
-    MultiCategorical as MultiCategoricalSpec,
-    OneHot as OneHotSpec,
-    UnboundedContinuous as UnboundedContinuousSpec,
+    Bounded,
+    Categorical,
+    MultiCategorical,
+    OneHot,
+    UnboundedContinuous,
 )
 from torchrl.modules import (
     MultiAgentMLP,
@@ -48,12 +46,16 @@ from hivex.training.baseline.torchrl import GROUP
 
 # NB: ``UnboundedDiscrete`` subclasses ``Unbounded``, so match the explicitly
 # continuous spec rather than the shared base class.
-CONTINUOUS_SPECS = (BoundedSpec, UnboundedContinuousSpec)
-DISCRETE_SPECS = (CategoricalSpec, MultiCategoricalSpec, OneHotSpec)
+CONTINUOUS_SPECS = (Bounded, UnboundedContinuous)
+DISCRETE_SPECS = (Categorical, MultiCategorical, OneHot)
 
 
-class MultiCategorical(D.Distribution):
+class MultiBranchCategorical(D.Distribution):
     """Independent categoricals over the branches of a ``MultiDiscrete`` action.
+
+    Named to avoid colliding with torchrl's ``MultiCategorical`` *spec*, which is
+    imported above: a same-named class here would shadow it and silently break
+    the ``isinstance`` checks in :func:`discrete_nvec`.
 
     ``logits`` has size ``sum(nvec)`` on its last dimension and is split into one
     categorical per branch. ``log_prob`` and ``entropy`` sum across branches so
@@ -128,15 +130,15 @@ def discrete_nvec(spec) -> List[int]:
     recovered from the shape, not from ``n``.
     """
     # The MultiCategorical spec subclasses Categorical, so it must match first.
-    if isinstance(spec, MultiCategoricalSpec):
+    if isinstance(spec, MultiCategorical):
         nvec = spec.nvec
         while getattr(nvec, "ndim", 0) > 1:
             nvec = nvec[0]
         return [int(n) for n in nvec]
-    if isinstance(spec, OneHotSpec):
+    if isinstance(spec, OneHot):
         # Last dimension is the one-hot size, i.e. a single branch.
         return [int(spec.space.n)]
-    if isinstance(spec, CategoricalSpec):
+    if isinstance(spec, Categorical):
         n_branches = spec.shape[-1] if len(spec.shape) > 1 else 1
         return [int(spec.space.n)] * int(n_branches)
     raise TypeError(f"Unsupported discrete action spec: {type(spec)}")
@@ -153,7 +155,7 @@ def build_policy(
     """Build a shared-parameter per-agent stochastic policy.
 
     Continuous action spaces use a ``TanhNormal``; discrete (``MultiDiscrete``)
-    spaces use :class:`MultiCategorical`.
+    spaces use :class:`MultiBranchCategorical`.
     """
     n_agents, obs_dim = group_obs_dim(env, group)
     action_spec = group_action_spec(env, group)
@@ -216,7 +218,7 @@ def build_policy(
         spec=env.full_action_spec[group, "action"],
         in_keys={"logits": (group, "logits")},
         out_keys=[(group, "action")],
-        distribution_class=MultiCategorical,
+        distribution_class=MultiBranchCategorical,
         distribution_kwargs={"nvec": nvec},
         return_log_prob=True,
         log_prob_key=(group, "sample_log_prob"),
