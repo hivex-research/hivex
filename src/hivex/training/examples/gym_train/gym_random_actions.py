@@ -51,7 +51,8 @@ def test_gym_random_actions():
             actions = gym_env.generate_rnd_actions()
 
             # Get the new simulation results
-            obs, rew, done, info = gym_env.step(actions)
+            obs, rew, terminated, truncated, info = gym_env.step(actions)
+            done = any(terminated) or any(truncated)
 
             episode_rewards += rew
 

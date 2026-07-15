@@ -17,7 +17,7 @@
 import numpy as np
 from typing import Any, Tuple, Dict, Optional, List, Union, Iterable, Type
 
-from gym import error, spaces, Wrapper
+from gymnasium import error, spaces, Wrapper
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
 from stable_baselines3.common.vec_env import VecEnv
 
@@ -131,9 +131,9 @@ class HivexVecEnvWrapper(VecEnv):
         vec_obs_range_min = []
         vec_obs_range_max = []
         if get_vec_obs_size(group_spec=self.group_spec) > 0:
-            # for vector observation
-            vec_obs_range_min = [np.inf] * get_vec_obs_size(group_spec=self.group_spec)
-            vec_obs_range_max = [-np.inf] * get_vec_obs_size(group_spec=self.group_spec)
+            # for vector observation (unbounded)
+            vec_obs_range_min = [-np.inf] * get_vec_obs_size(group_spec=self.group_spec)
+            vec_obs_range_max = [np.inf] * get_vec_obs_size(group_spec=self.group_spec)
         """Vector observations"""
 
         self.observation_space = spaces.Box(

@@ -134,7 +134,8 @@ def test_gym(agentType):
             actions = gym_env.generate_rnd_actions()
 
             # Get the new simulation results
-            observations, rewards, done, info = gym_env.step(actions)
+            observations, rewards, terminated, truncated, info = gym_env.step(actions)
+            done = any(terminated) or any(truncated)
 
             episode_rewards += rewards
 

@@ -44,13 +44,17 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
    # TorchRL baselines (PPO, MAPPO, QMIX, HAPPO)
    uv sync --extra torchrl --extra pettingzoo --extra test
 
-   # ...or everything, including the legacy dm_env / gym / stable-baselines3 wrappers
+   # ...or everything, including the dm_env and stable-baselines3 wrappers
    uv sync --extra torchrl --extra pettingzoo --extra test --extra dm_env --extra stable_baselines3
    ```
 
    uv reads `.python-version` and `uv.lock`, so the resolved dependency set is
    reproducible. Available extras: `torchrl`, `pettingzoo`, `dm_env`,
    `stable_baselines3`, `test`, `dev`.
+
+   The wrappers target the current APIs of each framework: `gymnasium` (which
+   replaced the discontinued `gym`), `pettingzoo`, `dm_env` and
+   `stable-baselines3`.
 
 3. Test the installation using `pytest`:
 

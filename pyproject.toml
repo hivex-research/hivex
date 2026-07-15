@@ -23,6 +23,8 @@ dependencies = [
     "numpy>=1.21.2,<1.24.0",
     "protobuf==3.20.3",
     "torch>=2.2,<2.4",
+    # Standard env API shared by the gym, stable-baselines3 and pettingzoo wrappers.
+    "gymnasium",
     "wandb",
     "python-dotenv",
     "tqdm",
@@ -40,13 +42,12 @@ torchrl = [
 pettingzoo = [
     "pettingzoo>=1.24",
 ]
-# Legacy single-agent framework wrappers (dm_env / gym / stable-baselines3).
+# Additional framework wrappers.
 dm_env = [
     "dm-env",
 ]
 stable_baselines3 = [
     "stable-baselines3",
-    "gym",
 ]
 dev = [
     "black",

@@ -19,7 +19,7 @@
 import numpy as np
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from gym import error, Env, spaces, Space
+from gymnasium import error, Env, spaces, Space
 
 # ML-Agents
 from mlagents_envs.base_env import ActionTuple, DecisionSteps, TerminalSteps
@@ -38,7 +38,8 @@ logger = logging_util.get_logger(__name__)
 logging_util.set_log_level(logging_util.INFO)
 """Logger."""
 
-GymStepResult = Tuple[np.ndarray, float, bool, Dict]
+GymStepResult = Tuple[np.ndarray, float, bool, bool, Dict]
+"""Gymnasium step tuple: (observation, reward, terminated, truncated, info)."""
 """Gym step result shape."""
 
 
@@ -132,11 +133,19 @@ class HivexGymWrapper(Env):
         self.multi_agent_observations = [None] * self.n_agents
         self.multi_agent_rewards = np.zeros(self.n_agents, dtype=np.float32)
 
-    def reset(self) -> Union[List[np.ndarray], np.ndarray]:
-        """Resets the state of the environment and returns an initial observation.
+    def reset(
+        self,
+        seed: Optional[int] = None,
+        options: Optional[dict] = None,
+    ) -> Tuple[Union[List[np.ndarray], np.ndarray], Dict]:
+        """Resets the environment and returns the initial observation and info.
 
+        Args:
+            seed (int): Seed for the environment.
+            options (dict): Additional reset options (unused).
         Returns:
-            observation (np.ndarray/list(np.ndarray)): The initial observation of the space.
+            observation (np.ndarray/list(np.ndarray)): The initial observation.
+            info (dict): Auxiliary diagnostic information.
         """
         # Reset unity environment
         self.env.reset()
@@ -144,19 +153,21 @@ class HivexGymWrapper(Env):
         decision_step, _ = self.env.get_steps(self.name)
         # Step environment
         res: GymStepResult = self.single_step(decision_step)
-        return res[0]
+        return res[0], res[-1]
 
     def step(self, actions: np.ndarray) -> GymStepResult:
-        """Run one timestep of the environment's dynamics. Accepts an action and returns a tuple (observation, reward, done, info).
+        """Run one timestep of the environment's dynamics.
 
-        Accepts an action and returns a tuple (observation, reward, done, info).
+        Accepts an action and returns a tuple
+        (observation, reward, terminated, truncated, info).
 
         Args:
             action (list(object)): An action provided by the environment.
         Returns:
             observation (object/list(object)): Agent's observation of the current environment.
             reward (float/list(float)) : Amount of reward returned after previous action.
-            done (bool/list(bool)): Whether the episode has ended.
+            terminated (list(bool)): Whether each agent's episode ended naturally.
+            truncated (list(bool)): Whether each agent's episode was interrupted.
             info (dict): Contains auxiliary diagnostic information.
         """
 
@@ -199,24 +210,28 @@ class HivexGymWrapper(Env):
     def single_step(self, info: Union[DecisionSteps, TerminalSteps]) -> GymStepResult:
         """Performs a single step.
 
-        Accepts an info and returns a tuple (observation, reward, done, info).
-
         Args:
             info (list(object)): Current step info tuple provided by the environment.
         Returns:
-            A `GymStepResult` namedtuple containing:
+            A `GymStepResult` tuple containing:
             observation (Tuple(agent, observation)): Agent's observation of the current environment,
                 where observation consists of a list of Tuple([visual observations], vector observations).
             reward (float/list(float)) : Amount of reward returned after previous action.
-            done (bool/list(bool)): Whether the episode has ended.
+            terminated (list(bool)): Whether each agent's episode ended naturally.
+            truncated (list(bool)): Whether each agent's episode was interrupted
+                (e.g. by a max-step limit).
             info (dict): Contains auxiliary diagnostic information.
         """
 
-        # check if environment is done
-        dones = [False] * self.n_agents
+        # Check which agents finished. ML-Agents flags interrupted episodes
+        # (max-step truncation) via ``terminal_steps.interrupted``.
+        terminateds = [False] * self.n_agents
+        truncateds = [False] * self.n_agents
         if isinstance(info, TerminalSteps):
-            for agent in info:
-                dones[agent] = True
+            for index, agent_id in enumerate(info.agent_id):
+                interrupted = bool(info.interrupted[index])
+                truncateds[agent_id] = interrupted
+                terminateds[agent_id] = not interrupted
 
         decision_steps, terminal_steps = self.env.get_steps(behavior_name=self.name)
 
@@ -236,7 +251,8 @@ class HivexGymWrapper(Env):
         return (
             self.multi_agent_observations,
             self.multi_agent_rewards,
-            dones,
+            terminateds,
+            truncateds,
             {"step": info},
         )
 

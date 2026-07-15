@@ -388,6 +388,7 @@ name = "hivex"
 version = "1.0.1a0"
 source = { editable = "." }
 dependencies = [
+    { name = "gymnasium" },
     { name = "mlagents" },
     { name = "numpy" },
     { name = "protobuf" },
@@ -412,7 +413,6 @@ pettingzoo = [
     { name = "pettingzoo" },
 ]
 stable-baselines3 = [
-    { name = "gym" },
     { name = "stable-baselines3" },
 ]
 test = [
@@ -427,7 +427,7 @@ torchrl = [
 requires-dist = [
     { name = "black", marker = "extra == 'dev'" },
     { name = "dm-env", marker = "extra == 'dm-env'" },
-    { name = "gym", marker = "extra == 'stable-baselines3'" },
+    { name = "gymnasium" },
     { name = "mlagents", specifier = "==0.30.0" },
     { name = "numpy", specifier = ">=1.21.2,<1.24.0" },
     { name = "pdoc3", marker = "extra == 'dev'" },
