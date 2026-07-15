@@ -26,37 +26,41 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
 
 <br>
 
-## Installation using conda virtual environment (recommendet)
+## Installation
 
-The installation steps are
-as follows:
+`hivex` uses [uv](https://docs.astral.sh/uv/) and a `pyproject.toml`. Python
+**3.10** is required (ML-Agents 0.30 does not support newer versions).
 
-1. Create and activate a virtual environment, e.g.:
-
-   ```shell
-   conda create -n hivex python=3.9 -y
-   conda activate hivex
-   ```
-
-2. Install `ml-agents`:
-
-   ```shell
-   pip install git+https://github.com/Unity-Technologies/ml-agents.git@release_20
-   ```
-
-3. Install `hivex`:
+1. Clone the repository:
 
    ```shell
    git clone git@github.com:hivex-research/hivex.git
    cd hivex
-   pip install -e . --no-deps
    ```
 
-4. Test the `hivex` installation using `pytest`:
+2. Create the environment and install `hivex` with the extras you need:
+
    ```shell
-   pip install pytest
-   pytest tests/test_hivex.py
+   # TorchRL baselines (PPO, MAPPO, QMIX, HAPPO)
+   uv sync --extra torchrl --extra pettingzoo --extra test
+
+   # ...or everything, including the legacy dm_env / gym / stable-baselines3 wrappers
+   uv sync --extra torchrl --extra pettingzoo --extra test --extra dm_env --extra stable_baselines3
    ```
+
+   uv reads `.python-version` and `uv.lock`, so the resolved dependency set is
+   reproducible. Available extras: `torchrl`, `pettingzoo`, `dm_env`,
+   `stable_baselines3`, `test`, `dev`.
+
+3. Test the installation using `pytest`:
+
+   ```shell
+   uv run pytest tests/test_hivex.py            # framework wrappers
+   uv run pytest tests/test_torchrl_baselines.py  # TorchRL baselines
+   ```
+
+   Both suites drive the bundled rolling-ball Unity build in `tests/environments`,
+   so no extra downloads are required.
 
 ## Train and Test the Baseline using ML-Agents
 
@@ -81,6 +85,70 @@ as follows:
    ```shell
    python src/hivex/training/baseline/ml_agents/train_test_pipeline.py
    ```
+
+## Train and Test the Baselines using TorchRL
+
+Four multi-agent algorithms are implemented on top of [TorchRL](https://pytorch.org/rl/):
+**PPO** (independent PPO with parameter sharing), **MAPPO** (centralized critic),
+**QMIX** (monotonic value factorization) and **HAPPO** (sequential heterogeneous-agent PPO).
+
+They reuse the same Unity binaries as the ML-Agents baseline (see step 1–2 above).
+
+### Running
+
+The `hivex-baselines` CLI runs the full train/test grid for each
+(algorithm, environment) pairing:
+
+```shell
+# One algorithm on one environment
+uv run hivex-baselines --algorithm ppo --environment WindFarmControl
+
+# Several at once (each pairing gets its own base port)
+uv run hivex-baselines -a ppo -a mappo -e WindFarmControl -e OceanPlasticCollection
+
+# Log to Weights & Biases; train only
+uv run hivex-baselines -a happo -e AerialWildfireSuppression \
+    --wandb-project hivex-baselines --no-test
+```
+
+Useful options: `--device cpu|cuda`, `--base-port 5005`, `--wandb-project NAME`,
+`--train/--no-train`, `--test/--no-test`, `--graphics/--no-graphics`.
+
+For each environment the pipeline sweeps every task/difficulty (or pattern)
+combination declared in the experiment config, repeating each one
+`train_run_count` times, then evaluates each trained policy `test_run_count`
+times. Checkpoints and logs are written to:
+
+```
+results_torchrl/<algorithm>/<environment>/{train,test}/<environment>_<params>_run_id_<n>_<mode>/
+```
+
+### Algorithm / environment support
+
+QMIX requires discrete actions, so it only applies to the three discrete
+environments. The others are continuous or hybrid (continuous + discrete).
+
+| Environment                | Agents | Action space                       | PPO / MAPPO / HAPPO | QMIX |
+| -------------------------- | ------ | ---------------------------------- | :-----------------: | :--: |
+| WindFarmControl            | 8      | discrete `(3,)`                    |         ✅          |  ✅  |
+| WildfireResourceManagement | 9      | discrete `(3,3,3,3)`               |         ✅          |  ✅  |
+| OceanPlasticCollection     | 6      | discrete `(2,3)`                   |         ✅          |  ✅  |
+| DroneBasedReforestation    | 3      | hybrid (3 continuous + `(2,)`)     |         ✅          |  —   |
+| AerialWildfireSuppression  | 3      | hybrid (1 continuous + `(2,)`)     |         ✅          |  —   |
+
+### Configuration
+
+- **Experiments** (env path, seed, run counts, task/difficulty grid):
+  `src/hivex/training/baseline/torchrl/configs/experiments/<Environment>.yaml`
+- **Hyperparameters** (network, optimization, collection, evaluation):
+  `src/hivex/training/baseline/torchrl/configs/algorithms/<algorithm>.yaml`
+
+> **Note on scale.** The default grids are large: 212 task/difficulty
+> combinations across the five environments, times `train_run_count: 3`, times
+> `total_frames: 1000000` per run. Running *every* algorithm on *every*
+> environment is a substantial compute budget. To scope a run down, reduce
+> `total_frames` / `train_run_count`, or trim the `environment_parameters` lists
+> in the experiment config.
 
 ## Citing HIVEX
 
