@@ -30,7 +30,7 @@ from mlagents_envs.side_channel.environment_parameters_channel import (
 )
 from mlagents_envs.environment import UnityEnvironment
 
-from torchrl.data import UnboundedContinuousTensorSpec
+from torchrl.data import Unbounded
 from torchrl.envs import Compose, PettingZooWrapper, RewardSum, TransformedEnv
 from torchrl.envs.transforms import Transform
 
@@ -67,7 +67,7 @@ class AgentObsToState(Transform):
         group_obs_spec = observation_spec[self.group, "observation"]
         n_agents = group_obs_spec.shape[-2]
         obs_dim = group_obs_spec.shape[-1]
-        observation_spec["state"] = UnboundedContinuousTensorSpec(
+        observation_spec["state"] = Unbounded(
             shape=(*observation_spec.shape, n_agents * obs_dim),
             device=observation_spec.device,
         )

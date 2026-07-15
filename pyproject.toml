@@ -22,7 +22,7 @@ dependencies = [
     "mlagents==0.30.0",
     "numpy>=1.21.2,<1.24.0",
     "protobuf==3.20.3",
-    "torch>=2.2,<2.4",
+    "torch>=2.2",
     # Standard env API shared by the gym, stable-baselines3 and pettingzoo wrappers.
     "gymnasium",
     "wandb",
@@ -34,9 +34,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # TorchRL MARL stack (PPO / MAPPO / QMIX / HAPPO).
+# torchrl and tensordict are released as a matched pair.
 torchrl = [
-    "torchrl>=0.4,<0.6",
-    "tensordict>=0.4,<0.6",
+    "torchrl>=0.13,<0.14",
+    "tensordict>=0.13,<0.14",
 ]
 # PettingZoo ParallelEnv API required by the TorchRL wrapper.
 pettingzoo = [
@@ -73,7 +74,7 @@ packages = ["src/hivex"]
 # caps that predate the TorchRL stack. HIVEX has always run a modern torch
 # alongside it, so we override those transitive pins to a coherent set.
 override-dependencies = [
-    "torch>=2.2,<2.4",
+    "torch>=2.2",
     "numpy>=1.21.2,<1.24.0",
     "protobuf==3.20.3",
     "pettingzoo>=1.24",

@@ -27,12 +27,14 @@ from typing import List, Tuple
 import torch
 import torch.distributions as D
 from tensordict.nn import TensorDictModule
+# Imported with a ``Spec`` suffix: torchrl's spec classes share names with the
+# distributions below (e.g. MultiCategorical), so aliasing keeps them distinct.
 from torchrl.data import (
-    BoundedTensorSpec,
-    DiscreteTensorSpec,
-    MultiDiscreteTensorSpec,
-    OneHotDiscreteTensorSpec,
-    UnboundedContinuousTensorSpec,
+    Bounded as BoundedSpec,
+    Categorical as CategoricalSpec,
+    MultiCategorical as MultiCategoricalSpec,
+    OneHot as OneHotSpec,
+    UnboundedContinuous as UnboundedContinuousSpec,
 )
 from torchrl.modules import (
     MultiAgentMLP,
@@ -44,12 +46,10 @@ from torchrl.modules import (
 
 from hivex.training.baseline.torchrl import GROUP
 
-CONTINUOUS_SPECS = (BoundedTensorSpec, UnboundedContinuousTensorSpec)
-DISCRETE_SPECS = (
-    DiscreteTensorSpec,
-    MultiDiscreteTensorSpec,
-    OneHotDiscreteTensorSpec,
-)
+# NB: ``UnboundedDiscrete`` subclasses ``Unbounded``, so match the explicitly
+# continuous spec rather than the shared base class.
+CONTINUOUS_SPECS = (BoundedSpec, UnboundedContinuousSpec)
+DISCRETE_SPECS = (CategoricalSpec, MultiCategoricalSpec, OneHotSpec)
 
 
 class MultiCategorical(D.Distribution):
@@ -121,21 +121,22 @@ def discrete_nvec(spec) -> List[int]:
     """Branch sizes for a discrete action spec.
 
     A group action spec has shape ``(n_agents, n_branches)``. TorchRL represents
-    *ragged* branches as a ``MultiDiscreteTensorSpec`` carrying an explicit
+    *ragged* branches as a ``MultiCategorical`` carrying an explicit
     ``nvec`` (replicated across the agent dimension), but collapses *uniform*
-    branches into a ``DiscreteTensorSpec`` whose last dimension is the branch
+    branches into a ``Categorical`` whose last dimension is the branch
     count and whose ``n`` is the shared branch size — so the branch count must be
     recovered from the shape, not from ``n``.
     """
-    if isinstance(spec, MultiDiscreteTensorSpec):
+    # The MultiCategorical spec subclasses Categorical, so it must match first.
+    if isinstance(spec, MultiCategoricalSpec):
         nvec = spec.nvec
         while getattr(nvec, "ndim", 0) > 1:
             nvec = nvec[0]
         return [int(n) for n in nvec]
-    if isinstance(spec, OneHotDiscreteTensorSpec):
+    if isinstance(spec, OneHotSpec):
         # Last dimension is the one-hot size, i.e. a single branch.
         return [int(spec.space.n)]
-    if isinstance(spec, DiscreteTensorSpec):
+    if isinstance(spec, CategoricalSpec):
         n_branches = spec.shape[-1] if len(spec.shape) > 1 else 1
         return [int(spec.space.n)] * int(n_branches)
     raise TypeError(f"Unsupported discrete action spec: {type(spec)}")

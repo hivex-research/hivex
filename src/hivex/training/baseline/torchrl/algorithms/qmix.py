@@ -28,8 +28,8 @@ from typing import Callable, List, Optional
 
 import torch
 from tensordict.nn import TensorDictModule, TensorDictSequential
-from torchrl.collectors import SyncDataCollector
-from torchrl.data import DiscreteTensorSpec
+from torchrl.collectors import Collector
+from torchrl.data import Categorical
 from torchrl.data.replay_buffers import RandomSampler, ReplayBuffer
 from torchrl.data.replay_buffers.storages import LazyTensorStorage
 from torchrl.envs import TransformedEnv
@@ -80,14 +80,14 @@ class UnflattenAction(Transform):
     def transform_input_spec(self, input_spec):
         n_actions = int(math.prod(self.nvec))
         device = input_spec.device
-        input_spec["full_action_spec", self.group, "action"] = DiscreteTensorSpec(
+        input_spec["full_action_spec", self.group, "action"] = Categorical(
             n=n_actions, shape=(self.n_agents,), device=device
         )
         return input_spec
 
 
-def _flat_action_spec(n_agents: int, n_actions: int, device: str) -> DiscreteTensorSpec:
-    return DiscreteTensorSpec(n=n_actions, shape=(n_agents,), device=device)
+def _flat_action_spec(n_agents: int, n_actions: int, device: str) -> Categorical:
+    return Categorical(n=n_actions, shape=(n_agents,), device=device)
 
 
 def _build_modules(env, config: dict, device: str, group: str = GROUP):
@@ -199,12 +199,15 @@ def run(
         return
 
     # --- Training ---
-    collector = SyncDataCollector(
+    collector = Collector(
         env,
         qnet_explore,
         frames_per_batch=config["frames_per_batch"],
         total_frames=config["total_frames"],
         device=device,
+        # Policies here are stateless MLPs, but this matches the torchrl v0.15
+        # default and silences the forward-compat warning.
+        auto_register_policy_transforms=True,
     )
     buffer = ReplayBuffer(
         storage=LazyTensorStorage(config["buffer_size"], device=device),

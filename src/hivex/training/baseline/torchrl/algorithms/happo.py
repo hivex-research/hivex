@@ -33,7 +33,7 @@ from typing import Callable, Optional
 
 import torch
 from tensordict import TensorDict
-from torchrl.collectors import SyncDataCollector
+from torchrl.collectors import Collector
 from torchrl.data.replay_buffers import ReplayBuffer, SamplerWithoutReplacement
 from torchrl.data.replay_buffers.storages import LazyTensorStorage
 from torchrl.objectives.value import GAE
@@ -74,12 +74,15 @@ def _train(
     policy = build_policy(env, config, device, share_params=False)
     critic = build_critic(env, config, device, centralized=True)
 
-    collector = SyncDataCollector(
+    collector = Collector(
         env,
         policy,
         frames_per_batch=config["frames_per_batch"],
         total_frames=config["total_frames"],
         device=device,
+        # Policies here are stateless MLPs, but this matches the torchrl v0.15
+        # default and silences the forward-compat warning.
+        auto_register_policy_transforms=True,
     )
     buffer = ReplayBuffer(
         storage=LazyTensorStorage(config["frames_per_batch"], device=device),

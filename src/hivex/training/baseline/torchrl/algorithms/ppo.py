@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 import torch
-from torchrl.collectors import SyncDataCollector
+from torchrl.collectors import Collector
 from torchrl.data.replay_buffers import ReplayBuffer, SamplerWithoutReplacement
 from torchrl.data.replay_buffers.storages import LazyTensorStorage
 from torchrl.envs.utils import ExplorationType, set_exploration_type
@@ -65,12 +65,15 @@ def ppo_family_train(
     env = make_env()
     policy, critic = _build_modules(env, config, device, centralized)
 
-    collector = SyncDataCollector(
+    collector = Collector(
         env,
         policy,
         frames_per_batch=config["frames_per_batch"],
         total_frames=config["total_frames"],
         device=device,
+        # Policies here are stateless MLPs, but this matches the torchrl v0.15
+        # default and silences the forward-compat warning.
+        auto_register_policy_transforms=True,
     )
     buffer = ReplayBuffer(
         storage=LazyTensorStorage(config["frames_per_batch"], device=device),
@@ -82,8 +85,8 @@ def ppo_family_train(
         actor_network=policy,
         critic_network=critic,
         clip_epsilon=config["clip_epsilon"],
-        entropy_coef=config["entropy_coef"],
-        critic_coef=config["critic_coef"],
+        entropy_coeff=config["entropy_coef"],
+        critic_coeff=config["critic_coef"],
         normalize_advantage=False,
     )
     loss_module.set_keys(
