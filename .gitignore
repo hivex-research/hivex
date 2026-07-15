@@ -168,6 +168,7 @@ cython_debug/
 /docs/images/hivex_HX_logo.png
 /dev
 /results
+/results_torchrl
 /src/hivex/training/baseline/ml_agents/configs/mlagents/tmp
 docs/html
 

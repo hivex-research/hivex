@@ -116,7 +116,38 @@ uv run hivex-baselines -a happo -e AerialWildfireSuppression \
 ```
 
 Useful options: `--device cpu|cuda`, `--base-port 5005`, `--wandb-project NAME`,
-`--train/--no-train`, `--test/--no-test`, `--graphics/--no-graphics`.
+`--train/--no-train`, `--test/--no-test`, `--graphics/--no-graphics`,
+`--total-frames N`, `--algorithm-config PATH`.
+
+### Verifying a setup before a full sweep
+
+A full sweep is long (see the note below), and a bad environment path, port
+clash or unsupported action space will not surface until a run starts. Do a
+short smoke run first — `--total-frames` overrides the config, so no files need
+editing:
+
+```shell
+# Train only, a handful of frames per run, no evaluation.
+uv run hivex-baselines -a qmix -e WindFarmControl --total-frames 128 --no-test
+```
+
+If that prints losses and writes a checkpoint under `results_torchrl/`, then the
+environment binary, action-space handling and logging are all wired up
+correctly. Drop `--total-frames`/`--no-test` for the real run.
+
+`--total-frames` only shortens each *run*: the task/difficulty grid is still
+swept, and **every permutation launches Unity once**, which dominates the
+wall-clock of a short run. For a genuinely fast single-permutation check, copy
+the experiment config and cut each `environment_parameters` list down to one
+value (e.g. `pattern: [0]`, `task: [0]`) — the grid sizes are otherwise 4
+(OceanPlasticCollection) to 90 (AerialWildfireSuppression).
+
+To try different hyperparameters without touching the shipped configs, copy one
+and point at it:
+
+```shell
+uv run hivex-baselines -a ppo -e WindFarmControl --algorithm-config my_ppo.yaml
+```
 
 For each environment the pipeline sweeps every task/difficulty (or pattern)
 combination declared in the experiment config, repeating each one
