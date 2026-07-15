@@ -105,8 +105,14 @@ def run_pipeline(
     wandb_project: Optional[str] = None,
     do_train: bool = True,
     do_test: bool = True,
+    total_frames: Optional[int] = None,
 ) -> None:
-    """Run the full train/test grid for one algorithm on one environment."""
+    """Run the full train/test grid for one algorithm on one environment.
+
+    Args:
+        total_frames: Overrides the algorithm config's ``total_frames``. Useful
+            for a short smoke run before committing to a full sweep.
+    """
     from hivex.training.baseline.torchrl.algorithms import get_trainer
 
     trainer = get_trainer(algorithm)
@@ -117,6 +123,8 @@ def run_pipeline(
             Path(__file__).parent / "configs" / "algorithms" / f"{algorithm}.yaml"
         )
     algo_cfg = load_yaml(algorithm_config)
+    if total_frames is not None:
+        algo_cfg["total_frames"] = total_frames
 
     experiment_name = exp["experiment_name"]
     env_path = resolve_env_path(exp["env_path"])

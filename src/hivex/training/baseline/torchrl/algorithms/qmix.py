@@ -32,7 +32,6 @@ from torchrl.collectors import Collector
 from torchrl.data import Categorical
 from torchrl.data.replay_buffers import RandomSampler, ReplayBuffer
 from torchrl.data.replay_buffers.storages import LazyTensorStorage
-from torchrl.envs import TransformedEnv
 from torchrl.envs.transforms import Transform
 from torchrl.envs.utils import ExplorationType, set_exploration_type
 from torchrl.modules import EGreedyModule, MultiAgentMLP, QMixer, QValueModule
@@ -125,6 +124,13 @@ def _build_modules(env, config: dict, device: str, group: str = GROUP):
             (group, "chosen_action_value"),
         ],
         spec=flat_spec,
+        # The spec covers the whole agent group, so its shape (n_agents,) is the
+        # action shape - but torchrl reads the agent dim as a batch dim and then
+        # expects (n_agents, n_agents) per sample. The emitted actions are
+        # correct, so disable the check rather than let it reshape them
+        # (strict_shape="auto" raises outright here). Without this the default
+        # becomes an error in torchrl v0.14.
+        strict_shape=False,
     )
     qnet = TensorDictSequential(q_module, value_module)
     qnet_explore = TensorDictSequential(
@@ -153,8 +159,14 @@ def _build_modules(env, config: dict, device: str, group: str = GROUP):
 
 
 def _wrap_env(env, nvec: List[int], n_agents: int, group: str = GROUP):
-    """Append the flat->MultiDiscrete inverse transform to the env."""
-    return TransformedEnv(env, UnflattenAction(nvec, n_agents, group))
+    """Append the flat->MultiDiscrete inverse transform to the env.
+
+    ``make_env`` already returns a ``TransformedEnv``, so append to its existing
+    transform chain rather than nesting another ``TransformedEnv`` around it:
+    nesting relies on auto-unwrapping, whose default torchrl is changing.
+    """
+    env.append_transform(UnflattenAction(nvec, n_agents, group))
+    return env
 
 
 def run(

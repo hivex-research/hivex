@@ -63,6 +63,14 @@ def main(
     train: bool = typer.Option(True, help="Run the training phase."),
     test: bool = typer.Option(True, help="Run the evaluation phase."),
     graphics: bool = typer.Option(False, help="Render the Unity window."),
+    algorithm_config: Optional[Path] = typer.Option(
+        None,
+        help="Override the algorithm hyperparameter YAML (default: configs/algorithms/<algorithm>.yaml).",
+    ),
+    total_frames: Optional[int] = typer.Option(
+        None,
+        help="Override total_frames per run. Use a small value for a quick smoke run.",
+    ),
 ) -> None:
     """Run the train/test grid for each (algorithm, environment) pair."""
     port_offset = 0
@@ -78,19 +86,22 @@ def main(
                 raise typer.BadParameter(
                     f"No experiment config for '{env_name}' at {experiment_config}."
                 )
-            algorithm_config = ALGORITHMS_DIR / f"{algo.lower()}.yaml"
+            algo_config = algorithm_config or ALGORITHMS_DIR / f"{algo.lower()}.yaml"
+            if not algo_config.exists():
+                raise typer.BadParameter(f"No algorithm config at {algo_config}.")
 
             typer.echo(f"=== {algo} on {env_name} (base_port={base_port + port_offset}) ===")
             run_pipeline(
                 experiment_config=experiment_config,
                 algorithm=algo.lower(),
-                algorithm_config=algorithm_config,
+                algorithm_config=algo_config,
                 device=device,
                 base_port=base_port + port_offset,
                 no_graphics=not graphics,
                 wandb_project=wandb_project,
                 do_train=train,
                 do_test=test,
+                total_frames=total_frames,
             )
             # Offset the base port per pairing so successive/parallel runs are safe.
             port_offset += 100
