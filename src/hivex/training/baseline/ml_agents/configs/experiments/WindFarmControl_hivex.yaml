@@ -2,3 +2,5 @@ experiment_name: WindFarmControl
 config_path: /configs/mlagents/WindFarmControl_hivex.yaml
 train_run_count: 3
 test_run_count: 3
+# 10 episodes x 8 turbines x 2000 steps
+test_max_steps: 160000

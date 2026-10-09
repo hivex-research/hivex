@@ -74,10 +74,14 @@ def create_config_files(
                 all_range_parameter_values.append(item[-1])
 
         parameter_permutations = list(itertools.product(*all_range_parameter_values))
+        base_seed = configuration.get("env_settings", {}).get("seed")
 
         for test_run_id in range(run_count):
             for _, parameter_permutation in enumerate(parameter_permutations):
                 new_configuration = configuration
+                # repeated runs must differ in seed, otherwise they are (near-)identical
+                if base_seed is not None:
+                    new_configuration["env_settings"]["seed"] = base_seed + test_run_id
                 name_suffix = ""
                 for key, value in zip(all_range_parameter_keys, parameter_permutation):
                     setInDict(new_configuration, key, value)

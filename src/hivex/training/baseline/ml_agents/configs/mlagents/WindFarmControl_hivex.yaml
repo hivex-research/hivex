@@ -32,6 +32,7 @@ engine_settings:
 
 env_settings:
   env_path: /dev_environments/Hivex_WindFarmControl_win
+  num_envs: 4
   # training: 5000, inference: 6000
   seed: 5000
 
