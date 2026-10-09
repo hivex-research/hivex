@@ -8,5 +8,7 @@ environment_parameters:
   # Pattern: 0 Default, 1 Grid, 2 Chain, 3 Circle, 4 Square, 5 Cross,
   # 6 Two_Rows, 7 Field, 8 Random
   pattern: [0, 1, 2, 3, 4, 5, 6, 7, 8]
-  # Generate Energy: 0, Avoid Damage: 1
-  task: [0, 1]
+  # 0 main (0.25 own + 0.75 farm power, wakes), 1 avoid_damage (gusts),
+  # 2 individual_energy (own power only, wakes; ablation of the shared term)
+  # Obs 31 per turbine, 1 discrete branch of 3, 2000-step episodes, return in [0, 100].
+  task: [0, 1, 2]
