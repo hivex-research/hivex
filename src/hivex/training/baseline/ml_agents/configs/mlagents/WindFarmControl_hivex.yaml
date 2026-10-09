@@ -45,4 +45,5 @@ environment_parameters:
   task: [0, 1, 2]
   # Episode return = 100 x episode-mean reward term (reward_scale, default 100).
   # Optional: episode_length (2000), wake (0/1), own_power_weight, wind_speed (1.0),
-  # reference_policy (0 agent, 1 random, 2 greedy)
+  # wind_direction (prevailing, deg ccw from +x, 0 = along the rows), wind_direction_spread
+  # (std of the episode's base direction, 10; >= 180 uniform), reference_policy (0 agent, 1 random, 2 greedy)
