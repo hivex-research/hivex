@@ -1,0 +1,132 @@
+"""Parallel, resumable Wind Farm Control baseline runner.
+
+Mirrors hivex's ml_agents train_test_pipeline (same run names and results layout under
+D:/dev/hivex/results) but gives every run its own seed, uses 4 envs per run, caps the
+test length and runs several jobs at once. Each job trains, then tests the trained policy
+with the learning rate set to 0 on a different seed. Re-running skips finished runs and
+resumes interrupted training.
+"""
+import copy
+import queue
+import subprocess
+import sys
+import time
+from multiprocessing.pool import ThreadPool
+from pathlib import Path
+
+import yaml
+
+HIVEX = Path("D:/dev/hivex")
+ML = HIVEX / "src/hivex/training/baseline/ml_agents"
+BASE_CONFIG = ML / "configs/mlagents/WindFarmControl_hivex.yaml"
+ENV_PATH = ML / "dev_environments/Hivex_WindFarmControl_win/Hivex_WindfarmControl.exe"
+LEARN = "C:/Users/pdsie/anaconda3/envs/hivex-research-mlagents/Scripts/mlagents-learn.exe"
+OUT = Path(__file__).parent
+CONFIGS = OUT / "configs"
+LOGS = OUT / "logs"
+
+PARALLEL = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+NUM_ENVS = 4
+TEST_MAX_STEPS = 160000  # 10 episodes x 8 turbines x 2000 steps
+RUNS = 3
+
+# each running job owns one block of 20 ports (train: +0..3, test: +10..13)
+SLOTS = queue.Queue()
+for _slot in range(PARALLEL):
+    SLOTS.put(7000 + 20 * _slot)
+
+
+def jobs():
+    # main grid, ordered so early results cover every task and pattern
+    for run_id in range(RUNS):
+        for task in (0, 1, 2):
+            for pattern in range(9):
+                yield ("WindFarmControl", f"pattern_{pattern}_task_{task}", run_id,
+                       {"pattern": pattern, "task": task})
+    # agent-count scalability (Random layout, main task)
+    for run_id in range(RUNS):
+        for count in (1, 2, 4, 8, 12, 16):
+            yield ("WindFarmControl_agent_count", f"pattern_8_task_0_agent_count_{count}", run_id,
+                   {"pattern": 8, "task": 0, "agent_count": count})
+
+
+def write_config(name, params, run_id, test, init_path=None):
+    cfg = copy.deepcopy(yaml.safe_load(open(BASE_CONFIG)))
+    cfg["env_settings"]["env_path"] = ENV_PATH.as_posix()
+    cfg["env_settings"]["num_envs"] = NUM_ENVS
+    cfg["env_settings"]["seed"] = (6000 if test else 5000) + run_id
+    cfg["environment_parameters"] = dict(params)
+    behavior = cfg["behaviors"]["Agent"]
+    if test:
+        behavior["hyperparameters"]["learning_rate"] = 0
+        behavior["hyperparameters"]["learning_rate_schedule"] = "constant"
+        behavior["max_steps"] = TEST_MAX_STEPS
+        behavior["init_path"] = init_path
+    path = CONFIGS / f"{name}_{'test' if test else 'train'}.yaml"
+    yaml.safe_dump(cfg, open(path, "w"), default_flow_style=False)
+    return path
+
+
+def run(cfg_path, run_id_str, port, log_name, resume=False):
+    cmd = [LEARN, cfg_path.as_posix(), f"--run-id={run_id_str}", f"--base-port={port}"]
+    if resume:
+        cmd.append("--resume")
+    with open(LOGS / log_name, "a") as f:
+        return subprocess.run(cmd, cwd=HIVEX, stdout=f, stderr=subprocess.STDOUT).returncode
+
+
+def log(msg):
+    line = time.strftime("%Y-%m-%d %H:%M:%S ") + msg
+    print(line, flush=True)
+    with open(OUT / "driver.log", "a") as f:
+        f.write(line + "\n")
+
+
+def run_job(spec, port):
+    experiment, suffix, run_id, params = spec
+    name = f"{experiment}_{suffix}_run_id_{run_id}"
+    train_dir = HIVEX / "results" / experiment / "train" / f"{name}_train"
+    test_dir = HIVEX / "results" / experiment / "test" / f"{name}_test"
+
+    if not (train_dir / "Agent.onnx").exists():
+        resume = train_dir.exists()
+        if resume:
+            log(f"[{name}] incomplete train dir, resuming")
+        t0 = time.time()
+        cfg = write_config(name, params, run_id, test=False)
+        rc = run(cfg, f"{experiment}/train/{name}_train", port, f"{name}_train.log", resume=resume)
+        log(f"[{name}] train rc={rc} {(time.time() - t0) / 60:.1f} min")
+        if rc != 0 or not (train_dir / "Agent.onnx").exists():
+            return name, "train failed"
+
+    if not (test_dir / "Agent.onnx").exists():
+        t0 = time.time()
+        cfg = write_config(name, params, run_id, test=True,
+                           init_path=(train_dir / "Agent" / "checkpoint.pt").as_posix())
+        rc = run(cfg, f"{experiment}/test/{name}_test", port + 10, f"{name}_test.log",
+                 resume=False)
+        log(f"[{name}] test rc={rc} {(time.time() - t0) / 60:.1f} min")
+        if rc != 0:
+            return name, "test failed"
+    return name, "ok"
+
+
+def job(spec):
+    port = SLOTS.get()
+    try:
+        return run_job(spec, port)
+    except Exception as e:  # keep the pool alive; the job is retried on the next start
+        return f"{spec[0]}_{spec[1]}_run_id_{spec[2]}", f"error {e!r}"
+    finally:
+        SLOTS.put(port)
+
+
+if __name__ == "__main__":
+    CONFIGS.mkdir(parents=True, exist_ok=True)
+    LOGS.mkdir(parents=True, exist_ok=True)
+    all_jobs = list(jobs())
+    log(f"starting {len(all_jobs)} jobs, {PARALLEL} in parallel")
+    with ThreadPool(PARALLEL) as pool:
+        for name, status in pool.imap_unordered(job, all_jobs):
+            log(f"DONE {name}: {status}")
+    log("all jobs finished")
