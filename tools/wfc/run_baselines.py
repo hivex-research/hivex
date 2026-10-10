@@ -25,7 +25,7 @@ OUT = HIVEX / "results" / "_wfc_driver"  # generated configs, per-run logs, driv
 CONFIGS = OUT / "configs"
 LOGS = OUT / "logs"
 
-# usage: run_baselines.py [parallel] [main|ablation]
+# usage: run_baselines.py [parallel] [main|ablation|heldout]
 PARALLEL = int(sys.argv[1]) if len(sys.argv) > 1 else 6
 JOB_SET = sys.argv[2] if len(sys.argv) > 2 else "main"
 NUM_ENVS = 4
@@ -53,9 +53,24 @@ def ablation_jobs():
                    run_id, {"pattern": pattern, "task": task, "neighbour_observations": 0})
 
 
+def heldout_jobs():
+    # Held-out layouts: policies trained on random layouts (pattern 8), tested without further
+    # training on each fixed layout (patterns 0-7), which they never saw. Test-only jobs.
+    for run_id in range(RUNS):
+        for task in (0, 1):
+            source = HIVEX / "results" / "WindFarmControl" / "train" / \
+                f"WindFarmControl_pattern_8_task_{task}_run_id_{run_id}_train"
+            for pattern in range(8):
+                yield ("WindFarmControl_heldout", f"pattern_{pattern}_task_{task}_from_pattern_8", run_id,
+                       {"pattern": pattern, "task": task, "_init_from": source})
+
+
 def jobs():
     if JOB_SET == "ablation":
         yield from ablation_jobs()
+        return
+    if JOB_SET == "heldout":
+        yield from heldout_jobs()
         return
     # main grid, ordered so early results cover every task and pattern
     for run_id in range(RUNS):
@@ -75,7 +90,7 @@ def write_config(name, params, run_id, test, init_path=None):
     cfg["env_settings"]["env_path"] = ENV_PATH.as_posix()
     cfg["env_settings"]["num_envs"] = NUM_ENVS
     cfg["env_settings"]["seed"] = (6000 if test else 5000) + run_id
-    cfg["environment_parameters"] = dict(params)
+    cfg["environment_parameters"] = {k: v for k, v in params.items() if not k.startswith("_")}
     behavior = cfg["behaviors"]["Agent"]
     if test:
         behavior["hyperparameters"]["learning_rate"] = 0
@@ -107,6 +122,10 @@ def run_job(spec, port):
     name = f"{experiment}_{suffix}_run_id_{run_id}"
     train_dir = HIVEX / "results" / experiment / "train" / f"{name}_train"
     test_dir = HIVEX / "results" / experiment / "test" / f"{name}_test"
+    if "_init_from" in params:  # test-only job using another run's trained policy
+        train_dir = Path(params["_init_from"])
+        if not (train_dir / "Agent.onnx").exists():
+            return name, "source policy missing"
 
     if not (train_dir / "Agent.onnx").exists():
         resume = train_dir.exists()
