@@ -72,25 +72,45 @@ def resolve_env_path(env_path: str) -> str:
     return str(path)
 
 
-def make_logger(project: Optional[str], name: str, config: dict) -> Optional[Callable]:
-    """Return a ``log(metrics: dict, step: int)`` callback backed by wandb.
+def make_logger(
+    project: Optional[str], name: str, config: dict, run_dir: Optional[Path] = None
+) -> Optional[Callable]:
+    """Return a ``log(metrics: dict, step: int)`` callback.
 
-    Returns ``None`` when no project is given or wandb is unavailable, in which
-    case the trainer skips logging.
+    Always appends to ``run_dir/metrics.jsonl`` when ``run_dir`` is given, and
+    additionally logs to wandb when a project is given and wandb is available.
+    Returns ``None`` only when neither applies.
     """
-    if project is None:
-        return None
-    try:
-        import wandb
-    except ImportError:
-        return None
+    import json
 
-    run = wandb.init(project=project, name=name, config=config, reinit=True)
+    sinks = []
+    finishers = []
+    if run_dir is not None:
+        path = Path(run_dir) / "metrics.jsonl"
+        path.write_text("")
+
+        def _to_file(metrics: dict, step: int) -> None:
+            with open(path, "a") as f:
+                f.write(json.dumps({"step": step, **metrics}) + "\n")
+
+        sinks.append(_to_file)
+    if project is not None:
+        try:
+            import wandb
+        except ImportError:
+            wandb = None
+        if wandb is not None:
+            run = wandb.init(project=project, name=name, config=config, reinit=True)
+            sinks.append(lambda metrics, step: run.log(metrics, step=step))
+            finishers.append(run.finish)
+    if not sinks:
+        return None
 
     def _log(metrics: dict, step: int) -> None:
-        run.log(metrics, step=step)
+        for sink in sinks:
+            sink(metrics, step)
 
-    _log.finish = run.finish  # type: ignore[attr-defined]
+    _log.finish = lambda: [finish() for finish in finishers]  # type: ignore[attr-defined]
     return _log
 
 
@@ -125,6 +145,9 @@ def run_pipeline(
     algo_cfg = load_yaml(algorithm_config)
     if total_frames is not None:
         algo_cfg["total_frames"] = total_frames
+    # episode length is an environment property: evaluate whole episodes
+    if "eval_max_steps" in exp:
+        algo_cfg["eval_max_steps"] = exp["eval_max_steps"]
 
     experiment_name = exp["experiment_name"]
     env_path = resolve_env_path(exp["env_path"])
@@ -162,7 +185,7 @@ def run_pipeline(
                         add_state=algo_cfg.get("requires_state", False),
                     )
 
-                logger = make_logger(wandb_project, name, {**algo_cfg, **params})
+                logger = make_logger(wandb_project, name, {**algo_cfg, **params}, run_dir)
                 trainer(
                     make_env=env_fn,
                     config=algo_cfg,
@@ -201,7 +224,7 @@ def run_pipeline(
                         add_state=algo_cfg.get("requires_state", False),
                     )
 
-                logger = make_logger(wandb_project, name, {**algo_cfg, **params})
+                logger = make_logger(wandb_project, name, {**algo_cfg, **params}, run_dir)
                 trainer(
                     make_env=env_fn,
                     config=algo_cfg,

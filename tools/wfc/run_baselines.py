@@ -21,11 +21,13 @@ ML = HIVEX / "src/hivex/training/baseline/ml_agents"
 BASE_CONFIG = ML / "configs/mlagents/WindFarmControl_hivex.yaml"
 ENV_PATH = ML / "dev_environments/Hivex_WindFarmControl_win/Hivex_WindfarmControl.exe"
 LEARN = "C:/Users/pdsie/anaconda3/envs/hivex-research-mlagents/Scripts/mlagents-learn.exe"
-OUT = Path(__file__).parent
+OUT = HIVEX / "results" / "_wfc_driver"  # generated configs, per-run logs, driver.log
 CONFIGS = OUT / "configs"
 LOGS = OUT / "logs"
 
+# usage: run_baselines.py [parallel] [main|ablation]
 PARALLEL = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+JOB_SET = sys.argv[2] if len(sys.argv) > 2 else "main"
 NUM_ENVS = 4
 TEST_MAX_STEPS = 160000  # 10 episodes x 8 turbines x 2000 steps
 RUNS = 3
@@ -36,7 +38,25 @@ for _slot in range(PARALLEL):
     SLOTS.put(7000 + 20 * _slot)
 
 
+def ablation_jobs():
+    # Is it multi-agent? Switch off one coupling at a time; pairs with the main-grid runs
+    # of the same pattern, task and run_id.
+    for run_id in range(RUNS):
+        # physical coupling: no wakes (shared vs own reward should no longer differ)
+        for task in (0, 2):
+            for pattern in (1, 2):
+                yield ("WindFarmControl_ablation", f"pattern_{pattern}_task_{task}_wake_0", run_id,
+                       {"pattern": pattern, "task": task, "wake": 0})
+        # information coupling: no neighbour observations
+        for task, pattern in ((0, 1), (0, 2), (1, 0), (1, 2)):
+            yield ("WindFarmControl_ablation", f"pattern_{pattern}_task_{task}_neighbour_observations_0",
+                   run_id, {"pattern": pattern, "task": task, "neighbour_observations": 0})
+
+
 def jobs():
+    if JOB_SET == "ablation":
+        yield from ablation_jobs()
+        return
     # main grid, ordered so early results cover every task and pattern
     for run_id in range(RUNS):
         for task in (0, 1, 2):

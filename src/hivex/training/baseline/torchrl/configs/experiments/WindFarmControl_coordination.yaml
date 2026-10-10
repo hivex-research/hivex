@@ -1,0 +1,14 @@
+# HIVEX WindFarmControl - independent (IPPO) vs centralized-critic (MAPPO) learning
+# on the wake-heavy layouts, for the "is it multi-agent?" comparison.
+experiment_name: WindFarmControl_coordination
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_WindFarmControl_win/Hivex_WindfarmControl.exe
+seed: 5000
+train_run_count: 3
+test_run_count: 3
+# WFC episodes are 2000 steps; evaluate whole episodes
+eval_max_steps: 2000
+environment_parameters:
+  # 1 Grid, 2 Chain
+  pattern: [1, 2]
+  # 0 Farm Energy (shared reward), 2 Individual Energy (own reward)
+  task: [0, 2]

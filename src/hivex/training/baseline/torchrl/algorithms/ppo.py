@@ -167,6 +167,7 @@ def ppo_family_evaluate(
     load_policy(policy, checkpoint_dir)
 
     returns = []
+    agent_returns = []
     with set_exploration_type(ExplorationType.MODE), torch.no_grad():
         for episode in range(config["eval_episodes"]):
             rollout = env.rollout(
@@ -175,14 +176,28 @@ def ppo_family_evaluate(
                 auto_reset=True,
                 break_when_any_done=True,
             )
-            episode_reward = rollout.get(("next", GROUP, "reward")).sum().item()
+            rewards = rollout.get(("next", GROUP, "reward"))
+            episode_reward = rewards.sum().item()
+            # rewards: (steps, n_agents, 1); per-agent return is comparable across agent counts
+            agent_return = episode_reward / rewards.shape[-2]
             returns.append(episode_reward)
+            agent_returns.append(agent_return)
             if logger is not None:
-                logger({"test/episode_reward": episode_reward}, episode)
+                logger(
+                    {
+                        "test/episode_reward": episode_reward,
+                        "test/agent_return": agent_return,
+                        "test/episode_steps": rewards.shape[0],
+                    },
+                    episode,
+                )
 
     if logger is not None and returns:
         logger(
-            {"test/episode_reward_mean": sum(returns) / len(returns)},
+            {
+                "test/episode_reward_mean": sum(returns) / len(returns),
+                "test/agent_return_mean": sum(agent_returns) / len(agent_returns),
+            },
             config["eval_episodes"],
         )
     env.close()
