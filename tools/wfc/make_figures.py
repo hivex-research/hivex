@@ -175,12 +175,19 @@ def scalability_figure(d, out_dir):
     fig, ax = plt.subplots(figsize=(4.7, 2.6))
     ax.errorbar(s.index, s["mean"], yerr=s["std"], color=TEST_COLOR, marker="D", ms=5, lw=1.5,
                 capsize=2, label="Environment/Cumulative Reward")
+    # greedy controller at the same agent counts (reference_policies.py with agent_count)
+    ref_path = Path(__file__).with_name("reference_returns_agent_count.jsonl")
+    if ref_path.exists():
+        greedy = sorted((r["extra"]["agent_count"], r["return"]) for r in map(json.loads, open(ref_path))
+                        if r["policy"] == "greedy")
+        ax.plot([n for n, _ in greedy], [v for _, v in greedy], color="#fe931e", ls="--", marker="o",
+                ms=4, lw=1.2, label="Greedy controller")
     ax.set_title("Wind Farm Control")
     ax.set_xlabel("Agent Count")
     ax.set_ylabel("Average Value")
     ax.set_xticks(s.index)
     ax.grid(alpha=0.25, lw=0.5)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), frameon=True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), frameon=True, ncol=2, fontsize=7)
     fig.tight_layout()
     fig.savefig(out_dir / "WindFarmControl_scalability.pdf")
     plt.close(fig)

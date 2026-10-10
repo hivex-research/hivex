@@ -21,8 +21,11 @@ def run(args):
     env.reset()
     name = list(env.behavior_specs)[0]
     ret, done_returns, steps, agg = {}, [], 0, {}
-    while len(done_returns) < EPISODES * 8 and steps < 2100 * EPISODES:
+    n_agents = None
+    while (n_agents is None or len(done_returns) < EPISODES * n_agents) and steps < 2100 * EPISODES:
         d, t = env.get_steps(name)
+        if n_agents is None and len(d) > 0:
+            n_agents = len(d)
         for a, r in zip(t.agent_id, t.reward):
             done_returns.append(ret.pop(a, 0.0) + r)
         for a, r in zip(d.agent_id, d.reward):
