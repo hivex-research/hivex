@@ -178,7 +178,7 @@ environments. The others are continuous or hybrid (continuous + discrete).
 - **Hyperparameters** (network, optimization, collection, evaluation):
   `src/hivex/training/baseline/torchrl/configs/algorithms/<algorithm>.yaml`
 
-> **Note on scale.** The default grids are large: 212 task/difficulty
+> **Note on scale.** The default grids are large: 221 task/difficulty
 > combinations across the five environments, times `train_run_count: 3`, times
 > `total_frames: 1000000` per run. Running *every* algorithm on *every*
 > environment is a substantial compute budget. To scope a run down, reduce
