@@ -129,7 +129,7 @@ def train_test_figure(d, pattern, task, out_dir):
     return True
 
 
-def heatmap(ax, table, title, fmt):
+def heatmap(ax, cax, table, title, fmt):
     data = table.values.astype(float)
     im = ax.imshow(data, cmap=HEATMAP_CMAP, aspect="auto")
     for (i, j), v in np.ndenumerate(data):
@@ -143,7 +143,7 @@ def heatmap(ax, table, title, fmt):
     ax.tick_params(labelsize=11)
     ax.xaxis.label.set_size(11)
     ax.yaxis.label.set_size(11)
-    cbar = plt.colorbar(im, ax=ax, fraction=0.03, pad=0.04)
+    cbar = plt.colorbar(im, cax=cax)
     cbar.ax.tick_params(labelsize=11)
 
 
@@ -151,11 +151,18 @@ def heatmap_figure(d, out_dir):
     ret = mean_std(test_values(d, "WindFarmControl", RETURN), ["task", "pattern"])["mean"].unstack()
     eff = mean_std(test_values(d, "WindFarmControl", "WindFarmControl/Farm Efficiency"),
                    ["task", "pattern"])["mean"].unstack()
-    # width matches cumulative_reward_multiple.pdf (18 in), height one row of it
-    fig, axes = plt.subplots(1, 2, figsize=(18, 1.9))
-    heatmap(axes[0], ret, "WindFarmControl: Cumulative Reward", ".1f")
-    heatmap(axes[1], eff, "WindFarmControl: Farm Efficiency", ".3f")
-    fig.tight_layout()
+    # One row of cumulative_reward_multiple.pdf (1296 x 146 pt); axes placed where the other
+    # rows' heatmaps and colorbars sit (measured in pt) so the spliced row lines up.
+    W, H = 1296.0, 146.0
+    fig = plt.figure(figsize=(W / 72, H / 72))
+    bottom, height = 39.6 / H, 84.0 / H
+    for (x0, x1, c0, c1), table, title, fmt in [
+        ((42.1, 534.6, 565.6, 569.9), ret, "WindFarmControl: Cumulative Reward", ".1f"),
+        ((668.9, 1161.4, 1193.0, 1196.6), eff, "WindFarmControl: Farm Efficiency", ".3f"),
+    ]:
+        ax = fig.add_axes([x0 / W, bottom, (x1 - x0) / W, height])
+        cax = fig.add_axes([c0 / W, bottom, (c1 - c0) / W, height])
+        heatmap(ax, cax, table, title, fmt)
     fig.savefig(out_dir / "WindFarmControl_heatmaps.pdf")
     plt.close(fig)
 
