@@ -1,4 +1,4 @@
-# HIVEX environment rework procedure
+# HIVEX environment rework checklist
 
 How to rework one HIVEX environment so that it trains well, its multi-agent interaction is real and
 demonstrated, its results are reproducible, and every paper claim about it is true. Distilled from
