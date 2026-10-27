@@ -14,7 +14,9 @@ Repos:
 | Training pipelines, configs, players, tools, results | `D:\dev\hivex` |
 | Paper | `D:\dev\hivex-paper` (`main.tex`; reviews in `ICML_2026_Review.md`, `NeurIPS_2026_AI4GOOD_workshop.md`) |
 
-Branches: `task-reward-redesign` in the Unity repo, `<env>-rework` in hivex and in the paper.
+Branches: all rework is committed and pushed on `env-rework` in all seven repos (2026-10-27; the five
+Unity projects, hivex, hivex-paper). Older working branches: `task-reward-redesign` (Unity), `wfc-rework`
+(hivex, paper). Merging is the user's.
 
 ---
 
@@ -22,11 +24,11 @@ Branches: `task-reward-redesign` in the Unity repo, `<env>-rework` in hivex and 
 
 | Environment | State | Next |
 |---|---|---|
-| Wind Farm Control | Done: physics, tasks, baselines, ablations, MAPPO, held-out, paper. Branches pushed, not merged. | Release: Linux player, `hivex-environments`, `hivex-results`; `WFC_process.pdf` |
-| Ocean Plastic Collection | Done (2026-10-21): couplings, references, metrics, seeding, grid (12), ablations (12), agent counts 1-6 (12), held-out spawn, IPPO/MAPPO, paper. Record `hivex-unity-project-ocean-plastic-collection/OPC_REWORK.md`. Unity commits local on `task-reward-redesign`; hivex and paper uncommitted on `wfc-rework` | Commit and push; release: Linux player, `hivex-environments`, `hivex-results` |
-| Wildfire Resource Management | Done (2026-10-26): audit, prototype, user decisions (reward game kept: resources stay reward-only), player v4, references (also via the test protocol), grid 45/45, ablations 6, held-out 18, IPPO/MAPPO, paper. Record `hivex-unity-project-wildfire-resource-management/WRM_REWORK.md`. Unity commits on `task-reward-redesign`; hivex and paper uncommitted on `wfc-rework` | Illustrations from the demo (fixed in v9: skybox); commit and push; release |
-| Drone-Based Reforestation | Done (2026-10-24): survey-map coupling, map camera, 5 tasks x 5 levels, references, grid 75/75, ablations 15, agent counts 15, held-out 18, IPPO/MAPPO, paper results. Player v15. Record `hivex-unity-project-drone-based-reforestation/DBR_REWORK.md`. Uncommitted (Unity `task-reward-redesign`, hivex and paper `wfc-rework`) | Four environment illustrations (screenshots in `results/dbr_screenshots`); commit and push; release |
-| Aerial Wildfire Suppression | Done (2026-10-18): physics, tasks, baselines (270 runs), ablations, agent counts, held-out, IPPO/MAPPO, paper. Record `hivex-unity-project-aerial-wildfire-suppression/AWS_REWORK.md`. Uncommitted on `task-reward-redesign` (Unity) and `wfc-rework` (hivex, paper) | Commit and push; release: Linux player, `hivex-environments`, `hivex-results` |
+| Wind Farm Control | Done: physics, tasks, baselines, ablations, MAPPO, held-out, paper. Pushed on `env-rework`, not merged. | Release: Linux player, `hivex-environments`, `hivex-results`; `WFC_process.pdf` |
+| Ocean Plastic Collection | Done (2026-10-21): couplings, references, metrics, seeding, grid (12), ablations (12), agent counts 1-6 (12), held-out spawn, IPPO/MAPPO, paper. Record `hivex-unity-project-ocean-plastic-collection/OPC_REWORK.md`. pushed on `env-rework` | Release: Linux player, `hivex-environments`, `hivex-results` |
+| Wildfire Resource Management | Done (2026-10-26): audit, prototype, user decisions (reward game kept: resources stay reward-only), player v4, references (also via the test protocol), grid 45/45, ablations 6, held-out 18, IPPO/MAPPO, paper. Record `hivex-unity-project-wildfire-resource-management/WRM_REWORK.md`. Pushed on `env-rework` | Illustrations from the demo (fixed in v9: skybox); release |
+| Drone-Based Reforestation | Done (2026-10-24): survey-map coupling, map camera, 5 tasks x 5 levels, references, grid 75/75, ablations 15, agent counts 15, held-out 18, IPPO/MAPPO, paper results. Player v15. Record `hivex-unity-project-drone-based-reforestation/DBR_REWORK.md`. Pushed on `env-rework` | Four environment illustrations (screenshots in `results/dbr_screenshots`); release |
+| Aerial Wildfire Suppression | Done (2026-10-18): physics, tasks, baselines (270 runs), ablations, agent counts, held-out, IPPO/MAPPO, paper. Record `hivex-unity-project-aerial-wildfire-suppression/AWS_REWORK.md`. Pushed on `env-rework` | Release: Linux player, `hivex-environments`, `hivex-results` |
 
 ---
 
