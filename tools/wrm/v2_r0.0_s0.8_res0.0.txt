@@ -1,0 +1,3 @@
+travel 5 fire_every 1 rate 0.0 horizon 300 spread 0.8 reserve 0.0  none: saved 0.6 fires 1.0
+c=2  static   4.5 (sd  1.3, fires 1.0, sent  0.0)  local  51.1 (sd 46.6, fires 1.0, sent 28.3)  central  76.1 (sd 38.3, fires 1.0, sent 11.9)
+c=4  static  55.7 (sd 39.7, fires 1.0, sent  0.0)  local  99.4 (sd  0.3, fires 1.0, sent 11.2)  central  99.4 (sd  0.6, fires 1.0, sent  8.7)

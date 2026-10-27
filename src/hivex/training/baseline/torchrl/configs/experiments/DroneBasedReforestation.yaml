@@ -1,11 +1,15 @@
 # HIVEX DroneBasedReforestation — TorchRL baseline experiment.
+# The TorchRL policies are MLPs; the wrapper would flatten the 32x32x3 map camera into the vector
+# input, so the camera is off here and the 205-value vector observation is used.
 experiment_name: DroneBasedReforestation
 env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_DroneBasedReforestation_win/Hivex_DroneBasedReforestation.exe
 seed: 5000
 train_run_count: 3
 test_run_count: 3
+# 2000-step episodes, a decision every 5 steps: 400 decisions per episode
+eval_max_steps: 400
 environment_parameters:
-  difficulty: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-  # Main: 0, Find Closest Tree: 1, Pick Up Seed: 2, Drop Seed: 3,
-  # Find High Potential Area: 4, Find High Terrain: 5, Explore Furthest: 6
-  task: [0, 1, 2, 3, 4, 5, 6]
+  terrain_elevation: [1, 2, 3, 4, 5]
+  # Main: 0, No Battery: 1, Survey: 2, Return Home: 3, Find Site: 4
+  task: [0, 1, 2, 3, 4]
+  visual_observations: 0

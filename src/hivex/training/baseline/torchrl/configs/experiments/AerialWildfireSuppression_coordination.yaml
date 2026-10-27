@@ -1,0 +1,14 @@
+# HIVEX AerialWildfireSuppression — IPPO vs MAPPO on the main task, steepest terrain level.
+# Camera off: the TorchRL policies are MLPs and the wrapper would flatten the image into the
+# vector input; the 90-value vector observation alone is used (tools/aws/run_coordination.py).
+experiment_name: AerialWildfireSuppression_coordination
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_AerialWildfireSuppression_win/Hivex_AerialWildfireSuppression.exe
+seed: 5000
+train_run_count: 1
+test_run_count: 1
+# 3000-step episodes, a decision every 5 steps: 600 decisions per episode
+eval_max_steps: 600
+environment_parameters:
+  terrain_elevation: [10]
+  task: [0]
+  visual_observations: 0

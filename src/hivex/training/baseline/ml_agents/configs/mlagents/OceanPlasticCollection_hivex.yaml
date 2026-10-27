@@ -3,7 +3,7 @@ behaviors:
     trainer_type: ppo
     hyperparameters:
       batch_size: 1024
-      buffer_size: 10240
+      buffer_size: 16384
       learning_rate: 0.0003
       beta: 0.005
       epsilon: 0.2
@@ -11,27 +11,21 @@ behaviors:
       num_epoch: 3
       learning_rate_schedule: linear
     network_settings:
-      normalize: false
+      normalize: true
       hidden_units: 128
       num_layers: 2
+      # the grid sensor (25 x 25 cells, trash and vessel channels) is a visual observation
       vis_encode_type: resnet
     reward_signals:
       extrinsic:
         gamma: 0.99
-        strength: 0.9
-        network_settings:
-          vis_encode_type: resnet
-      curiosity:
-        gamma: 0.99
-        strength: 0.1
-        encoding_size: 256
-        learning_rate: 0.0003
-        network_settings:
-          vis_encode_type: resnet
+        strength: 1.0
     keep_checkpoints: 5
-    max_steps: 3000000 # 3 agents a 5000 steps = 15000 * 200
-    time_horizon: 10240
-    summary_freq: 15000 # 3 agents a 5000 steps = 15000
+    # 3 vessels x 2000-step episodes = 6000 agent steps per episode (tasks 0 and 2;
+    # tasks 1 and 3 have 500-step episodes)
+    max_steps: 3000000
+    time_horizon: 256
+    summary_freq: 24000
     threaded: true
 
 engine_settings:
@@ -39,12 +33,17 @@ engine_settings:
 
 env_settings:
   env_path: /dev_environments/Hivex_OceanPlasticCollection_win
+  num_envs: 4
   # training: 5000, inference: 6000
   seed: 5000
 
 environment_parameters:
+  # 0 main: collect from one shared field, r = 0.25 own + 0.75 team mean collection, crash -100
+  # 1 find_pollution_area: per-step pollution density around the vessel (mean over 500 steps)
+  # 2 group_up: +100 when every vessel is within 15 units of the team centroid (shaped)
+  # 3 avoid_plastic: +1 per unit moved, -1 per plastic contact (500 steps)
   task: [0, 1, 2, 3]
-  # Main: 0
-  # Find High Pollution Area: 1
-  # Group up: 2
-  # Avoid Plastic: 3
+  # Obs 12 per vessel + 25x25x2 grid, 2 discrete branches (2, 3), decision period 5.
+  # Optional: agent_count (3, max 6), arena_count (1), episode_length, own_reward_weight,
+  # collision_penalty (100), spawn_spread (200), neighbour_observations (0/1),
+  # reference_policy (0 agent, 1 random, 2 greedy), seed

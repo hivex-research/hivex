@@ -168,7 +168,9 @@ def ppo_family_evaluate(
 
     returns = []
     agent_returns = []
-    with set_exploration_type(ExplorationType.MODE), torch.no_grad():
+    # DETERMINISTIC: argmax for discrete heads and the deterministic sample of TanhNormal for
+    # continuous ones (MODE has no analytical form for TanhNormal, which hybrid environments use)
+    with set_exploration_type(ExplorationType.DETERMINISTIC), torch.no_grad():
         for episode in range(config["eval_episodes"]):
             rollout = env.rollout(
                 max_steps=config.get("eval_max_steps", 1000),

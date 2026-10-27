@@ -90,6 +90,27 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
    python src/hivex/training/baseline/ml_agents/train_test_pipeline.py
    ```
 
+### Notes on Aerial Wildfire Suppression
+
+The reworked environment (October 2026) differs from the published one in a few ways that
+matter for training:
+
+- The planes' cameras are observations, so train with graphics (`engine_settings:
+  no_graphics: false`); under `--no-graphics` the image is blank. Set `visual_observations: 0`
+  to drop the camera (the TorchRL baseline does, its policies are MLPs).
+- Planes decide every 5 steps (`decision_period`); `max_steps`, `summary_freq` and test
+  lengths count decisions. An episode is 3000 steps, 600 decisions per plane.
+- The return is one quarter the plane's own extinguished trees and three quarters the forest
+  the team saves (scaled to percent); the environment logs `Forest Saved`, `Trees
+  Extinguished`, `Drops On Fire`, `Crashes`, `Village Reached` and more per episode.
+- Reference policies are built in: `reference_policy` 1 (random) or 2 (rule-based);
+  `tools/aws/reference_policies.py` collects their returns. `tools/aws/run_baselines.py`
+  runs the grid, ablations, agent counts and held-out tests; `tools/aws/make_figures.py`
+  makes the paper's figures and tables.
+- Env params: `task`, `terrain_elevation`, `agent_count`, `fire_count`, `fire_step`,
+  `fire_spread`, `own_weight`, `own_scale`, `wasted_drop_penalty`, `neighbour_observations`,
+  `fire_map`, `fire_observation_range`, `visual_observations`, `decision_period`, `seed`.
+
 ## Train and Test the Baselines using TorchRL
 
 Four multi-agent algorithms are implemented on top of [TorchRL](https://pytorch.org/rl/):
@@ -167,7 +188,7 @@ environments. The others are continuous or hybrid (continuous + discrete).
 | -------------------------- | ------ | ---------------------------------- | :-----------------: | :--: |
 | WindFarmControl            | 8      | discrete `(3,)`                    |         ✅          |  ✅  |
 | WildfireResourceManagement | 9      | discrete `(3,3,3,3)`               |         ✅          |  ✅  |
-| OceanPlasticCollection     | 6      | discrete `(2,3)`                   |         ✅          |  ✅  |
+| OceanPlasticCollection     | 3      | discrete `(2,3)`                   |         ✅          |  ✅  |
 | DroneBasedReforestation    | 3      | hybrid (3 continuous + `(2,)`)     |         ✅          |  —   |
 | AerialWildfireSuppression  | 3      | hybrid (1 continuous + `(2,)`)     |         ✅          |  —   |
 

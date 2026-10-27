@@ -1,0 +1,6 @@
+mode bilinear demand 3.0 R 500.0
+  noop     team return   0.0 (sd  0.0)  own return   0.0
+  random   team return   4.7 (sd  0.2)  own return   4.7
+  greedy   team return  47.4 (sd  6.1)  own return  47.4
+  selfish  team return  52.6 (sd  6.1)  own return  52.6
+  team     team return  54.7 (sd  5.8)  own return  54.7

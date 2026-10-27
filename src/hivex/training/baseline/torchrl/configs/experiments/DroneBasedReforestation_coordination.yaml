@@ -1,0 +1,14 @@
+# HIVEX DroneBasedReforestation — IPPO vs MAPPO on the main task, terrain level 3.
+# Camera off: the TorchRL policies are MLPs and the wrapper would flatten the image into the
+# vector input; the 205-value vector observation alone is used (tools/dbr/run_coordination.py).
+experiment_name: DroneBasedReforestation_coordination
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_DroneBasedReforestation_win/Hivex_DroneBasedReforestation.exe
+seed: 5000
+train_run_count: 1
+test_run_count: 1
+# 2000-step episodes, a decision every 5 steps: 400 decisions per episode
+eval_max_steps: 400
+environment_parameters:
+  terrain_elevation: [3]
+  task: [0]
+  visual_observations: 0

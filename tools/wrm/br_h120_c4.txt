@@ -1,0 +1,2 @@
+height 120.0 c 4.0: own cell saved, follow 70.1 vs keep 70.6; team follow 69.9 vs one keeps 62.7
+  deviation gains own cell in 30% of (seed, tower), loses in 11%; mean own gain +0.5, team change -7.2

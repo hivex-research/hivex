@@ -3,7 +3,7 @@ behaviors:
     trainer_type: ppo
     hyperparameters:
       batch_size: 1024
-      buffer_size: 8192
+      buffer_size: 16384
       learning_rate: 0.0003
       beta: 0.005
       epsilon: 0.2
@@ -11,44 +11,44 @@ behaviors:
       num_epoch: 3
       learning_rate_schedule: linear
     network_settings:
-      normalize: false
-      hidden_units: 128
+      normalize: true
+      hidden_units: 256
       num_layers: 2
-      vis_encode_type: resnet
+      vis_encode_type: simple
     reward_signals:
       extrinsic:
+        # one decision every 5 steps; a sortie (pad - gap - pad) takes 60-100 decisions
         gamma: 0.99
-        strength: 0.9
-        network_settings:
-          vis_encode_type: resnet
-      curiosity:
-        gamma: 0.99
-        strength: 0.1
-        encoding_size: 256
-        learning_rate: 0.0003
-        network_settings:
-          vis_encode_type: resnet
+        strength: 1.0
     keep_checkpoints: 5
-    max_steps: 1200000 # 3 agents a 2000 steps = 6000 * 200
-    time_horizon: 8192
-    summary_freq: 6000 # 3 agents a 2000 steps = 6000
+    max_steps: 2000000
+    time_horizon: 512
+    summary_freq: 24000 # 3 drones x 400 decisions x 20 episodes
     threaded: true
 
 engine_settings:
-  no_graphics: true
+  # the drones' map cameras are observations; no_graphics would make them blank
+  no_graphics: false
 
 env_settings:
   env_path: /dev_environments/Hivex_DroneBasedReforestation_win
-  # training: 5000, inference: 6000
+  # -batchmode keeps the graphics device (the camera renders) but opens no window
+  env_args: ["-batchmode"]
+  # training: 5000 + run id, testing: 6000 + run id
   seed: 5000
 
 environment_parameters:
-  difficulty: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-  task: [0, 1, 2, 3, 4, 5, 6]
-  # Main: 0
-  # Find Closest Tree: 1
-  # Pick Up Seed: 2
-  # Drop Seed: 3
-  # Find High Potential Area: 4
-  # Find High Terrain: 5
-  # Explore Furthest: 6
+  terrain_elevation: [1, 2, 3, 4, 5]
+  task: [0, 1, 2, 3, 4]
+  # Main Task: 0 (0.25 own + 0.75 team restored area; battery, 20 pods per sortie, one charging pad)
+  # No Battery: 1 (main without energy management)
+  # Survey: 2 (map the soil of the gaps; reward = newly surveyed quality; 1000-step episodes)
+  # Return Home: 3 (random start, low battery; +100 at the pad)
+  # Find Site: 4 (one pod; +100 x quality of the planted cell)
+  # Obs 207 vector + 32x32x3 survey-map camera, 2 continuous (forward, turn) + 1 discrete branch
+  # of 2 (drop pod), 2000-step episodes with a decision every 5 steps (400 decisions; max_steps
+  # and summary_freq count decisions).
+  # Optional: agent_count (3), own_weight (0.25), battery_steps (500), climb_cost (0.5), pods (20),
+  # charge_time (100), station_capacity (1), survey_radius (15), gap_count (6), gap_radius (40),
+  # soil_contrast (1), soil_gamma (3), q_min (0.25), shared_survey (1), neighbour_observations (1),
+  # visual_observations (1), decision_period (5), reference_policy (0 agent, 1 random, 2 rule-based)

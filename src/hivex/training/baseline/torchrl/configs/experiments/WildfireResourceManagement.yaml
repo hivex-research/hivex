@@ -4,7 +4,9 @@ env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_WildfireR
 seed: 5000
 train_run_count: 3
 test_run_count: 3
+# 300-decision episodes (one decision per step), all nine towers end together
+eval_max_steps: 300
 environment_parameters:
-  difficulty: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-  # Main: 0, Distribute All: 1, Keep All: 2
+  terrain_elevation: [1, 2, 3, 4, 5]
+  # Main: 0, Own Reward: 1, Team Reward: 2
   task: [0, 1, 2]

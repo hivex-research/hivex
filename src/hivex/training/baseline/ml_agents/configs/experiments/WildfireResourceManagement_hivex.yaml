@@ -2,4 +2,5 @@ experiment_name: WildfireResourceManagement
 config_path: /configs/mlagents/WildfireResourceManagement_hivex.yaml
 train_run_count: 3
 test_run_count: 3
-test_max_steps: 45000
+# 10 test episodes: 9 towers x 300 decisions x 10
+test_max_steps: 27000

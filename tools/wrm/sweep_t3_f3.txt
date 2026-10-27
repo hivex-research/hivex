@@ -1,0 +1,4 @@
+travel 3 fire_every 3  none: saved 65.1 steps 199
+c=2  static  96.5 (sd  2.1, steps 150, sent  0.0)  local 100.0 (sd  0.0, steps  20, sent 10.4)  central 100.0 (sd  0.0, steps  13, sent  7.8)
+c=4  static 100.0 (sd  0.0, steps  11, sent  0.0)  local 100.0 (sd  0.0, steps   8, sent  6.1)  central 100.0 (sd  0.0, steps   7, sent  5.7)
+c=8  static 100.0 (sd  0.0, steps   4, sent  0.0)  local 100.0 (sd  0.0, steps   4, sent  3.0)  central 100.0 (sd  0.0, steps   4, sent  3.0)

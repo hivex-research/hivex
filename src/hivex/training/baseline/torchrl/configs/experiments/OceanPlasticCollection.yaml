@@ -4,6 +4,15 @@ env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_OceanPlas
 seed: 5000
 train_run_count: 3
 test_run_count: 3
+# 2000-step episodes (tasks 0, 2) with a decision every 5 steps: 400 decisions; tasks 1 and 3
+# run 500 steps (100 decisions) and end earlier.
+eval_max_steps: 400
 environment_parameters:
-  # Main: 0, Find High Pollution Area: 1, Group up: 2, Avoid Plastic: 3
+  # 0 main (0.25 own + 0.75 team mean collection), 1 find_pollution_area, 2 group_up,
+  # 3 avoid_plastic
   task: [0, 1, 2, 3]
+  # The policies in this pipeline are MLPs and the wrapper would flatten the 25x25x2 grid
+  # sensor into the vector input; the grid is off here, so the 20-value vector observation
+  # (position, heading, speed, 2 nearest vessels, 8 sector trash densities) alone is used.
+  # The ML-Agents baseline keeps the grid sensor on.
+  grid_sensor: 0

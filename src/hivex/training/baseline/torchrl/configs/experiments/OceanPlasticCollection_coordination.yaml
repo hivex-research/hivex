@@ -1,0 +1,12 @@
+# HIVEX OceanPlasticCollection — IPPO vs MAPPO on the main task, grid sensor off (the TorchRL
+# policies are MLPs; the 20-value vector observation alone is used; tools/opc/run_coordination.py).
+experiment_name: OceanPlasticCollection_coordination
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_OceanPlasticCollection_win/Hivex_OceanPlasticCollection.exe
+seed: 5000
+train_run_count: 1
+test_run_count: 1
+# 2000-step episodes, a decision every 5 steps: 400 decisions per episode
+eval_max_steps: 400
+environment_parameters:
+  task: [0]
+  grid_sensor: 0

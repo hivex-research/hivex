@@ -2,45 +2,51 @@ behaviors:
   Agent:
     trainer_type: ppo
     hyperparameters:
-      batch_size: 128
-      buffer_size: 2048
+      batch_size: 1024
+      buffer_size: 16384
       learning_rate: 0.0003
-      beta: 0.01
+      beta: 0.005
       epsilon: 0.2
       lambd: 0.95
       num_epoch: 3
       learning_rate_schedule: linear
     network_settings:
-      normalize: false
-      hidden_units: 512
+      normalize: true
+      hidden_units: 256
       num_layers: 2
       vis_encode_type: simple
     reward_signals:
       extrinsic:
+        # an allocation pays from the next step on; the fire moves over tens of steps
         gamma: 0.99
         strength: 1.0
-      curiosity:
-        gamma: 0.99
-        strength: 0.02
-        encoding_size: 256
-        learning_rate: 0.0003
     keep_checkpoints: 5
-    max_steps: 450000 # 9 towers a 500 steps = 4500 * 100
-    time_horizon: 2048
-    summary_freq: 4500 # 9 towers a 500 steps = 4500
+    max_steps: 2000000
+    time_horizon: 300
+    summary_freq: 54000 # 9 towers x 300 decisions x 20 episodes
     threaded: true
 
 engine_settings:
   no_graphics: true
+  # every dynamic steps with the Academy, so the time scale changes speed, not results
+  time_scale: 100
 
 env_settings:
   env_path: /dev_environments/Hivex_WildfireResourceManagement_win
-  # training: 5000, inference: 6000
+  # training: 5000 + run id, testing: 6000 + run id
   seed: 5000
 
 environment_parameters:
-  difficulty: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  terrain_elevation: [1, 2, 3, 4, 5]
   task: [0, 1, 2]
-  # Main: 0
-  # Distribute All: 1
-  # Keep All: 2
+  # Main Task: 0 (self + neighbour + collective terms, as published)
+  # Own Reward: 1 (self + neighbour terms only)
+  # Team Reward: 2 (collective term only)
+  # 9 watch towers on a 3x3 grid, one agent each; 300-decision episodes; the fire is not affected
+  # by the agents and re-ignites when out. Obs 35 (own tower 17, three neighbours x 6), 4 discrete
+  # branches of 3 (self and three neighbours: nothing, add 0.1, take 0.1 back; masked).
+  # Every task's return lies in [0, 100]: the enabled terms divided by their largest step sum.
+  # Optional: episode_length (300), detection_range (300), neighbour_observations (1),
+  # support_coupling (1), reignite (1), fire_spread (1), wind_spread (1), slope_spread (1),
+  # burn_duration (10), fire_radius (2), reward_scale (100), worker_offset (1),
+  # reference_policy (0 agent, 1 random, 2 rule-based, 3 no-op), profile (0)

@@ -1,0 +1,6 @@
+demand 2.0 capped True R 500.0
+  noop     team return   0.0 (sd  0.0)
+  random   team return  54.1 (sd  2.2)
+  greedy   team return  93.8 (sd  0.4)
+  selfish  team return  95.2 (sd  0.0)
+  team     team return  96.7 (sd  0.4)

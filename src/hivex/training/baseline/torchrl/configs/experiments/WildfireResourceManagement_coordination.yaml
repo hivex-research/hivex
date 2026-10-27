@@ -1,0 +1,13 @@
+# HIVEX WildfireResourceManagement — IPPO vs MAPPO on the main task, terrain level 3.
+experiment_name: WildfireResourceManagement_coordination
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_WildfireResourceManagement_win/Hivex_WildfireResourceManagement.exe
+seed: 5000
+train_run_count: 1
+test_run_count: 1
+# 300 decisions per episode, all nine towers end together
+eval_max_steps: 300
+environment_parameters:
+  terrain_elevation: [3]
+  task: [0]
+  # the wrapper does not set the engine time scale; the player reads it as an env param
+  time_scale: 100

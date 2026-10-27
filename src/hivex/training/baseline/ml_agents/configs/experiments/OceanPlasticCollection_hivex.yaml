@@ -2,4 +2,4 @@ experiment_name: OceanPlasticCollection
 config_path: /configs/mlagents/OceanPlasticCollection_hivex.yaml
 train_run_count: 3
 test_run_count: 3
-test_max_steps: 150000
+test_max_steps: 60000

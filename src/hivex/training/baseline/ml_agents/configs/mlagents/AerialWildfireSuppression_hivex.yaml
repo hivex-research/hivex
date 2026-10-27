@@ -2,8 +2,8 @@ behaviors:
   Agent:
     trainer_type: ppo
     hyperparameters:
-      batch_size: 256
-      buffer_size: 4096
+      batch_size: 1024
+      buffer_size: 16384
       learning_rate: 0.0003
       beta: 0.005
       epsilon: 0.2
@@ -11,22 +11,24 @@ behaviors:
       num_epoch: 3
       learning_rate_schedule: linear
     network_settings:
-      normalize: false
+      normalize: true
       hidden_units: 256
       num_layers: 2
       vis_encode_type: simple
     reward_signals:
       extrinsic:
+        # a water run (edge and back) takes 200-300 steps
         gamma: 0.995
         strength: 1.0
     keep_checkpoints: 5
-    max_steps: 1800000 # 3 agents a 3000 steps = 9000 * 200
-    time_horizon: 4096
-    summary_freq: 9000 # 3 agents a 3000 steps = 9000
+    max_steps: 2000000
+    time_horizon: 512
+    summary_freq: 27000 # 3 planes x 600 decisions x 15 episodes
     threaded: true
 
 engine_settings:
-  no_graphics: true
+  # the planes' cameras are observations; no_graphics would make them blank
+  no_graphics: false
 
 env_settings:
   env_path: /dev_environments/Hivex_AerialWildfireSuppression_win
@@ -34,14 +36,19 @@ env_settings:
   seed: 5000
 
 environment_parameters:
-  difficulty: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  terrain_elevation: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   task: [0, 1, 2, 3, 4, 5, 6, 7, 8]
-  # Main Task: 0
-  # Maximize Extinguishing Trees: 1
-  # Maximize Preparing Trees: 2
-  # Minimze Time of Fire Burning: 3
-  # Protect Village: 4
+  # Main Task: 0 (0.25 own extinguishing + 0.75 forest saved, village penalty 10)
+  # Maximize Extinguishing Trees: 1 (own term only)
+  # Maximize Preparing Trees: 2 (own protected trees only)
+  # Minimize Time of Fire Burning: 3 (fraction of the episode without fire)
+  # Protect Village: 4 (main terms, village penalty 100)
   # Pick Up Water: 5
   # Drop Water: 6
   # Find Fire: 7
   # Find Village: 8
+  # Obs 90 vector + 42x42x3 camera, 1 continuous + 1 discrete branch of 2, 3000-step episodes
+  # with a decision every 5 steps (600 decisions; max_steps and summary_freq count decisions).
+  # Optional: agent_count (3), fire_count (3), fire_step (25), fire_spread (1), own_weight (0.25),
+  # own_scale (50), decision_period (5), neighbour_observations (1), visual_observations (1), fire_map (1),
+  # fire_observation_range (0), reference_policy (0 agent, 1 random, 2 rule-based)

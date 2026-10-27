@@ -23,10 +23,10 @@ Branches: `task-reward-redesign` in the Unity repo, `<env>-rework` in hivex and 
 | Environment | State | Next |
 |---|---|---|
 | Wind Farm Control | Done: physics, tasks, baselines, ablations, MAPPO, held-out, paper. Branches pushed, not merged. | Release: Linux player, `hivex-environments`, `hivex-results`; `WFC_process.pdf` |
-| Ocean Plastic Collection | Reworked on `task-reward-redesign` (pushed, not merged); nothing propagated (configs, player, paper, results still old) | Phases 4-6, then check it against the reviewer criteria below (references, ablations, seeds) |
-| Wildfire Resource Management | Not started | Phase 0 |
-| Drone-Based Reforestation | Not started | Phase 0 |
-| Aerial Wildfire Suppression | Not started. Local test results do not match the AWS row in the paper's results figure | Phase 0; find out which results are canonical |
+| Ocean Plastic Collection | Done (2026-10-21): couplings, references, metrics, seeding, grid (12), ablations (12), agent counts 1-6 (12), held-out spawn, IPPO/MAPPO, paper. Record `hivex-unity-project-ocean-plastic-collection/OPC_REWORK.md`. Unity commits local on `task-reward-redesign`; hivex and paper uncommitted on `wfc-rework` | Commit and push; release: Linux player, `hivex-environments`, `hivex-results` |
+| Wildfire Resource Management | Done (2026-10-26): audit, prototype, user decisions (reward game kept: resources stay reward-only), player v4, references (also via the test protocol), grid 45/45, ablations 6, held-out 18, IPPO/MAPPO, paper. Record `hivex-unity-project-wildfire-resource-management/WRM_REWORK.md`. Unity commits on `task-reward-redesign`; hivex and paper uncommitted on `wfc-rework` | Illustrations from the demo (fixed in v9: skybox); commit and push; release |
+| Drone-Based Reforestation | Done (2026-10-24): survey-map coupling, map camera, 5 tasks x 5 levels, references, grid 75/75, ablations 15, agent counts 15, held-out 18, IPPO/MAPPO, paper results. Player v15. Record `hivex-unity-project-drone-based-reforestation/DBR_REWORK.md`. Uncommitted (Unity `task-reward-redesign`, hivex and paper `wfc-rework`) | Four environment illustrations (screenshots in `results/dbr_screenshots`); commit and push; release |
+| Aerial Wildfire Suppression | Done (2026-10-18): physics, tasks, baselines (270 runs), ablations, agent counts, held-out, IPPO/MAPPO, paper. Record `hivex-unity-project-aerial-wildfire-suppression/AWS_REWORK.md`. Uncommitted on `task-reward-redesign` (Unity) and `wfc-rework` (hivex, paper) | Commit and push; release: Linux player, `hivex-environments`, `hivex-results` |
 
 ---
 
@@ -187,3 +187,45 @@ them per environment by changing the job lists and the plotted tags.
 - The ML-Agents pipeline used to give every repeat the same seed; fixed in `utils.py`
   (seed + run id). The other environments' published repeats predate that fix.
 - `wandb` is optional: the TorchRL pipeline writes `metrics.jsonl` per run.
+- A trainer whose training thread dies (OPC: `numpy ArrayMemoryError` during a memory spike) keeps
+  its process alive, so the driver never sees a failure. Watch for logs that stop advancing, not
+  only for finished or failed jobs (`tools/opc/watch_driver.sh`). After stopping jobs, wait a
+  minute before starting new ones on the same ports.
+- The baseline driver treats any run folder with an `Agent.onnx` as finished. Move old results
+  aside before launching a new set into the same results folder.
+- Reference policies that overwrite the action in `OnActionReceived` act every Academy step when
+  `TakeActionsBetweenDecisions` is on. Choose a new action every `DecisionPeriod` steps and hold
+  it, as the agent does.
+- Spawning several agents in one frame: physics queries such as `Physics.CheckBox` see the
+  transforms of the previous frame (`autoSyncTransforms` off). Check against the positions placed
+  this round directly.
+- Same-seed checks: if the world seed includes a port offset (parallel workers), run both
+  players on the same worker id, one after the other. The environment can be bit-identical while
+  ML-Agents training is not; repeated training with the same seed still varies.
+- Log crash causes separately (collision, border) from the start; one lumped crash rate invites
+  claims the data cannot support.
+- Meshes, textures and materials created at runtime are native objects the garbage collector does
+  not free. Anything rebuilt per episode (terrain meshes) must destroy its predecessor. Soak-test
+  the player before the grid: run the shortest-episode task for a few thousand episodes and check
+  the player's private memory stays flat (DBR leaked 2 MB/s and stalled the grid after 5 h).
+- A killed `mlagents-learn` still writes `Agent.onnx`; never take it as "training finished".
+  Check the final checkpoint's steps in `run_logs/training_status.json` against the budget.
+- Players that need graphics can still run without a window: pass `-batchmode` through
+  `env_settings.env_args` (keeps the graphics device; `-nographics` would blank the cameras).
+- To stop a running driver, kill the outer loop first, then the drivers, then trainers and players;
+  otherwise the loop starts the next set's jobs as soon as the current ones die.
+- The TorchRL wrapper does not register the stats side channel: mlagents_envs then logs a warning
+  per step, 2.5 GB per run log (WRM filled drive D:). Set the logger
+  `mlagents_envs.side_channel.side_channel_manager` to ERROR in the run script.
+- Check the driver's port blocks against ports other programs hold: Windows Delivery Optimization
+  listens on 7680 (DBR's first launch failed on it).
+- Two clocks can disagree (Git Bash `date` and file times in another time zone); judge whether a
+  run stalled with `stat -c %Y <log>` against `date +%s`, never by reading wall-clock strings.
+- Washed-out demo frames (WRM): check the scene's skybox first. Launch the player with a
+  temporary flag that sets `RenderSettings.skybox = null` (and ambient flat): if the frame
+  becomes correct, the skybox's sky lighting blows out the HDR image; use the AWS skybox.
+- PPO collapse traps seen in DBR: a symmetric forward action makes the untrained policy
+  random-walk at the start point; an automatic landing zone that triggers on any small need
+  traps drones in land-recharge loops; a cheap failure (fast recovery after a forced landing)
+  becomes a free trip home. Run a 2M smoke run before the grid and read the diagnostics, not
+  only the return.

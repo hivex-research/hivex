@@ -2,4 +2,5 @@ experiment_name: DroneBasedReforestation
 config_path: /configs/mlagents/DroneBasedReforestation_hivex.yaml
 train_run_count: 3
 test_run_count: 3
-test_max_steps: 300000
+# 10 test episodes: 3 drones x 400 decisions x 10
+test_max_steps: 12000
