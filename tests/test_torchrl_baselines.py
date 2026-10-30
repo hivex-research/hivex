@@ -73,7 +73,8 @@ def test_algorithm_config_loads(algo):
 def test_experiment_config_loads(env_name):
     cfg = load_yaml(CONFIG_DIR / "experiments" / f"{env_name}.yaml")
     assert cfg["experiment_name"] == env_name
-    assert "env_path" in cfg
+    # the player is named directly or comes from a published release
+    assert "env_path" in cfg or {"name", "version"} <= set(cfg.get("environment", {}))
 
 
 def test_spec_imports_are_not_shadowed():

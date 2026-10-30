@@ -1,6 +1,10 @@
 # HIVEX AerialWildfireSuppression — TorchRL baseline experiment.
 experiment_name: AerialWildfireSuppression
-env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_AerialWildfireSuppression_win/Hivex_AerialWildfireSuppression.exe
+# The player comes from the hivex-environments release AerialWildfireSuppression-v1.0.0 (see hivex/environments.py);
+# env_path: <local player> would be used instead.
+environment:
+  name: AerialWildfireSuppression
+  version: 1.0.0
 seed: 5000
 train_run_count: 3
 test_run_count: 3

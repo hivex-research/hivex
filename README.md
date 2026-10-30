@@ -68,21 +68,21 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
 
 ## Train and Test the Baseline using ML-Agents
 
-1. Download the HIVEX environment binaries for your operating system from the [hivex-environments](https://github.com/hivex-research/hivex-environments) repository:
+1. The environment players are versioned releases of the [hivex-environments](https://github.com/hivex-research/hivex-environments) repository (`<Name>-v<version>`, with a Windows and a Linux zip each). Every training config names the one it was written for:
 
-   ```shell
-   git clone git@github.com:hivex-research/hivex-unity-project-ocean-plastic-collection.git
+   ```yaml
+   environment:
+     name: DroneBasedReforestation
+     version: 1.0.0
    ```
 
-2. Copy environment folders to this direction: `src/hivex/training/baseline/ml_agents/dev_environments`.
+   The player is downloaded into `~/.hivex/environments/` the first time it is used, so nothing has to be fetched by hand. To get it ahead of time, or to check which file is used:
 
-   This is what the environment paths need to look like (windows):
+   ```shell
+   python -m hivex.environments DroneBasedReforestation 1.0.0
+   ```
 
-   - `src/hivex/training/baseline/ml_agents/dev_environments/Hivex_WindFarmControl_win/Hivex_WindfarmControl.exe`
-   - `src/hivex/training/baseline/ml_agents/dev_environments/Hivex_WildfireResourceManagement_win/Hivex_WildfireResourceManagement.exe`
-   - `src/hivex/training/baseline/ml_agents/dev_environments/Hivex_DroneBasedReforestation_win/Hivex_DroneBasedReforestation.exe`
-   - `src/hivex/training/baseline/ml_agents/dev_environments/Hivex_OceanPlasticCollection_win/Hivex_OceanPlasticCollection.exe`
-   - `src/hivex/training/baseline/ml_agents/dev_environments/Hivex_AerialWildfireSuppression_win/Hivex_AerialWildfireSuppression.exe`
+2. To train against a player you built yourself, either point `HIVEX_ENVIRONMENTS_DIR` at a folder holding `Hivex_<Name>_win` / `Hivex_<Name>_linux` build folders, or set `env_settings.env_path` in the config (a leading slash means relative to `src/hivex/training/baseline/ml_agents`). Both take precedence over the download. Runs record the player they used in their `configuration.yaml` as `env_path`, and the version is part of that path.
 
 3. Start train and test pipeline:
 

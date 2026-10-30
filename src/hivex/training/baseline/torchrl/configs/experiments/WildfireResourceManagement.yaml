@@ -1,6 +1,10 @@
 # HIVEX WildfireResourceManagement — TorchRL baseline experiment.
 experiment_name: WildfireResourceManagement
-env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_WildfireResourceManagement_win/Hivex_WildfireResourceManagement.exe
+# The player comes from the hivex-environments release WildfireResourceManagement-v1.0.0 (see hivex/environments.py);
+# env_path: <local player> would be used instead.
+environment:
+  name: WildfireResourceManagement
+  version: 1.0.0
 seed: 5000
 train_run_count: 3
 test_run_count: 3

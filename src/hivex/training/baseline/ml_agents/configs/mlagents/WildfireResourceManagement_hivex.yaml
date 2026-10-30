@@ -31,8 +31,15 @@ engine_settings:
   # every dynamic steps with the Academy, so the time scale changes speed, not results
   time_scale: 100
 
+# The player comes from the hivex-environments release WildfireResourceManagement-v1.0.0, fetched into
+# ~/.hivex/environments on first use. A local build is used instead when env_settings
+# has env_path (a leading slash means relative to the ml_agents folder) or when
+# HIVEX_ENVIRONMENTS_DIR holds a Hivex_WildfireResourceManagement_<os> folder.
+environment:
+  name: WildfireResourceManagement
+  version: 1.0.0
+
 env_settings:
-  env_path: /dev_environments/Hivex_WildfireResourceManagement_win
   # training: 5000 + run id, testing: 6000 + run id
   seed: 5000
 

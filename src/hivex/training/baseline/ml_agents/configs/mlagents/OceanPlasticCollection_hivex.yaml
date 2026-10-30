@@ -31,8 +31,15 @@ behaviors:
 engine_settings:
   no_graphics: true
 
+# The player comes from the hivex-environments release OceanPlasticCollection-v1.0.0, fetched into
+# ~/.hivex/environments on first use. A local build is used instead when env_settings
+# has env_path (a leading slash means relative to the ml_agents folder) or when
+# HIVEX_ENVIRONMENTS_DIR holds a Hivex_OceanPlasticCollection_<os> folder.
+environment:
+  name: OceanPlasticCollection
+  version: 1.0.0
+
 env_settings:
-  env_path: /dev_environments/Hivex_OceanPlasticCollection_win
   num_envs: 4
   # training: 5000, inference: 6000
   seed: 5000

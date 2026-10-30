@@ -30,6 +30,7 @@ from typing import Callable, Dict, Iterator, List, Optional
 import yaml
 from tqdm import tqdm
 
+from hivex.environments import resolve_env_path as resolve_environment
 from hivex.training.baseline.torchrl.envs import make_env
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
@@ -64,12 +65,10 @@ def run_name(experiment_name: str, params: Dict[str, float], run_id: int, mode: 
     return f"{experiment_name}{suffix}_run_id_{run_id}_{mode}"
 
 
-def resolve_env_path(env_path: str) -> str:
-    """Resolve an experiment ``env_path`` relative to the repo root if needed."""
-    path = Path(env_path)
-    if not path.is_absolute():
-        path = REPO_ROOT / env_path.lstrip("/\\")
-    return str(path)
+def resolve_env_path(exp: dict) -> str:
+    """The player for an experiment: its ``env_path`` (relative to the repo root if needed),
+    or the published ``environment: {name, version}`` fetched by :mod:`hivex.environments`."""
+    return resolve_environment(exp, root=REPO_ROOT)
 
 
 def make_logger(
@@ -150,7 +149,7 @@ def run_pipeline(
         algo_cfg["eval_max_steps"] = exp["eval_max_steps"]
 
     experiment_name = exp["experiment_name"]
-    env_path = resolve_env_path(exp["env_path"])
+    env_path = resolve_env_path(exp)
     grid = exp.get("environment_parameters", {})
     train_run_count = exp.get("train_run_count", 1)
     test_run_count = exp.get("test_run_count", 1)

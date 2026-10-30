@@ -6,6 +6,8 @@ from pathlib import Path
 from tqdm import tqdm
 import os
 
+from hivex.environments import resolve_env_path
+
 ROOT = Path(__file__).parent
 
 
@@ -60,9 +62,15 @@ def create_config_files(
     with open(ROOT.as_posix() + config_path.as_posix(), "r") as f:
         configuration = yaml.safe_load(f)
 
-        configuration["env_settings"]["env_path"] = (
-            ROOT.as_posix() + configuration["env_settings"]["env_path"]
-        )
+        # The player: env_settings.env_path names one directly (a leading slash means
+        # relative to this folder), otherwise the published environment/version is fetched.
+        env_path = configuration["env_settings"].get("env_path")
+        if env_path:
+            if env_path.startswith("/"):
+                env_path = ROOT.as_posix() + env_path
+        else:
+            env_path = resolve_env_path(configuration)
+        configuration["env_settings"]["env_path"] = env_path
 
         all_range_parameter_keys = []
         all_range_parameter_values = []

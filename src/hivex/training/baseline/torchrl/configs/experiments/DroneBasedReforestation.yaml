@@ -2,7 +2,11 @@
 # The TorchRL policies are MLPs; the wrapper would flatten the 32x32x3 map camera into the vector
 # input, so the camera is off here and the 205-value vector observation is used.
 experiment_name: DroneBasedReforestation
-env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_DroneBasedReforestation_win/Hivex_DroneBasedReforestation.exe
+# The player comes from the hivex-environments release DroneBasedReforestation-v1.0.0 (see hivex/environments.py);
+# env_path: <local player> would be used instead.
+environment:
+  name: DroneBasedReforestation
+  version: 1.0.0
 seed: 5000
 train_run_count: 3
 test_run_count: 3

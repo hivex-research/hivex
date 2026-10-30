@@ -1,6 +1,10 @@
 # HIVEX OceanPlasticCollection — TorchRL baseline experiment.
 experiment_name: OceanPlasticCollection
-env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_OceanPlasticCollection_win/Hivex_OceanPlasticCollection.exe
+# The player comes from the hivex-environments release OceanPlasticCollection-v1.0.0 (see hivex/environments.py);
+# env_path: <local player> would be used instead.
+environment:
+  name: OceanPlasticCollection
+  version: 1.0.0
 seed: 5000
 train_run_count: 3
 test_run_count: 3

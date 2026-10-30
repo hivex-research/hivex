@@ -30,8 +30,15 @@ engine_settings:
   # the drones' map cameras are observations; no_graphics would make them blank
   no_graphics: false
 
+# The player comes from the hivex-environments release DroneBasedReforestation-v1.0.0, fetched into
+# ~/.hivex/environments on first use. A local build is used instead when env_settings
+# has env_path (a leading slash means relative to the ml_agents folder) or when
+# HIVEX_ENVIRONMENTS_DIR holds a Hivex_DroneBasedReforestation_<os> folder.
+environment:
+  name: DroneBasedReforestation
+  version: 1.0.0
+
 env_settings:
-  env_path: /dev_environments/Hivex_DroneBasedReforestation_win
   # -batchmode keeps the graphics device (the camera renders) but opens no window
   env_args: ["-batchmode"]
   # training: 5000 + run id, testing: 6000 + run id
