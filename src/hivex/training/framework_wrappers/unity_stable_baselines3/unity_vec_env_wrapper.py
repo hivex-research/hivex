@@ -123,8 +123,8 @@ class HivexVecEnvWrapper(VecEnv):
         if get_vis_obs_count(group_spec=self.group_spec) > 0:
             shapes = get_vis_obs_shape(group_spec=self.group_spec)
             for shape in shapes:
-                visual_obs_range_min = [0] * shape[0] * shape[1]
-                visual_obs_range_max = [1] * shape[0] * shape[1]
+                visual_obs_range_min = [0] * int(np.prod(shape))
+                visual_obs_range_max = [1] * int(np.prod(shape))
                 pass
         """Visual observations"""
 

@@ -7,7 +7,7 @@ name = "hivex"
 version = "1.0.1a0"
 description = "Real-World Multi-Agent Reinforcement Learning problems, potentially yielding a high positive impact on society when solved."
 readme = "README.md"
-requires-python = ">=3.10,<3.11"
+requires-python = ">=3.10.1,<=3.10.12"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Philipp D Siedler", email = "p.d.siedler@gmail.com" }]
 keywords = ["reinforcement-learning", "multi-agent", "unity", "ml-agents", "hivex"]
@@ -19,10 +19,13 @@ classifiers = [
 
 # Core runtime dependencies shared by every workflow.
 dependencies = [
-    "mlagents==0.30.0",
-    "numpy>=1.21.2,<1.24.0",
+    "mlagents==1.1.0",
+    "numpy>=1.23.5,<1.24.0",
     "protobuf==3.20.3",
-    "torch>=2.2",
+    # mlagents 1.1 still imports pkg_resources, which setuptools 81 dropped.
+    "setuptools<81",
+    # mlagents 1.1 supports torch<=2.8; 2.9+ also needs onnxscript to export.
+    "torch>=2.2,<=2.8.0",
     # Standard env API shared by the gym, stable-baselines3 and pettingzoo wrappers.
     "gymnasium",
     "wandb",
@@ -70,12 +73,8 @@ hivex-baselines = "hivex.training.baseline.torchrl.run_baselines:app"
 packages = ["src/hivex"]
 
 [tool.uv]
-# ML-Agents 0.30 declares torch<=1.11 (on non-win32) and old numpy/protobuf
-# caps that predate the TorchRL stack. HIVEX has always run a modern torch
-# alongside it, so we override those transitive pins to a coherent set.
+# mlagents-envs 1.1.0 pins pettingzoo==1.15.0 (upstream develop has since
+# relaxed it to >=1.24), which predates the API the TorchRL wrapper needs.
 override-dependencies = [
-    "torch>=2.2",
-    "numpy>=1.21.2,<1.24.0",
-    "protobuf==3.20.3",
     "pettingzoo>=1.24",
 ]

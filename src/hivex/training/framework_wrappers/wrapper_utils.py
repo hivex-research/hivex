@@ -47,7 +47,7 @@ def check_unity_environment(env: UnityEnvironment) -> tuple([str, dict()]):
     print("Number of observations: ", len(obs))
 
     # Is there a visual observation ?
-    # Visual observation have 3 dimensions: Height, Width and number of channels
+    # Visual observation have 3 dimensions: number of channels, Height and Width
     vis_obs = any(len(spec.shape) == 3 for spec in obs)
     print("Is there a visual observation?", vis_obs)
 
