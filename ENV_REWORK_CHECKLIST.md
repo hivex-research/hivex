@@ -81,7 +81,7 @@ Each point needs evidence in the paper, not only a description.
       the right action is easy to read? (WFC: avoid_damage did not learn until the yaw error was
       observed directly, as a nacelle vane would measure it.) Does gamma cover the delay between an
       action and its effect? (WFC: 0.5 deg per step needs gamma 0.99, the old 0.9 was too short.)
-- [ ] **Reward scale.** ML-Agents release 19 PPO does not normalise advantages; per-step rewards of
+- [ ] **Reward scale.** ML-Agents PPO (release 19 and mlagents 1.1) does not normalise advantages; per-step rewards of
       order 1e-3 drown in the entropy bonus. Aim for per-step rewards of order 0.05 (WFC: return =
       100 x episode mean).
 - [ ] **Episode lifecycle.** Who ends episodes, fixed horizon or not, lockstep reset of the shared
@@ -117,8 +117,15 @@ Each point needs evidence in the paper, not only a description.
 - [ ] Step the world once per Academy step from `Academy.Instance.AgentPreStep`, subscribed before
       the agents exist; end all agents together with `EpisodeInterrupted` at a fixed horizon; also
       subscribe the world reset to `OnEnvironmentReset`.
-- [ ] Seed per arena from the env `seed` (or the trainer seed) plus an offset from the worker's
-      `--mlagents-port`, so parallel workers see different but reproducible worlds.
+- [ ] One seed controls everything (rule shared by all five since 2026-10-30): an explicit env
+      `seed` is the base seed verbatim (same worlds on every launch and port); without it the
+      trainer seed plus 7907 x `--mlagents-port`; `worker_seed_offset` 1 / 0 forces the port term
+      on / off; one `System.Random(base + 7919 x arena index)` per arena for every random draw;
+      `Random.InitState(base)` for anything still on Unity's generator; log the effective seed
+      (`[HIVEX] seed ...`) and record it as the stat `Environment/Seed`; no unseeded
+      `new System.Random()` anywhere, demo buttons continue the arena's sequence. The ML-Agents
+      pipeline passes `env_settings.seed` through as the `seed` parameter (port term on when
+      `num_envs` > 1). Prove it: same seed on two ports gives the same observation sums.
 - [ ] Delete dead paths (single-agent and communication variants, data writers, per-step logs,
       legacy scenes); gate all visuals and UI on `training == false`.
 - [ ] Keep serialized references when renaming fields (`[FormerlySerializedAs]`); update
@@ -127,7 +134,7 @@ Each point needs evidence in the paper, not only a description.
 - [ ] Demo-mode visuals that show the couplings (WFC: wake outlines whose glow follows the wake
       strength, gust waves as enlarged wind arrows), and the `-screenshotDir <dir>
       -screenshotEvery <steps>` player flags for figures and visual checks.
-- [ ] Editor smoke-test configs per task in `packages/ml-agents-release_19/config/ppo/`.
+- [ ] Editor smoke-test configs per task in `config/ppo/`.
 - [ ] Commit on `task-reward-redesign` with messages that list the per-task changes.
 
 ## Phase 4. Validate

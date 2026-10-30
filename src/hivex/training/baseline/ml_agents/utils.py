@@ -75,13 +75,28 @@ def create_config_files(
 
         parameter_permutations = list(itertools.product(*all_range_parameter_values))
         base_seed = configuration.get("env_settings", {}).get("seed")
+        explicit_env_seed = configuration.get("environment_parameters", {}).get("seed")
+        explicit_port_term = configuration.get("environment_parameters", {}).get("worker_seed_offset")
 
         for test_run_id in range(run_count):
             for _, parameter_permutation in enumerate(parameter_permutations):
                 new_configuration = configuration
                 # repeated runs must differ in seed, otherwise they are (near-)identical
                 if base_seed is not None:
-                    new_configuration["env_settings"]["seed"] = base_seed + test_run_id
+                    run_seed = base_seed + test_run_id
+                    new_configuration["env_settings"]["seed"] = run_seed
+                    # One seed controls everything: the trainer seed is also the environment's
+                    # `seed` parameter, so the worlds are built from the number in the config.
+                    # Parallel workers of one run would otherwise see identical worlds, so the
+                    # port term (7907 x worker port) is switched on for them.
+                    # A `seed` / `worker_seed_offset` written in the config's
+                    # environment_parameters wins.
+                    env_params = new_configuration.setdefault("environment_parameters", {})
+                    if explicit_env_seed is None:
+                        env_params["seed"] = run_seed
+                    if explicit_port_term is None:
+                        num_envs = new_configuration["env_settings"].get("num_envs", 1)
+                        env_params["worker_seed_offset"] = 1 if num_envs > 1 else 0
                 name_suffix = ""
                 for key, value in zip(all_range_parameter_keys, parameter_permutation):
                     setInDict(new_configuration, key, value)

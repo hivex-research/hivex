@@ -48,5 +48,5 @@ environment_parameters:
   # Every task's return lies in [0, 100]: the enabled terms divided by their largest step sum.
   # Optional: episode_length (300), detection_range (300), neighbour_observations (1),
   # support_coupling (1), reignite (1), fire_spread (1), wind_spread (1), slope_spread (1),
-  # burn_duration (10), fire_radius (2), reward_scale (100), worker_offset (1),
+  # burn_duration (10), fire_radius (2), reward_scale (100), worker_seed_offset (0 with an explicit seed, else 1),
   # reference_policy (0 agent, 1 random, 2 rule-based, 3 no-op), profile (0)
