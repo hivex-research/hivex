@@ -141,6 +141,7 @@ def jobs():
 
 def write_config(name, params, run_id, test, init_path=None):
     cfg = copy.deepcopy(yaml.safe_load(open(BASE_CONFIG)))
+    cfg.pop("environment", None)  # release lookup key; mlagents-learn rejects unknown options
     cfg["env_settings"]["env_path"] = ENV_PATH.as_posix()
     cfg["env_settings"]["num_envs"] = NUM_ENVS
     cfg["env_settings"]["seed"] = (6000 if test else 5000) + run_id

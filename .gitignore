@@ -181,3 +181,5 @@ README_ORIGINAL.md
 sandbox.py
 wandb
 # /requirements
+/src/hivex/training/baseline/ml_agents/configs/mlagents/smoke
+/src/hivex/training/baseline/torchrl/configs/experiments/*_smoke.yaml

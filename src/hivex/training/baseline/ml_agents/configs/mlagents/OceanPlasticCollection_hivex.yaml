@@ -55,7 +55,9 @@ environment_parameters:
   # 2 group_up: +100 when every vessel is within 15 units of the team centroid (shaped)
   # 3 avoid_plastic: +1 per unit moved, -1 per plastic contact (500 steps)
   task: [0, 1, 2, 3]
-  # Obs 12 per vessel + 25x25x2 grid, 2 discrete branches (2, 3), decision period 5.
+  # Obs 20 per vessel (own 6, 2 nearest vessels x 3, 8 density sectors) stacked x2 = 40, plus a
+  # 25x25 grid of 2 one-hot tags (trash, agent) stacked x2 = 4 channels; 2 discrete branches (2, 3),
+  # decision period 5.
   # Optional: agent_count (1-3, default 3), arena_count (1), episode_length, own_reward_weight,
   # collision_penalty (100), spawn_spread (200), neighbour_observations (0/1),
   # reference_policy (0 agent, 1 random, 2 greedy), seed

@@ -71,11 +71,17 @@ def create_config_files(
         else:
             env_path = resolve_env_path(configuration)
         configuration["env_settings"]["env_path"] = env_path
+        # `environment: {name, version}` is read by hivex.environments only; mlagents-learn
+        # rejects it as an unknown option.
+        configuration.pop("environment", None)
 
         all_range_parameter_keys = []
         all_range_parameter_values = []
 
         for item in nested_dict_pairs_iterator(configuration):
+            # lists under env_settings (env_args) are values, not sweeps
+            if item[0] == "env_settings":
+                continue
             # if the leafe item is a list
             if type(item[-1]) == list:
                 all_range_parameter_keys.append(item[:-1])
@@ -257,9 +263,10 @@ def delete_folder(folder_path):
 
 
 def clean_temp_configs():
-    delete_folder(folder_path="configs/mlagents/tmp/train")
-    delete_folder(folder_path="configs/mlagents/tmp/test")
-    delete_folder(folder_path="configs/mlagents/tmp")
+    # relative to this folder, not the working directory the pipeline was started from
+    delete_folder(folder_path=ROOT / "configs/mlagents/tmp/train")
+    delete_folder(folder_path=ROOT / "configs/mlagents/tmp/test")
+    delete_folder(folder_path=ROOT / "configs/mlagents/tmp")
 
 
 def load_hivex_config(config_file_path: Path):

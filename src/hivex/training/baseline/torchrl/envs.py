@@ -28,6 +28,7 @@ from mlagents_envs.side_channel.engine_configuration_channel import (
 from mlagents_envs.side_channel.environment_parameters_channel import (
     EnvironmentParametersChannel,
 )
+from mlagents_envs.side_channel.stats_side_channel import StatsSideChannel
 from mlagents_envs.environment import UnityEnvironment
 
 from torchrl.data import Unbounded
@@ -95,13 +96,16 @@ def make_unity_env(
     """
     engine_channel = EngineConfigurationChannel()
     params_channel = EnvironmentParametersChannel()
+    # the players write their episode statistics to the stats channel; without a receiver
+    # mlagents_envs logs an "Unknown side channel" warning on every step
+    stats_channel = StatsSideChannel()
     unity_env = UnityEnvironment(
         file_name=env_path,
         worker_id=worker_id,
         base_port=base_port,
         no_graphics=no_graphics,
         seed=seed,
-        side_channels=[engine_channel, params_channel],
+        side_channels=[engine_channel, params_channel, stats_channel],
         # every HIVEX player runs in batch mode: no window, graphics device kept for the cameras
         additional_args=["-batchmode"],
     )
