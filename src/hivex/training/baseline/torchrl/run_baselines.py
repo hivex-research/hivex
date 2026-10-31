@@ -72,6 +72,9 @@ def main(
         None,
         help="Override total_frames per run. Use a small value for a quick smoke run.",
     ),
+    force: bool = typer.Option(
+        False, "--force", help="Rerun runs that already finished (have a done.json); by default they are skipped."
+    ),
 ) -> None:
     """Run the train/test grid for each (algorithm, environment) pair."""
     if device == "auto":
@@ -106,6 +109,7 @@ def main(
                 do_train=train,
                 do_test=test,
                 total_frames=total_frames,
+                force=force,
             )
             # Offset the base port per pairing so successive/parallel runs are safe.
             port_offset += 100

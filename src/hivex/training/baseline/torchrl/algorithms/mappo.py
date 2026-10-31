@@ -40,11 +40,13 @@ def run(
     checkpoint_dir: Optional[Path],
     logger: Optional[Callable] = None,
     seed: int = 0,
+    make_eval_env: Optional[Callable] = None,
 ) -> None:
     """Registry entry point for MAPPO (centralized critic)."""
     if mode == "train":
         ppo_family_train(
-            make_env, config, device, run_dir, logger, seed, centralized=True
+            make_env, config, device, run_dir, logger, seed, centralized=True,
+            make_eval_env=make_eval_env,
         )
     elif mode == "test":
         ppo_family_evaluate(

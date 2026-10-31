@@ -40,10 +40,12 @@ from torchrl.objectives.value import GAE
 
 from hivex.training.baseline.torchrl import GROUP
 from hivex.training.baseline.torchrl.algorithms.common import (
+    PeriodicEval,
     build_critic,
     build_policy,
     save_policy,
 )
+from torchrl.envs.utils import ExplorationType
 from hivex.training.baseline.torchrl.algorithms.ppo import ppo_family_evaluate
 
 
@@ -68,11 +70,16 @@ def _train(
     logger: Optional[Callable],
     seed: int,
     group: str = GROUP,
+    make_eval_env: Optional[Callable] = None,
 ) -> Path:
     torch.manual_seed(seed)
     env = make_env()
     policy = build_policy(env, config, device, share_params=False)
     critic = build_critic(env, config, device, centralized=True)
+    evaluator = PeriodicEval(
+        make_eval_env, policy, config, ExplorationType.DETERMINISTIC, logger, group=group
+    )
+    evaluator.maybe(0)
 
     collector = Collector(
         env,
@@ -193,8 +200,10 @@ def _train(
                 data.get(("next", group, "reward")).mean().item()
             )
             logger(last, frames)
+        evaluator.maybe(frames)
 
     checkpoint = save_policy(policy, run_dir)
+    evaluator.close()
     collector.shutdown()
     return checkpoint
 
@@ -209,10 +218,11 @@ def run(
     checkpoint_dir: Optional[Path],
     logger: Optional[Callable] = None,
     seed: int = 0,
+    make_eval_env: Optional[Callable] = None,
 ) -> None:
     """Registry entry point for HAPPO."""
     if mode == "train":
-        _train(make_env, config, device, run_dir, logger, seed)
+        _train(make_env, config, device, run_dir, logger, seed, make_eval_env=make_eval_env)
     elif mode == "test":
         # Heterogeneous policy (share_params=False), centralized critic.
         ppo_family_evaluate(

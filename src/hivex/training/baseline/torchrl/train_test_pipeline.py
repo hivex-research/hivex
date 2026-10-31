@@ -65,6 +65,23 @@ def run_name(experiment_name: str, params: Dict[str, float], run_id: int, mode: 
     return f"{experiment_name}{suffix}_run_id_{run_id}_{mode}"
 
 
+DONE_FILE = "done.json"
+
+
+def is_done(run_dir: Path) -> bool:
+    """True when the run in ``run_dir`` finished (its ``done.json`` exists)."""
+    return (Path(run_dir) / DONE_FILE).exists()
+
+
+def mark_done(run_dir: Path, info: dict) -> None:
+    """Write the completion marker that lets the next invocation skip this run."""
+    import json
+    from datetime import datetime, timezone
+
+    payload = {**info, "finished": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    (Path(run_dir) / DONE_FILE).write_text(json.dumps(payload, indent=2, default=str))
+
+
 def resolve_env_path(exp: dict) -> str:
     """The player for an experiment: its ``env_path`` (relative to the repo root if needed),
     or the published ``environment: {name, version}`` fetched by :mod:`hivex.environments`."""
@@ -125,12 +142,18 @@ def run_pipeline(
     do_train: bool = True,
     do_test: bool = True,
     total_frames: Optional[int] = None,
+    force: bool = False,
 ) -> None:
     """Run the full train/test grid for one algorithm on one environment.
+
+    Every finished run leaves a ``done.json`` in its folder and is skipped on the next
+    invocation, so a crashed or interrupted sweep continues where it stopped; ``force``
+    reruns everything.
 
     Args:
         total_frames: Overrides the algorithm config's ``total_frames``. Useful
             for a short smoke run before committing to a full sweep.
+        force: Rerun runs that already have a ``done.json``.
     """
     from hivex.training.baseline.torchrl.algorithms import get_trainer
 
@@ -155,8 +178,8 @@ def run_pipeline(
     test_run_count = exp.get("test_run_count", 1)
     seed = exp.get("seed", 5000)
 
-    # Each (permutation, run) pair gets a unique worker id so concurrent Unity
-    # instances never share a port.
+    # Each (permutation, run) pair gets two worker ids (the training player and the
+    # evaluation player of PeriodicEval) so concurrent Unity instances never share a port.
     worker_id = 0
 
     algo_results = results_root / algorithm / experiment_name
@@ -167,18 +190,20 @@ def run_pipeline(
             for params in tqdm(permutations, desc=f"{algorithm}:{experiment_name}:train"):
                 name = run_name(experiment_name, params, run_id, "train")
                 run_dir = algo_results / "train" / name
+                if is_done(run_dir) and not force:
+                    continue
                 run_dir.mkdir(parents=True, exist_ok=True)
 
                 current_worker = worker_id
-                worker_id += 1
+                worker_id += 2
 
-                def env_fn(current_worker=current_worker, params=params):
+                def env_fn(current_worker=current_worker, params=params, offset=0, seed_offset=0):
                     return make_env(
                         env_path=env_path,
-                        worker_id=current_worker,
+                        worker_id=current_worker + offset,
                         base_port=base_port,
                         no_graphics=no_graphics,
-                        seed=seed + run_id,
+                        seed=seed + run_id + seed_offset,
                         env_parameters=params,
                         device=device,
                         add_state=algo_cfg.get("requires_state", False),
@@ -194,9 +219,14 @@ def run_pipeline(
                     checkpoint_dir=None,
                     logger=logger,
                     seed=seed + run_id,
+                    # the evaluation player: its own port, its own seed (neither the
+                    # training nor the test seed)
+                    make_eval_env=lambda env_fn=env_fn: env_fn(offset=1, seed_offset=500),
                 )
                 if logger is not None:
                     logger.finish()
+                mark_done(run_dir, {"mode": "train", "params": params, "run_id": run_id,
+                                    "seed": seed + run_id, "total_frames": algo_cfg["total_frames"]})
 
     if do_test:
         for run_id in range(test_run_count):
@@ -206,10 +236,15 @@ def run_pipeline(
                 )
                 name = run_name(experiment_name, params, run_id, "test")
                 run_dir = algo_results / "test" / name
+                if is_done(run_dir) and not force:
+                    continue
+                if not is_done(train_dir):
+                    print(f"[hivex] {name}: no finished training run at {train_dir}, skipped")
+                    continue
                 run_dir.mkdir(parents=True, exist_ok=True)
 
                 current_worker = worker_id
-                worker_id += 1
+                worker_id += 2
 
                 def env_fn(current_worker=current_worker, params=params):
                     return make_env(
@@ -236,3 +271,5 @@ def run_pipeline(
                 )
                 if logger is not None:
                     logger.finish()
+                mark_done(run_dir, {"mode": "test", "params": params, "run_id": run_id,
+                                    "seed": seed + 1000 + run_id, "checkpoint": str(train_dir)})

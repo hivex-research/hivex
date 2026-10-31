@@ -28,14 +28,17 @@ import torch
 from torchrl.collectors import Collector
 from torchrl.data.replay_buffers import ReplayBuffer, SamplerWithoutReplacement
 from torchrl.data.replay_buffers.storages import LazyTensorStorage
-from torchrl.envs.utils import ExplorationType, set_exploration_type
+from torchrl.envs.utils import ExplorationType
 from torchrl.objectives import ClipPPOLoss, ValueEstimators
 
 from hivex.training.baseline.torchrl import GROUP
 from hivex.training.baseline.torchrl.algorithms.common import (
+    PeriodicEval,
     build_critic,
     build_policy,
     load_policy,
+    log_test_episodes,
+    rollout_returns,
     save_policy,
 )
 
@@ -59,11 +62,16 @@ def ppo_family_train(
     logger: Optional[Callable],
     seed: int,
     centralized: bool,
+    make_eval_env: Optional[Callable] = None,
 ) -> Path:
     """Shared on-policy PPO training loop (IPPO / MAPPO / HAPPO-critic)."""
     torch.manual_seed(seed)
     env = make_env()
     policy, critic = _build_modules(env, config, device, centralized)
+    evaluator = PeriodicEval(
+        make_eval_env, policy, config, ExplorationType.DETERMINISTIC, logger
+    )
+    evaluator.maybe(0)
 
     collector = Collector(
         env,
@@ -145,8 +153,10 @@ def ppo_family_train(
                 },
                 frames,
             )
+        evaluator.maybe(frames)
 
     checkpoint = save_policy(policy, run_dir)
+    evaluator.close()
     collector.shutdown()  # also closes the underlying Unity environment
     return checkpoint
 
@@ -166,42 +176,12 @@ def ppo_family_evaluate(
     policy, _ = _build_modules(env, config, device, centralized)
     load_policy(policy, checkpoint_dir)
 
-    returns = []
-    agent_returns = []
     # DETERMINISTIC: argmax for discrete heads and the deterministic sample of TanhNormal for
     # continuous ones (MODE has no analytical form for TanhNormal, which hybrid environments use)
-    with set_exploration_type(ExplorationType.DETERMINISTIC), torch.no_grad():
-        for episode in range(config["eval_episodes"]):
-            rollout = env.rollout(
-                max_steps=config.get("eval_max_steps", 1000),
-                policy=policy,
-                auto_reset=True,
-                break_when_any_done=True,
-            )
-            rewards = rollout.get(("next", GROUP, "reward"))
-            episode_reward = rewards.sum().item()
-            # rewards: (steps, n_agents, 1); per-agent return is comparable across agent counts
-            agent_return = episode_reward / rewards.shape[-2]
-            returns.append(episode_reward)
-            agent_returns.append(agent_return)
-            if logger is not None:
-                logger(
-                    {
-                        "test/episode_reward": episode_reward,
-                        "test/agent_return": agent_return,
-                        "test/episode_steps": rewards.shape[0],
-                    },
-                    episode,
-                )
-
-    if logger is not None and returns:
-        logger(
-            {
-                "test/episode_reward_mean": sum(returns) / len(returns),
-                "test/agent_return_mean": sum(agent_returns) / len(agent_returns),
-            },
-            config["eval_episodes"],
-        )
+    returns, agent_returns, steps = rollout_returns(
+        env, policy, config, ExplorationType.DETERMINISTIC
+    )
+    log_test_episodes(logger, returns, agent_returns, steps)
     env.close()
 
 
@@ -216,11 +196,13 @@ def run(
     logger: Optional[Callable] = None,
     seed: int = 0,
     centralized: bool = False,
+    make_eval_env: Optional[Callable] = None,
 ) -> None:
     """Registry entry point for PPO/IPPO (decentralized critic)."""
     if mode == "train":
         ppo_family_train(
-            make_env, config, device, run_dir, logger, seed, centralized
+            make_env, config, device, run_dir, logger, seed, centralized,
+            make_eval_env=make_eval_env,
         )
     elif mode == "test":
         ppo_family_evaluate(

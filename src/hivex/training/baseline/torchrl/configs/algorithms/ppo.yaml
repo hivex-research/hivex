@@ -22,5 +22,8 @@ critic_coef: 1.0
 lr: 0.0003
 max_grad_norm: 1.0
 
-# Evaluation (test phase)
+# Evaluation: eval_episodes greedy episodes on a separate evaluation player every
+# eval_interval frames during training (and at frame 0), logged under eval/ (the learning
+# curves); the test phase runs eval_episodes on the test seed. 0 disables the periodic one.
 eval_episodes: 10
+eval_interval: 50000

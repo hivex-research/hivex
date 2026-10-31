@@ -118,11 +118,27 @@ matter for training:
 
 ## Train and Test the Baselines using TorchRL
 
-Four multi-agent algorithms are implemented on top of [TorchRL](https://pytorch.org/rl/):
-**PPO** (independent PPO with parameter sharing), **MAPPO** (centralized critic),
-**QMIX** (monotonic value factorization) and **HAPPO** (sequential heterogeneous-agent PPO).
+This is the pipeline the reported baselines come from; the ML-Agents PPO run above is kept
+as a cross-check. Four multi-agent algorithms are implemented on top of
+[TorchRL](https://pytorch.org/rl/): **PPO** (independent PPO with parameter sharing),
+**MAPPO** (centralized critic), **QMIX** (monotonic value factorization) and **HAPPO**
+(sequential heterogeneous-agent PPO).
 
 They reuse the same Unity binaries as the ML-Agents baseline (see step 1–2 above).
+
+- **Resumable sweeps.** Every finished run writes a `done.json` into its results folder and
+  is skipped by the next invocation, so a crashed or interrupted sweep continues where it
+  stopped. `--force` reruns everything.
+- **Learning curves.** During training a second player (its own port and seed) evaluates the
+  greedy policy for `eval_episodes` episodes every `eval_interval` frames and at frame 0,
+  logged as `eval/*` in `metrics.jsonl`. The test phase evaluates the final policy on the
+  test seed (`test/*`).
+- **Standardised evaluation.** `uv run python tools/marl_eval_export.py` collects every run
+  into `results_torchrl/marl_eval.json`, the input format of
+  [marl-eval](https://github.com/instadeepai/marl-eval) (interquartile means, performance
+  profiles, probability of improvement, sample-efficiency curves across environments,
+  tasks, algorithms and seeds). Install `id-marl-eval` in a separate environment for the
+  analysis; its dependency pins are older than this project's.
 
 ### Running
 
@@ -143,7 +159,7 @@ uv run hivex-baselines -a happo -e AerialWildfireSuppression \
 
 Useful options: `--device auto|cpu|cuda` (auto picks CUDA when available), `--base-port 5005`, `--wandb-project NAME`,
 `--train/--no-train`, `--test/--no-test`, `--no-graphics`,
-`--total-frames N`, `--algorithm-config PATH`.
+`--total-frames N`, `--algorithm-config PATH`, `--force`.
 
 ### Verifying a setup before a full sweep
 

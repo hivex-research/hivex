@@ -33,11 +33,16 @@ from torchrl.data import Categorical
 from torchrl.data.replay_buffers import RandomSampler, ReplayBuffer
 from torchrl.data.replay_buffers.storages import LazyTensorStorage
 from torchrl.envs.transforms import Transform
-from torchrl.envs.utils import ExplorationType, set_exploration_type
+from torchrl.envs.utils import ExplorationType
 from torchrl.modules import EGreedyModule, MultiAgentMLP, QMixer, QValueModule
 from torchrl.objectives import QMixerLoss, SoftUpdate
 
 from hivex.training.baseline.torchrl import GROUP
+from hivex.training.baseline.torchrl.algorithms.common import (
+    PeriodicEval,
+    log_test_episodes,
+    rollout_returns,
+)
 from hivex.training.baseline.torchrl.algorithms.common import (
     action_is_continuous,
     discrete_nvec,
@@ -180,6 +185,7 @@ def run(
     logger: Optional[Callable] = None,
     seed: int = 0,
     group: str = GROUP,
+    make_eval_env: Optional[Callable] = None,
 ) -> None:
     """Registry entry point for QMIX."""
     torch.manual_seed(seed)
@@ -189,24 +195,10 @@ def run(
 
     if mode == "test":
         qnet.load_state_dict(torch.load(Path(checkpoint_dir) / "qnet.pt", map_location=device))
-        returns = []
-        with set_exploration_type(ExplorationType.MODE), torch.no_grad():
-            for episode in range(config["eval_episodes"]):
-                rollout = env.rollout(
-                    max_steps=config.get("eval_max_steps", 1000),
-                    policy=qnet,
-                    auto_reset=True,
-                    break_when_any_done=True,
-                )
-                episode_reward = rollout.get(("next", group, "reward")).mean(-2).sum().item()
-                returns.append(episode_reward)
-                if logger is not None:
-                    logger({"test/episode_reward": episode_reward}, episode)
-        if logger is not None and returns:
-            logger(
-                {"test/episode_reward_mean": sum(returns) / len(returns)},
-                config["eval_episodes"],
-            )
+        returns, agent_returns, steps = rollout_returns(
+            env, qnet, config, ExplorationType.MODE, group
+        )
+        log_test_episodes(logger, returns, agent_returns, steps)
         env.close()
         return
 
@@ -240,6 +232,11 @@ def run(
     loss_module.make_value_estimator(gamma=config["gamma"])
     target_updater = SoftUpdate(loss_module, tau=config["tau"])
     optim = torch.optim.Adam(loss_module.parameters(), lr=config["lr"])
+    evaluator = PeriodicEval(
+        make_eval_env, qnet, config, ExplorationType.MODE, logger,
+        wrap=lambda e: _wrap_env(e, nvec, n_agents, group), group=group,
+    )
+    evaluator.maybe(0)
 
     frames = 0
     for data in collector:
@@ -278,7 +275,9 @@ def run(
                 },
                 frames,
             )
+        evaluator.maybe(frames)
 
     run_dir.mkdir(parents=True, exist_ok=True)
     torch.save(qnet.state_dict(), run_dir / "qnet.pt")
+    evaluator.close()
     collector.shutdown()

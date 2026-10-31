@@ -1,6 +1,6 @@
 """Pipeline smoke runs on local players: one hard subset per environment, tiny budgets.
 
-    uv run python tools/smoke_align.py mlagents|torchrl [Env ...]
+    uv run python tools/smoke_align.py mlagents|torchrl [Env ...] [-- extra hivex-baselines flags]
 
 Writes trimmed copies of the shipped configs (one task / level / pattern, one train and one
 test run, max_steps = one summary interval, env_path = the dev_environments player) and runs
@@ -69,6 +69,17 @@ def run_mlagents(envs):
     return procs
 
 
+def torchrl_algorithm_config():
+    # evaluate after every batch with two episodes, so the periodic evaluation is exercised
+    cfg = yaml.safe_load((TORCHRL / "configs/algorithms/ppo.yaml").read_text())
+    cfg["eval_interval"] = cfg["frames_per_batch"]
+    cfg["eval_episodes"] = 2
+    path = SMOKE_DIR / "ppo_smoke.yaml"
+    SMOKE_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.dump(cfg, default_flow_style=False, sort_keys=False))
+    return path
+
+
 def torchrl_configs(env):
     exe, cell, port = ENVS[env]
     exp = yaml.safe_load((TORCHRL / f"configs/experiments/{env}.yaml").read_text())
@@ -89,15 +100,18 @@ def run_torchrl(envs):
     for env in envs:
         smoke_exp, port = torchrl_configs(env)
         log = SMOKE_DIR / f"{env}_torchrl.log"
+        extra = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
         cmd = [sys.executable, "-m", "hivex.training.baseline.torchrl.run_baselines",
-               "-a", "ppo", "-e", f"{env}_smoke", "--total-frames", "12000", "--base-port", str(port)]
+               "-a", "ppo", "-e", f"{env}_smoke", "--total-frames", "12000", "--base-port", str(port),
+               "--algorithm-config", torchrl_algorithm_config().as_posix(), *extra]
         procs.append((env, log, subprocess.Popen(cmd, cwd=REPO, stdout=open(log, "w"), stderr=subprocess.STDOUT)))
     return procs
 
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    envs = sys.argv[2:] or list(ENVS)
+    args = sys.argv[2:sys.argv.index("--")] if "--" in sys.argv else sys.argv[2:]
+    envs = args or list(ENVS)
     procs = run_mlagents(envs) if mode == "mlagents" else run_torchrl(envs)
     failed = []
     for env, log, p in procs:

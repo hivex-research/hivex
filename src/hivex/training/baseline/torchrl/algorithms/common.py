@@ -22,9 +22,10 @@ per-agent policy and (optionally centralized) critic.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Tuple
+from typing import Callable, Optional, List, Tuple
 
 import torch
+from torchrl.envs.utils import ExplorationType, set_exploration_type
 import torch.distributions as D
 from tensordict.nn import TensorDictModule
 from torchrl.data import (
@@ -267,3 +268,90 @@ def save_policy(policy: torch.nn.Module, run_dir: Path) -> Path:
 def load_policy(policy: torch.nn.Module, checkpoint_dir: Path) -> None:
     path = Path(checkpoint_dir) / "policy.pt"
     policy.load_state_dict(torch.load(path, map_location="cpu"))
+
+
+# --------------------------------------------------------------- evaluation
+def rollout_returns(env, policy, config: dict, exploration, group: str = GROUP):
+    """``eval_episodes`` episodes of ``policy`` on ``env`` without exploration.
+
+    Returns three lists: team return (sum over agents and steps), per-agent return
+    (team return / agent count, comparable across agent counts) and episode length.
+    """
+    returns, agent_returns, steps = [], [], []
+    with set_exploration_type(exploration), torch.no_grad():
+        for _ in range(config["eval_episodes"]):
+            rollout = env.rollout(
+                max_steps=config.get("eval_max_steps", 1000),
+                policy=policy,
+                auto_reset=True,
+                break_when_any_done=True,
+            )
+            rewards = rollout.get(("next", group, "reward"))
+            episode_reward = rewards.sum().item()
+            returns.append(episode_reward)
+            agent_returns.append(episode_reward / rewards.shape[-2])
+            steps.append(rewards.shape[0])
+    return returns, agent_returns, steps
+
+
+def log_test_episodes(logger, returns, agent_returns, steps) -> None:
+    """The test phase's log lines: one per episode, then the means."""
+    if logger is None:
+        return
+    for episode, (r, a, n) in enumerate(zip(returns, agent_returns, steps)):
+        logger({"test/episode_reward": r, "test/agent_return": a, "test/episode_steps": n}, episode)
+    if returns:
+        logger(
+            {
+                "test/episode_reward_mean": sum(returns) / len(returns),
+                "test/agent_return_mean": sum(agent_returns) / len(agent_returns),
+            },
+            len(returns),
+        )
+
+
+class PeriodicEval:
+    """Greedy evaluation every ``eval_interval`` frames during training (and at frame 0).
+
+    Runs on its own environment (``make_eval_env``, a second player on its own port) so
+    the collector's episodes are untouched. Logs the episode returns as lists under
+    ``eval/``: the learning curves the marl-eval export is built from. Disabled when
+    ``eval_interval`` is 0 or no evaluation environment or logger is given.
+    """
+
+    def __init__(self, make_eval_env: Optional[Callable], policy, config: dict, exploration,
+                 logger: Optional[Callable], wrap: Optional[Callable] = None, group: str = GROUP):
+        self.interval = int(config.get("eval_interval", 0) or 0)
+        self.enabled = self.interval > 0 and make_eval_env is not None and logger is not None
+        self.make_eval_env, self.policy, self.config = make_eval_env, policy, config
+        self.exploration, self.logger, self.wrap, self.group = exploration, logger, wrap, group
+        self.env = None
+        self.next_at = 0
+
+    def maybe(self, frames: int) -> None:
+        if not self.enabled or frames < self.next_at:
+            return
+        while self.next_at <= frames:
+            self.next_at += self.interval
+        if self.env is None:
+            self.env = self.make_eval_env()
+            if self.wrap is not None:
+                self.env = self.wrap(self.env)
+        returns, agent_returns, steps = rollout_returns(
+            self.env, self.policy, self.config, self.exploration, self.group
+        )
+        self.logger(
+            {
+                "eval/returns": returns,
+                "eval/agent_returns": agent_returns,
+                "eval/episode_steps": steps,
+                "eval/return_mean": sum(returns) / len(returns),
+                "eval/agent_return_mean": sum(agent_returns) / len(agent_returns),
+            },
+            frames,
+        )
+
+    def close(self) -> None:
+        if self.env is not None:
+            self.env.close()
+            self.env = None
