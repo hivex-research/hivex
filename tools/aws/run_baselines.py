@@ -6,7 +6,7 @@ test length and runs several jobs at once. Each job trains, then tests the train
 with the learning rate set to 0 on a different seed. Re-running skips finished runs and
 resumes interrupted training.
 
-usage: run_baselines.py [parallel] [smoke|main|ablation|agent_count|heldout]
+usage: run_baselines.py [parallel] [smoke|main|ablation|agent_count|heldout|episode_length]
 """
 import copy
 import queue
@@ -30,7 +30,9 @@ LOGS = OUT / "logs"
 PARALLEL = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 JOB_SET = sys.argv[2] if len(sys.argv) > 2 else "main"
 NUM_ENVS = 4
-TEST_MAX_STEPS = 18000  # 10 episodes x 3 planes x 600 decisions
+TEST_MAX_STEPS = 18000  # 10 episodes x 3 planes x 600 decisions (3000-step episodes)
+EPISODE_LENGTH = 3000   # the player's default; the episode_length set tries 2000
+LEVELS = range(1, 6)    # terrain elevation 1-5 (players before 2026-10-31 had 1-10)
 # training budget in decisions: the fire tasks 1M (a decision every 5 steps, 5M env steps),
 # the sub-tasks 5-8 (solved within a few hundred steps) 200k
 TRAIN_MAX_STEPS = {0: 2000000, 1: 1000000, 2: 1000000, 3: 1000000, 4: 1000000, 5: 200000, 6: 200000, 7: 200000, 8: 200000}
@@ -45,11 +47,12 @@ for _slot in range(PARALLEL):
 
 def smoke_jobs():
     # the hardest default setting and a middle one, one seed
-    for level in (10, 5):
+    for level in (5, 3):
         yield (EXPERIMENT + "_smoke_v4_wasteddrop", f"terrain_elevation_{level}_task_0", 0, {"terrain_elevation": level, "task": 0})
 
 
 def check_jobs():
+    # reward validation runs from the 1-10 elevation players (before 2026-10-31); level 10 now clamps to 5
     # reward validation before the grid: 1M decisions each
     yield (EXPERIMENT + "_check", "terrain_elevation_10_task_0_own_scale_10", 0, {"terrain_elevation": 10, "task": 0, "own_scale": 10})
     yield (EXPERIMENT + "_check", "terrain_elevation_10_task_0_own_scale_20", 0, {"terrain_elevation": 10, "task": 0, "own_scale": 20})
@@ -72,7 +75,7 @@ def ablation_jobs():
     # Is it multi-agent? Switch off one coupling at a time; pairs with the main-grid runs
     # of the same elevation, task and run_id.
     for run_id in range(RUNS):
-        for level in (5, 10):
+        for level in (3, 5):
             # reward coupling: own extinguishing only
             yield (EXPERIMENT + "_ablation", f"terrain_elevation_{level}_task_0_own_weight_1", run_id,
                    {"terrain_elevation": level, "task": 0, "own_weight": 1})
@@ -86,20 +89,31 @@ def ablation_jobs():
 
 def agent_count_jobs():
     for run_id in range(RUNS):
-        for count in (1, 2, 3, 6, 9, 12):
-            yield (EXPERIMENT + "_agent_count", f"terrain_elevation_10_task_0_agent_count_{count}", run_id,
-                   {"terrain_elevation": 10, "task": 0, "agent_count": count})
+        # the player caps agent_count at the default (3)
+        for count in (1, 2, 3):
+            yield (EXPERIMENT + "_agent_count", f"terrain_elevation_5_task_0_agent_count_{count}", run_id,
+                   {"terrain_elevation": 5, "task": 0, "agent_count": count})
 
 
 def heldout_jobs():
     # policies trained on odd elevations tested on the even ones without further training
     for run_id in range(RUNS):
-        for source_level in (1, 5, 9):
+        for source_level in (1, 3, 5):
             source = HIVEX / "results" / EXPERIMENT / "train" / \
                 f"{EXPERIMENT}_terrain_elevation_{source_level}_task_0_run_id_{run_id}_train"
-            for level in (2, 4, 6, 8, 10):
+            for level in (2, 4):
                 yield (EXPERIMENT + "_heldout", f"terrain_elevation_{level}_task_0_from_{source_level}", run_id,
                        {"terrain_elevation": level, "task": 0, "_init_from": source})
+
+
+def episode_length_jobs():
+    # Episode length ablation: is 2000 steps (400 decisions, as in DBR and OPC) enough for the
+    # main task, or does the fire need the 3000-step horizon? Pairs with the main-grid runs of
+    # the same elevation and run_id (3000 steps); the test budget scales with the length.
+    for run_id in range(RUNS):
+        for level in (1, 3, 5):
+            yield (EXPERIMENT + "_episode_length", f"terrain_elevation_{level}_task_0_episode_length_2000", run_id,
+                   {"terrain_elevation": level, "task": 0, "episode_length": 2000})
 
 
 def jobs():
@@ -115,10 +129,12 @@ def jobs():
         yield from agent_count_jobs(); return
     if JOB_SET == "heldout":
         yield from heldout_jobs(); return
+    if JOB_SET == "episode_length":
+        yield from episode_length_jobs(); return
     # main grid, ordered so early results cover every task and elevation
     for run_id in range(RUNS):
         for task in range(9):
-            for level in range(1, 11):
+            for level in LEVELS:
                 yield (EXPERIMENT, f"terrain_elevation_{level}_task_{task}", run_id,
                        {"terrain_elevation": level, "task": task})
 
@@ -136,8 +152,9 @@ def write_config(name, params, run_id, test, init_path=None):
         behavior["hyperparameters"]["learning_rate_schedule"] = "constant"
         # test budget per plane: TEST_MAX_STEPS is for 3 planes; scale with the agent count so every
         # plane completes the same number of episodes
-        behavior["max_steps"] = int(TEST_MAX_STEPS * params.get("agent_count", 3) / 3)
-        behavior["summary_freq"] = 1800  # one episode (600 decisions x 3 planes) per test summary
+        length = params.get("episode_length", EPISODE_LENGTH) / EPISODE_LENGTH
+        behavior["max_steps"] = int(TEST_MAX_STEPS * params.get("agent_count", 3) / 3 * length)
+        behavior["summary_freq"] = int(1800 * length)  # one episode (600 decisions x 3 planes) per test summary
         behavior["init_path"] = init_path
     path = CONFIGS / f"{name}_{'test' if test else 'train'}.yaml"
     yaml.safe_dump(cfg, open(path, "w"), default_flow_style=False)

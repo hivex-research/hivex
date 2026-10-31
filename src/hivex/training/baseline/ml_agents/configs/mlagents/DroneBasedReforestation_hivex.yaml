@@ -27,7 +27,8 @@ behaviors:
     threaded: true
 
 engine_settings:
-  # the drones' map cameras are observations; no_graphics would make them blank
+  # Every HIVEX player runs with graphics (cameras are observations in AWS and DBR) and in
+  # batch mode (no window); -nographics is never used, it would blank the cameras.
   no_graphics: false
 
 # The player comes from the hivex-environments release DroneBasedReforestation-v1.0.0, fetched into
@@ -39,9 +40,11 @@ environment:
   version: 1.0.0
 
 env_settings:
-  # -batchmode keeps the graphics device (the camera renders) but opens no window
   env_args: ["-batchmode"]
-  # training: 5000 + run id, testing: 6000 + run id
+  # four parallel workers; each builds its own world from the seed (port term)
+  num_envs: 4
+  # one seed for the trainer and the environment: train runs use seed + run id
+  # (5000, 5001, 5002), test runs seed + 1000 + run id (6000, 6001, 6002)
   seed: 5000
 
 environment_parameters:
@@ -52,10 +55,10 @@ environment_parameters:
   # Survey: 2 (map the soil of the gaps; reward = newly surveyed quality; 1000-step episodes)
   # Return Home: 3 (random start, low battery; +100 at the pad)
   # Find Site: 4 (one pod; +100 x quality of the planted cell)
-  # Obs 207 vector + 32x32x3 survey-map camera, 2 continuous (forward, turn) + 1 discrete branch
+  # Obs 207 vector + 32x32x3 survey-map camera + 32x32x3 downward world camera, 2 continuous (forward, turn) + 1 discrete branch
   # of 2 (drop pod), 2000-step episodes with a decision every 5 steps (400 decisions; max_steps
   # and summary_freq count decisions).
-  # Optional: agent_count (3), own_weight (0.25), battery_steps (500), climb_cost (0.5), pods (20),
+  # Optional: agent_count (1-3, default 3), own_weight (0.25), battery_steps (500), climb_cost (0.5), pods (20),
   # charge_time (100), station_capacity (1), survey_radius (15), gap_count (6), gap_radius (40),
   # soil_contrast (1), soil_gamma (3), q_min (0.25), shared_survey (1), neighbour_observations (1),
   # visual_observations (1), decision_period (5), reference_policy (0 agent, 1 random, 2 rule-based)

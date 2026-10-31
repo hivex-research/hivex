@@ -27,7 +27,8 @@ behaviors:
     threaded: true
 
 engine_settings:
-  # the planes' cameras are observations; no_graphics would make them blank
+  # Every HIVEX player runs with graphics (cameras are observations in AWS and DBR) and in
+  # batch mode (no window); -nographics is never used, it would blank the cameras.
   no_graphics: false
 
 # The player comes from the hivex-environments release AerialWildfireSuppression-v1.0.0, fetched into
@@ -39,11 +40,15 @@ environment:
   version: 1.0.0
 
 env_settings:
-  # training: 5000, inference: 6000
+  env_args: ["-batchmode"]
+  # four parallel workers; each builds its own world from the seed (port term)
+  num_envs: 4
+  # one seed for the trainer and the environment: train runs use seed + run id
+  # (5000, 5001, 5002), test runs seed + 1000 + run id (6000, 6001, 6002)
   seed: 5000
 
 environment_parameters:
-  terrain_elevation: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  terrain_elevation: [1, 2, 3, 4, 5]
   task: [0, 1, 2, 3, 4, 5, 6, 7, 8]
   # Main Task: 0 (0.25 own extinguishing + 0.75 forest saved, village penalty 10)
   # Maximize Extinguishing Trees: 1 (own term only)
@@ -56,6 +61,6 @@ environment_parameters:
   # Find Village: 8
   # Obs 90 vector + 42x42x3 camera, 1 continuous + 1 discrete branch of 2, 3000-step episodes
   # with a decision every 5 steps (600 decisions; max_steps and summary_freq count decisions).
-  # Optional: agent_count (3), fire_count (3), fire_step (25), fire_spread (1), own_weight (0.25),
+  # Optional: agent_count (1-3, default 3), fire_count (3), fire_step (25), fire_spread (1), own_weight (0.25),
   # own_scale (50), decision_period (5), neighbour_observations (1), visual_observations (1), fire_map (1),
   # fire_observation_range (0), reference_policy (0 agent, 1 random, 2 rule-based)

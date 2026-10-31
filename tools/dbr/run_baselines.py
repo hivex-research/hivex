@@ -85,7 +85,8 @@ def ablation_jobs():
 
 def agent_count_jobs():
     for run_id in range(RUNS):
-        for count in (1, 2, 3, 6, 9):
+        # the player caps agent_count at the default (3)
+        for count in (1, 2, 3):
             yield (EXPERIMENT + "_agent_count", f"terrain_elevation_{ABLATION_LEVEL}_task_0_agent_count_{count}", run_id,
                    {"terrain_elevation": ABLATION_LEVEL, "task": 0, "agent_count": count})
 

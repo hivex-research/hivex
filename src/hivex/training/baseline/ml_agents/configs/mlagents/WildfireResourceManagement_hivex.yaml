@@ -27,7 +27,9 @@ behaviors:
     threaded: true
 
 engine_settings:
-  no_graphics: true
+  # Every HIVEX player runs with graphics (cameras are observations in AWS and DBR) and in
+  # batch mode (no window); -nographics is never used, it would blank the cameras.
+  no_graphics: false
   # every dynamic steps with the Academy, so the time scale changes speed, not results
   time_scale: 100
 
@@ -40,7 +42,11 @@ environment:
   version: 1.0.0
 
 env_settings:
-  # training: 5000 + run id, testing: 6000 + run id
+  env_args: ["-batchmode"]
+  # four parallel workers; each builds its own world from the seed (port term)
+  num_envs: 4
+  # one seed for the trainer and the environment: train runs use seed + run id
+  # (5000, 5001, 5002), test runs seed + 1000 + run id (6000, 6001, 6002)
   seed: 5000
 
 environment_parameters:

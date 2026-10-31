@@ -126,6 +126,10 @@ Each point needs evidence in the paper, not only a description.
       `new System.Random()` anywhere, demo buttons continue the arena's sequence. The ML-Agents
       pipeline passes `env_settings.seed` through as the `seed` parameter (port term on when
       `num_envs` > 1). Prove it: same seed on two ports gives the same observation sums.
+- [ ] Shared parameter rules (all five since 2026-10-31): `agent_count` is clamped to 1..default,
+      the default is the maximum (AWS 3, DBR 3, OPC 3, WFC 8 on the Random layout, WRM fixed 9);
+      a decision every 5 steps (`decision_period`, WRM's steps are decisions); terrain levels
+      1-5 where there is terrain; `max_steps`, `summary_freq` and test lengths count decisions.
 - [ ] Delete dead paths (single-agent and communication variants, data writers, per-step logs,
       legacy scenes); gate all visuals and UI on `training == false`.
 - [ ] Keep serialized references when renaming fields (`[FormerlySerializedAs]`); update
@@ -219,8 +223,9 @@ them per environment by changing the job lists and the plotted tags.
   the player's private memory stays flat (DBR leaked 2 MB/s and stalled the grid after 5 h).
 - A killed `mlagents-learn` still writes `Agent.onnx`; never take it as "training finished".
   Check the final checkpoint's steps in `run_logs/training_status.json` against the budget.
-- Players that need graphics can still run without a window: pass `-batchmode` through
-  `env_settings.env_args` (keeps the graphics device; `-nographics` would blank the cameras).
+- Every player runs the same way: `-batchmode` through `env_settings.env_args` (no window, the
+  graphics device kept so cameras render), `no_graphics: false`, `num_envs: 4`, seed 5000
+  (+ run id; test + 1000). `-nographics` is never passed to a player: it blanks the cameras.
 - To stop a running driver, kill the outer loop first, then the drivers, then trainers and players;
   otherwise the loop starts the next set's jobs as soon as the current ones die.
 - The TorchRL wrapper does not register the stats side channel: mlagents_envs then logs a warning

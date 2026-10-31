@@ -29,7 +29,7 @@ LOGS = OUT / "logs"
 PARALLEL = int(sys.argv[1]) if len(sys.argv) > 1 else 6
 JOB_SET = sys.argv[2] if len(sys.argv) > 2 else "main"
 NUM_ENVS = 4
-TEST_MAX_STEPS = 160000  # 10 episodes x 8 turbines x 2000 steps
+TEST_MAX_STEPS = 32000  # 10 episodes x 8 turbines x 400 decisions (a decision every 5 steps since 2026-10-31)
 RUNS = 3
 
 # each running job owns one block of 20 ports (train: +0..3, test: +10..13)
@@ -80,7 +80,8 @@ def jobs():
                        {"pattern": pattern, "task": task})
     # agent-count scalability (Random layout, main task)
     for run_id in range(RUNS):
-        for count in (1, 2, 4, 8, 12, 16):
+        # the player caps agent_count at the default (8)
+        for count in (1, 2, 4, 8):
             yield ("WindFarmControl_agent_count", f"pattern_8_task_0_agent_count_{count}", run_id,
                    {"pattern": 8, "task": 0, "agent_count": count})
 

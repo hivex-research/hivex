@@ -9,8 +9,8 @@ environment:
 seed: 5000
 train_run_count: 3
 test_run_count: 3
-# WFC episodes are 2000 steps; evaluate whole episodes
-eval_max_steps: 2000
+# WFC episodes are 2000 steps with a decision every 5 steps (400 decisions); evaluate whole episodes
+eval_max_steps: 400
 environment_parameters:
   # 1 Grid, 2 Chain
   pattern: [1, 2]

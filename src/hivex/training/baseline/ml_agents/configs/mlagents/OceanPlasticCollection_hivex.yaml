@@ -29,7 +29,9 @@ behaviors:
     threaded: true
 
 engine_settings:
-  no_graphics: true
+  # Every HIVEX player runs with graphics (cameras are observations in AWS and DBR) and in
+  # batch mode (no window); -nographics is never used, it would blank the cameras.
+  no_graphics: false
 
 # The player comes from the hivex-environments release OceanPlasticCollection-v1.0.0, fetched into
 # ~/.hivex/environments on first use. A local build is used instead when env_settings
@@ -40,8 +42,11 @@ environment:
   version: 1.0.0
 
 env_settings:
+  env_args: ["-batchmode"]
+  # four parallel workers; each builds its own world from the seed (port term)
   num_envs: 4
-  # training: 5000, inference: 6000
+  # one seed for the trainer and the environment: train runs use seed + run id
+  # (5000, 5001, 5002), test runs seed + 1000 + run id (6000, 6001, 6002)
   seed: 5000
 
 environment_parameters:
@@ -51,6 +56,6 @@ environment_parameters:
   # 3 avoid_plastic: +1 per unit moved, -1 per plastic contact (500 steps)
   task: [0, 1, 2, 3]
   # Obs 12 per vessel + 25x25x2 grid, 2 discrete branches (2, 3), decision period 5.
-  # Optional: agent_count (3, max 6), arena_count (1), episode_length, own_reward_weight,
+  # Optional: agent_count (1-3, default 3), arena_count (1), episode_length, own_reward_weight,
   # collision_penalty (100), spawn_spread (200), neighbour_observations (0/1),
   # reference_policy (0 agent, 1 random, 2 greedy), seed

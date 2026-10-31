@@ -11,7 +11,7 @@ test_run_count: 3
 # 3000-step episodes with a decision every 5 steps (600 decisions); set eval_max_steps accordingly.
 eval_max_steps: 600
 environment_parameters:
-  terrain_elevation: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  terrain_elevation: [1, 2, 3, 4, 5]
   # Main: 0, Maximize Extinguishing Trees: 1, Maximize Preparing Trees: 2,
   # Minimize Time of Fire Burning: 3, Protect Village: 4, Pick Up Water: 5,
   # Drop Water: 6, Find Fire: 7, Find Village: 8

@@ -78,7 +78,7 @@ def make_unity_env(
     env_path: str,
     worker_id: int = 0,
     base_port: int = 5005,
-    no_graphics: bool = True,
+    no_graphics: bool = False,
     seed: int = 0,
     env_parameters: Optional[Dict[str, float]] = None,
 ) -> HivexParallelEnvWrapper:
@@ -88,7 +88,7 @@ def make_unity_env(
         env_path: Path to the Unity executable.
         worker_id: ML-Agents worker id (offsets the port).
         base_port: Base communication port.
-        no_graphics: Run the build headless.
+        no_graphics: Pass -nographics (off by default: it blanks the camera observations).
         seed: Environment seed.
         env_parameters: Task/difficulty parameters set via the side channel
             (e.g. ``{"task": 0, "difficulty": 5}`` or ``{"pattern": 3}``).
@@ -102,6 +102,8 @@ def make_unity_env(
         no_graphics=no_graphics,
         seed=seed,
         side_channels=[engine_channel, params_channel],
+        # every HIVEX player runs in batch mode: no window, graphics device kept for the cameras
+        additional_args=["-batchmode"],
     )
     for key, value in (env_parameters or {}).items():
         params_channel.set_float_parameter(key, float(value))
@@ -114,7 +116,7 @@ def make_env(
     *,
     worker_id: int = 0,
     base_port: int = 5005,
-    no_graphics: bool = True,
+    no_graphics: bool = False,
     seed: int = 0,
     env_parameters: Optional[Dict[str, float]] = None,
     device: str = "cpu",

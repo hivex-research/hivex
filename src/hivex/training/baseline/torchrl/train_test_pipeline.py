@@ -120,7 +120,7 @@ def run_pipeline(
     results_root: Path = REPO_ROOT / "results_torchrl",
     device: str = "cpu",
     base_port: int = 5005,
-    no_graphics: bool = True,
+    no_graphics: bool = False,
     wandb_project: Optional[str] = None,
     do_train: bool = True,
     do_test: bool = True,

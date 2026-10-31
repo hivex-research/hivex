@@ -95,8 +95,9 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
 The reworked environment (October 2026) differs from the published one in a few ways that
 matter for training:
 
-- The planes' cameras are observations, so train with graphics (`engine_settings:
-  no_graphics: false`); under `--no-graphics` the image is blank. Set `visual_observations: 0`
+- The planes' cameras are observations, so the player runs with graphics in batch mode
+  (`no_graphics: false`, `env_args: ["-batchmode"]`, as every HIVEX player does); under
+  `--no-graphics` the image is blank. Set `visual_observations: 0`
   to drop the camera (the TorchRL baseline does, its policies are MLPs).
 - Planes decide every 5 steps (`decision_period`); `max_steps`, `summary_freq` and test
   lengths count decisions. An episode is 3000 steps, 600 decisions per plane.
