@@ -11,7 +11,8 @@ environments, tasks, algorithms and seeds. Its input is one JSON:
                                             ..., "absolute_metrics": {metric: [...]}}}}}}
 
 Here env is the experiment name, task the task/level/pattern suffix of the run name,
-algorithm the results folder (ppo, mappo, qmix, happo) and seed the run id. The step entries
+algorithm the results folder (ppo, mappo, qmix, happo) and seed the run id (experiments
+stored one per seed, `<name>_seed<k>`, are folded into `<name>` with seed 100k + run id). The step entries
 come from the periodic evaluation during training (eval/returns in the train metrics), the
 absolute metrics from the test phase (one test run per training run, same run id). Metrics:
 `return` (team return per episode), `agent_return` (team return / agent count, the number
@@ -31,7 +32,8 @@ REPO = Path(__file__).resolve().parents[1]
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "results_torchrl"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else REPO / "results_torchrl" / "marl_eval.json"
 
-RUN_NAME = re.compile(r"^(?P<exp>.+?)(?P<task>(?:_[a-z_]+_-?[0-9.]+)*)_run_id_(?P<run>\d+)_(?P<mode>train|test)$")
+SEED_SUFFIX = re.compile(r"^(?P<exp>.+)_seed(?P<seed>\d+)$")
+TASK_AND_RUN = r"(?P<task>(?:_[a-z_]+_-?[0-9.]+)*)_run_id_(?P<run>\d+)_(?P<mode>train|test)$"
 
 
 def read_metrics(path: Path):
@@ -39,8 +41,9 @@ def read_metrics(path: Path):
 
 
 def parse(name: str, experiment: str):
-    m = RUN_NAME.match(name)
-    if not m or m.group("exp") != experiment:
+    # anchored on the experiment folder's name: a lazy prefix would swallow part of it
+    m = re.match("^" + re.escape(experiment) + TASK_AND_RUN, name)
+    if not m:
         return None
     task = m.group("task").lstrip("_") or "default"
     return task, int(m.group("run")), m.group("mode")
@@ -62,7 +65,13 @@ def main():
                     task, run_id, _ = parsed
                     if not (run_dir / "done.json").exists():
                         incomplete.append(str(run_dir.relative_to(ROOT)))
-                    seed = data[experiment][task][algorithm].setdefault(f"seed_{run_id}", {})
+                    # the coordination experiments are stored one experiment per seed
+                    # (<experiment>_seed<k>, run id 0): fold them into one task, seed k
+                    env_name, seed_id = experiment, run_id
+                    m = SEED_SUFFIX.match(experiment)
+                    if m:
+                        env_name, seed_id = m.group("exp"), int(m.group("seed")) * 100 + run_id
+                    seed = data[env_name][task][algorithm].setdefault(f"seed_{seed_id}", {})
                     rows = read_metrics(metrics_file)
                     if mode == "train":
                         k = 0
