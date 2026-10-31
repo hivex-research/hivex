@@ -52,6 +52,10 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
    reproducible. Available extras: `torchrl`, `pettingzoo`, `dm_env`,
    `stable_baselines3`, `test`, `dev`.
 
+   On Windows and Linux, `torch` is installed from PyTorch's CUDA 12.8 index
+   (`[tool.uv.sources]` in `pyproject.toml`; any NVIDIA driver from 570 on), so
+   training uses the GPU when there is one and falls back to the CPU otherwise.
+
    The wrappers target the current APIs of each framework: `gymnasium` (which
    replaced the discontinued `gym`), `pettingzoo`, `dm_env` and
    `stable-baselines3`.
@@ -137,8 +141,8 @@ uv run hivex-baselines -a happo -e AerialWildfireSuppression \
     --wandb-project hivex-baselines --no-test
 ```
 
-Useful options: `--device cpu|cuda`, `--base-port 5005`, `--wandb-project NAME`,
-`--train/--no-train`, `--test/--no-test`, `--graphics/--no-graphics`,
+Useful options: `--device auto|cpu|cuda` (auto picks CUDA when available), `--base-port 5005`, `--wandb-project NAME`,
+`--train/--no-train`, `--test/--no-test`, `--no-graphics`,
 `--total-frames N`, `--algorithm-config PATH`.
 
 ### Verifying a setup before a full sweep

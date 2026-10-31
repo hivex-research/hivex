@@ -90,7 +90,7 @@ def run_torchrl(envs):
         smoke_exp, port = torchrl_configs(env)
         log = SMOKE_DIR / f"{env}_torchrl.log"
         cmd = [sys.executable, "-m", "hivex.training.baseline.torchrl.run_baselines",
-               "-a", "ppo", "-e", f"{env}_smoke", "--total-frames", "12000", "--base-port", str(port), "--device", "cpu"]
+               "-a", "ppo", "-e", f"{env}_smoke", "--total-frames", "12000", "--base-port", str(port)]
         procs.append((env, log, subprocess.Popen(cmd, cwd=REPO, stdout=open(log, "w"), stderr=subprocess.STDOUT)))
     return procs
 

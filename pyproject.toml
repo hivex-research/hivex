@@ -78,3 +78,13 @@ packages = ["src/hivex"]
 override-dependencies = [
     "pettingzoo>=1.24",
 ]
+
+# torch from the PyPI default index is the CPU build; the CUDA 12.8 wheels (any NVIDIA
+# driver >= 570) come from PyTorch's own index. macOS has no CUDA wheels.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

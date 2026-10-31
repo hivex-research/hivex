@@ -29,6 +29,7 @@ instances never collide)::
 from pathlib import Path
 from typing import List, Optional
 
+import torch
 import typer
 
 from hivex.training.baseline.torchrl.algorithms import available_algorithms
@@ -55,7 +56,7 @@ def main(
         "-e",
         help="Experiment name(s), e.g. WindFarmControl (see configs/experiments).",
     ),
-    device: str = typer.Option("cpu", help="Torch device (cpu or cuda)."),
+    device: str = typer.Option("auto", help="Torch device: auto (cuda when available), cpu or cuda."),
     base_port: int = typer.Option(5005, help="Base Unity communication port."),
     wandb_project: Optional[str] = typer.Option(
         None, help="Weights & Biases project; omit to disable logging."
@@ -73,6 +74,9 @@ def main(
     ),
 ) -> None:
     """Run the train/test grid for each (algorithm, environment) pair."""
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    typer.echo(f"device: {device}")
     port_offset = 0
     for algo in algorithm:
         if algo.lower() not in available_algorithms():
