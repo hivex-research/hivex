@@ -2,4 +2,5 @@ experiment_name: AerialWildfireSuppression
 config_path: /configs/mlagents/AerialWildfireSuppression_hivex.yaml
 train_run_count: 3
 test_run_count: 3
-test_max_steps: 180000
+# 10 test episodes: 3 planes x 600 decisions x 10 (3000-step episodes, a decision every 5 steps)
+test_max_steps: 18000

@@ -31,8 +31,9 @@ PARALLEL = int(sys.argv[1]) if len(sys.argv) > 1 else 6
 JOB_SET = sys.argv[2] if len(sys.argv) > 2 else "main"
 NUM_ENVS = 4
 RUNS = 3
-# 10 episodes x 3 vessels x 2000 steps (tasks 1 and 3 run 500-step episodes: 40 episodes)
-TEST_MAX_STEPS = 60000
+# 10 episodes x 3 vessels x 400 decisions (2000-step episodes, a decision every 5 steps;
+# tasks 1 and 3 run 500-step episodes: 40 episodes)
+TEST_MAX_STEPS = 12000
 SMOKE_MAX_STEPS = 2000000
 
 # each running job owns one block of 20 ports (train: +0..3, test: +10..13)

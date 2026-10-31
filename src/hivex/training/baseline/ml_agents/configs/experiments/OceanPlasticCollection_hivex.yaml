@@ -2,4 +2,6 @@ experiment_name: OceanPlasticCollection
 config_path: /configs/mlagents/OceanPlasticCollection_hivex.yaml
 train_run_count: 3
 test_run_count: 3
-test_max_steps: 60000
+# 10 test episodes: 3 vessels x 400 decisions x 10 (2000-step episodes, a decision every 5 steps;
+# tasks 1 and 3 run 500-step episodes, so 40 episodes)
+test_max_steps: 12000
