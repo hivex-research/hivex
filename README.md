@@ -162,7 +162,7 @@ swept, and **every permutation launches Unity once**, which dominates the
 wall-clock of a short run. For a genuinely fast single-permutation check, copy
 the experiment config and cut each `environment_parameters` list down to one
 value (e.g. `pattern: [0]`, `task: [0]`) — the grid sizes are otherwise 4
-(OceanPlasticCollection) to 90 (AerialWildfireSuppression).
+(OceanPlasticCollection) to 45 (AerialWildfireSuppression).
 
 To try different hyperparameters without touching the shipped configs, copy one
 and point at it:
@@ -200,7 +200,7 @@ environments. The others are continuous or hybrid (continuous + discrete).
 - **Hyperparameters** (network, optimization, collection, evaluation):
   `src/hivex/training/baseline/torchrl/configs/algorithms/<algorithm>.yaml`
 
-> **Note on scale.** The default grids are large: 221 task/difficulty
+> **Note on scale.** The default grids are large: 116 task/difficulty
 > combinations across the five environments, times `train_run_count: 3`, times
 > `total_frames: 1000000` per run. Running *every* algorithm on *every*
 > environment is a substantial compute budget. To scope a run down, reduce
