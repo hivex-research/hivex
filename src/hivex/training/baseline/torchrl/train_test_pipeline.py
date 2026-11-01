@@ -203,7 +203,9 @@ def run_pipeline(
 
     def logger_for(name, params, run_dir):
         config = {"algorithm": algorithm, "experiment": experiment_name, **algo_cfg, **params}
-        return make_logger(project, name, config, run_dir, tracker=tracker, group=tracker_group)
+        # the tracker run name carries the algorithm: the results folder does, the run name alone
+        # would be the same for ppo and mappo on one task
+        return make_logger(project, f"{algorithm}_{name}", config, run_dir, tracker=tracker, group=tracker_group)
 
     if do_train:
         for run_id in range(train_run_count):
