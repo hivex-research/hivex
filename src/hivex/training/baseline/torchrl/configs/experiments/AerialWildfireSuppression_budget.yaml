@@ -1,0 +1,22 @@
+# Budget probe for AerialWildfireSuppression: every task once at one level, one seed, the shipped
+# total_frames; see tools/budget_probe.py. Derived from AerialWildfireSuppression.yaml.
+experiment_name: AerialWildfireSuppression_budget
+env_path: src/hivex/training/baseline/ml_agents/dev_environments/Hivex_AerialWildfireSuppression_win/Hivex_AerialWildfireSuppression.exe
+seed: 5000
+train_run_count: 1
+test_run_count: 1
+eval_max_steps: 600
+environment_parameters:
+  terrain_elevation:
+  - 3
+  task:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  visual_observations: 0
