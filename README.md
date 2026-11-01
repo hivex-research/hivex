@@ -191,6 +191,24 @@ the experiment config and cut each `environment_parameters` list down to one
 value (e.g. `pattern: [0]`, `task: [0]`) — the grid sizes are otherwise 4
 (OceanPlasticCollection) to 45 (AerialWildfireSuppression).
 
+### Calibrating the training budget
+
+`total_frames` in the algorithm configs (1M) was never calibrated. `tools/budget_probe.py`
+trains every task once, at one difficulty level or pattern and one seed, with the shipped
+budget, one detached pipeline process per algorithm/environment pair, so the `eval/*`
+curves in trackio (project `hivex-budget`) show where each pair stops improving:
+
+```shell
+uv run python tools/budget_probe.py launch [Env ...] [--max N]   # start (CPU, 20 s apart)
+uv run python tools/budget_probe.py status                        # processes, finished runs, latest eval
+uv run python tools/budget_probe.py stop
+```
+
+Processes train on the CPU by default: the policies are small MLPs, and 18 CUDA contexts
+plus 36 players on one card that also drives the desktop ran out of memory. About nine
+concurrent jobs saturate a 32-core machine; an AerialWildfireSuppression player needs
+about 4 GB of RAM, the others well under 1 GB.
+
 To try different hyperparameters without touching the shipped configs, copy one
 and point at it:
 
