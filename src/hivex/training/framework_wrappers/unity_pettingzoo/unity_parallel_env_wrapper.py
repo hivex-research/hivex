@@ -101,6 +101,7 @@ class HivexParallelEnvWrapper(ParallelEnv):
         # Reset before counting: after a single step not every agent has
         # necessarily reported yet, but after a reset all live agents appear in
         # the decision steps.
+        self._episode_ended = False
         self.env.reset()
         decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
         self.num_players = len(decision_steps) + len(terminal_steps)
@@ -265,12 +266,25 @@ class HivexParallelEnvWrapper(ParallelEnv):
             observations (ObsDict): Per-agent observation dictionary.
             infos (Dict[str, dict]): Per-agent info dictionary.
         """
-        self.env.reset()
+        if self._episode_ended:
+            # The agents ended the episode themselves (max step, in lockstep) and the player
+            # has already built the next world and requested the first decisions of the new
+            # episode. An Academy reset here would interrupt that episode and build the world
+            # a second time: twice the generation work per episode and a different world
+            # sequence from the ML-Agents trainer, which never resets between episodes.
+            decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
+            while len(decision_steps) == 0:
+                self.env.step()
+                decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
+        else:
+            self.env.reset()
+            decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
+        self._episode_ended = False
         self.agents = list(self.possible_agents)
 
-        decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
         self._flatten_observations(decision_steps)
-        self._flatten_observations(terminal_steps)
+        if not len(decision_steps):
+            self._flatten_observations(terminal_steps)
 
         infos = {agent: {} for agent in self.possible_agents}
         return dict(self._observations), infos
@@ -303,6 +317,8 @@ class HivexParallelEnvWrapper(ParallelEnv):
         self.env.step()
 
         decision_steps, terminal_steps = self.env.get_steps(self.behavior_name)
+        # every agent finished: the next reset() continues with the world the player built
+        self._episode_ended = len(terminal_steps) == len(self.possible_agents)
 
         # Observations.
         self._flatten_observations(decision_steps)
