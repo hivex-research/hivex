@@ -99,10 +99,13 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
 The reworked environment (October 2026) differs from the published one in a few ways that
 matter for training:
 
-- The planes' cameras are observations, so the player runs with graphics in batch mode
-  (`no_graphics: false`, `env_args: ["-batchmode"]`, as every HIVEX player does); under
-  `--no-graphics` the image is blank. Set `visual_observations: 0`
-  to drop the camera (the TorchRL baseline does, its policies are MLPs).
+- The planes' cameras are observations, so with them the player needs graphics in batch mode
+  (`no_graphics: false`, `env_args: ["-batchmode"]` in the ML-Agents configs); under
+  `--no-graphics` the image is blank. Set `visual_observations: 0` to drop the camera (the
+  TorchRL baseline does, its policies are MLPs) and run the player with `-nographics`: a
+  player that renders in batch mode draws its 160k tree particles every frame for nobody and
+  grows by about 25 MB per step (20 GB in an hour on the short sub-task episodes). The TorchRL
+  pipeline passes `-nographics` by itself unless an experiment observes through cameras.
 - Planes decide every 5 steps (`decision_period`); `max_steps`, `summary_freq` and test
   lengths count decisions. An episode is 3000 steps, 600 decisions per plane.
 - The return is one quarter the plane's own extinguished trees and three quarters the forest

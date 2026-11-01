@@ -30,7 +30,7 @@ from typing import Callable, Dict, Iterator, List, Optional
 import yaml
 from tqdm import tqdm
 
-from hivex.environments import resolve_env_path as resolve_environment
+from hivex.environments import needs_graphics, resolve_env_path as resolve_environment
 from hivex.training.baseline.torchrl.envs import make_env
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
@@ -148,7 +148,7 @@ def run_pipeline(
     results_root: Path = REPO_ROOT / "results_torchrl",
     device: str = "cpu",
     base_port: int = 5005,
-    no_graphics: bool = False,
+    no_graphics: bool = False,  # force -nographics; otherwise derived from the experiment
     project: Optional[str] = None,
     tracker: str = "trackio",
     do_train: bool = True,
@@ -189,6 +189,11 @@ def run_pipeline(
     experiment_name = exp["experiment_name"]
     env_path = resolve_env_path(exp)
     grid = exp.get("environment_parameters", {})
+    # -nographics unless the agents observe through cameras: a rendering player grows with
+    # every frame it draws (see hivex.environments.needs_graphics); `no_graphics` in the
+    # experiment config overrides the rule either way
+    if not no_graphics:
+        no_graphics = bool(exp.get("no_graphics", not needs_graphics(env_path, grid)))
     train_run_count = exp.get("train_run_count", 1)
     test_run_count = exp.get("test_run_count", 1)
     seed = exp.get("seed", 5000)

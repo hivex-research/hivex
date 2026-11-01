@@ -41,6 +41,23 @@ ENVIRONMENT_NAMES = (
 )
 
 
+# The players whose agents can observe through cameras. Every other player, and these with
+# `visual_observations` 0, needs no graphics device: it should run with -nographics, because a
+# player that renders in batch mode draws every frame for nobody and grows with every frame it
+# draws (the wildfire player's 160k tree particles: +25 MB per step, 20 GB in an hour).
+CAMERA_ENVIRONMENTS = ("AerialWildfireSuppression", "DroneBasedReforestation")
+
+
+def needs_graphics(env_path: str, env_parameters: Optional[dict] = None) -> bool:
+    """Whether the player at ``env_path`` must render: a camera environment whose
+    ``visual_observations`` parameter is not 0 (a list counts if any value is not 0)."""
+    if not any(name in str(env_path) for name in CAMERA_ENVIRONMENTS):
+        return False
+    visual = (env_parameters or {}).get("visual_observations", 1)
+    values = visual if isinstance(visual, (list, tuple)) else [visual]
+    return any(float(v) != 0 for v in values)
+
+
 def platform_suffix() -> str:
     """``win`` or ``linux``: the player flavour published for this machine."""
     if sys.platform.startswith("win"):

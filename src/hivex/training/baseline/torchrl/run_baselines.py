@@ -67,7 +67,7 @@ def main(
     ),
     train: bool = typer.Option(True, help="Run the training phase."),
     test: bool = typer.Option(True, help="Run the evaluation phase."),
-    no_graphics: bool = typer.Option(False, help="Pass -nographics to the player (blanks the camera observations; players run in batch mode anyway)."),
+    no_graphics: bool = typer.Option(False, help="Force -nographics. By default players run without graphics unless the experiment uses camera observations (visual_observations 1 on AerialWildfireSuppression or DroneBasedReforestation)."),
     algorithm_config: Optional[Path] = typer.Option(
         None,
         help="Override the algorithm hyperparameter YAML (default: configs/algorithms/<algorithm>.yaml).",

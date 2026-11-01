@@ -89,7 +89,9 @@ def make_unity_env(
         env_path: Path to the Unity executable.
         worker_id: ML-Agents worker id (offsets the port).
         base_port: Base communication port.
-        no_graphics: Pass -nographics (off by default: it blanks the camera observations).
+        no_graphics: Pass -nographics. It blanks the camera observations, but a player that
+            renders in batch mode grows with every frame it draws, so the pipeline passes it
+            whenever no camera is observed (``hivex.environments.needs_graphics``).
         seed: Environment seed.
         env_parameters: Task/difficulty parameters set via the side channel
             (e.g. ``{"task": 0, "difficulty": 5}`` or ``{"pattern": 3}``).
@@ -106,7 +108,7 @@ def make_unity_env(
         no_graphics=no_graphics,
         seed=seed,
         side_channels=[engine_channel, params_channel, stats_channel],
-        # every HIVEX player runs in batch mode: no window, graphics device kept for the cameras
+        # every HIVEX player runs in batch mode: no window; the graphics device only for cameras
         additional_args=["-batchmode"],
     )
     for key, value in (env_parameters or {}).items():
