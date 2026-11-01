@@ -199,7 +199,7 @@ them per environment by changing the job lists and the plotted tags.
   the job after moving its folder aside.
 - The ML-Agents pipeline used to give every repeat the same seed; fixed in `utils.py`
   (seed + run id). The other environments' published repeats predate that fix.
-- `wandb` is optional: the TorchRL pipeline writes `metrics.jsonl` per run.
+- Trackers are optional: the TorchRL pipeline writes `metrics.jsonl` per run; `--project NAME` adds trackio (default) or wandb.
 - A trainer whose training thread dies (OPC: `numpy ArrayMemoryError` during a memory spike) keeps
   its process alive, so the driver never sees a failure. Watch for logs that stop advancing, not
   only for finished or failed jobs (`tools/opc/watch_driver.sh`). After stopping jobs, wait a

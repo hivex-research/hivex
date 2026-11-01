@@ -152,12 +152,19 @@ uv run hivex-baselines --algorithm ppo --environment WindFarmControl
 # Several at once (each pairing gets its own base port)
 uv run hivex-baselines -a ppo -a mappo -e WindFarmControl -e OceanPlasticCollection
 
-# Log to Weights & Biases; train only
+# Track the runs (trackio, local); train only
 uv run hivex-baselines -a happo -e AerialWildfireSuppression \
-    --wandb-project hivex-baselines --no-test
+    --project hivex-baselines --no-test
+uv run trackio show --project hivex-baselines   # dashboard in the browser
 ```
 
-Useful options: `--device auto|cpu|cuda` (auto picks CUDA when available), `--base-port 5005`, `--wandb-project NAME`,
+Every run writes `metrics.jsonl` into its results folder regardless. `--project NAME` additionally
+sends the metrics to an experiment tracker: [trackio](https://github.com/gradio-app/trackio) by
+default (runs stay on your machine under `~/.cache/huggingface/trackio`, no account; runs are
+grouped per algorithm and environment, the learning curves are the `eval/*` metrics), or
+Weights & Biases with `--tracker wandb`.
+
+Useful options: `--device auto|cpu|cuda` (auto picks CUDA when available), `--base-port 5005`, `--project NAME`, `--tracker trackio|wandb`,
 `--train/--no-train`, `--test/--no-test`, `--no-graphics`,
 `--total-frames N`, `--algorithm-config PATH`, `--force`.
 

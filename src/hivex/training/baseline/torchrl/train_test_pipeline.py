@@ -89,12 +89,19 @@ def resolve_env_path(exp: dict) -> str:
 
 
 def make_logger(
-    project: Optional[str], name: str, config: dict, run_dir: Optional[Path] = None
+    project: Optional[str],
+    name: str,
+    config: dict,
+    run_dir: Optional[Path] = None,
+    tracker: str = "trackio",
+    group: Optional[str] = None,
 ) -> Optional[Callable]:
     """Return a ``log(metrics: dict, step: int)`` callback.
 
-    Always appends to ``run_dir/metrics.jsonl`` when ``run_dir`` is given, and
-    additionally logs to wandb when a project is given and wandb is available.
+    Always appends to ``run_dir/metrics.jsonl`` when ``run_dir`` is given. With a
+    ``project`` the metrics also go to an experiment tracker: ``trackio`` (local, no
+    account; ``uv run trackio show --project NAME`` opens the dashboard) or ``wandb``.
+    ``group`` gathers the runs of one algorithm/experiment pair in the dashboard.
     Returns ``None`` only when neither applies.
     """
     import json
@@ -111,14 +118,18 @@ def make_logger(
 
         sinks.append(_to_file)
     if project is not None:
-        try:
+        if tracker == "trackio":
+            import trackio
+
+            run = trackio.init(project=project, name=name, group=group, config=config)
+        elif tracker == "wandb":
             import wandb
-        except ImportError:
-            wandb = None
-        if wandb is not None:
-            run = wandb.init(project=project, name=name, config=config, reinit=True)
-            sinks.append(lambda metrics, step: run.log(metrics, step=step))
-            finishers.append(run.finish)
+
+            run = wandb.init(project=project, name=name, group=group, config=config, reinit=True)
+        else:
+            raise ValueError(f"Unknown tracker {tracker!r}: trackio or wandb.")
+        sinks.append(lambda metrics, step: run.log(metrics, step=step))
+        finishers.append(run.finish)
     if not sinks:
         return None
 
@@ -138,7 +149,8 @@ def run_pipeline(
     device: str = "cpu",
     base_port: int = 5005,
     no_graphics: bool = False,
-    wandb_project: Optional[str] = None,
+    project: Optional[str] = None,
+    tracker: str = "trackio",
     do_train: bool = True,
     do_test: bool = True,
     total_frames: Optional[int] = None,
@@ -154,6 +166,9 @@ def run_pipeline(
         total_frames: Overrides the algorithm config's ``total_frames``. Useful
             for a short smoke run before committing to a full sweep.
         force: Rerun runs that already have a ``done.json``.
+        project: Experiment-tracker project (see :func:`make_logger`); ``None`` writes
+            only ``metrics.jsonl``.
+        tracker: ``trackio`` or ``wandb``.
     """
     from hivex.training.baseline.torchrl.algorithms import get_trainer
 
@@ -184,6 +199,11 @@ def run_pipeline(
 
     algo_results = results_root / algorithm / experiment_name
     permutations = list(iter_grid(grid))
+    tracker_group = f"{algorithm}:{experiment_name}"
+
+    def logger_for(name, params, run_dir):
+        config = {"algorithm": algorithm, "experiment": experiment_name, **algo_cfg, **params}
+        return make_logger(project, name, config, run_dir, tracker=tracker, group=tracker_group)
 
     if do_train:
         for run_id in range(train_run_count):
@@ -209,7 +229,7 @@ def run_pipeline(
                         add_state=algo_cfg.get("requires_state", False),
                     )
 
-                logger = make_logger(wandb_project, name, {**algo_cfg, **params}, run_dir)
+                logger = logger_for(name, params, run_dir)
                 trainer(
                     make_env=env_fn,
                     config=algo_cfg,
@@ -258,7 +278,7 @@ def run_pipeline(
                         add_state=algo_cfg.get("requires_state", False),
                     )
 
-                logger = make_logger(wandb_project, name, {**algo_cfg, **params}, run_dir)
+                logger = logger_for(name, params, run_dir)
                 trainer(
                     make_env=env_fn,
                     config=algo_cfg,

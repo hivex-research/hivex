@@ -58,8 +58,12 @@ def main(
     ),
     device: str = typer.Option("auto", help="Torch device: auto (cuda when available), cpu or cuda."),
     base_port: int = typer.Option(5005, help="Base Unity communication port."),
-    wandb_project: Optional[str] = typer.Option(
-        None, help="Weights & Biases project; omit to disable logging."
+    project: Optional[str] = typer.Option(
+        None, help="Experiment-tracker project; omit to write only metrics.jsonl per run."
+    ),
+    tracker: str = typer.Option(
+        "trackio",
+        help="Tracker for --project: trackio (local; `uv run trackio show --project NAME`) or wandb.",
     ),
     train: bool = typer.Option(True, help="Run the training phase."),
     test: bool = typer.Option(True, help="Run the evaluation phase."),
@@ -105,7 +109,8 @@ def main(
                 device=device,
                 base_port=base_port + port_offset,
                 no_graphics=no_graphics,
-                wandb_project=wandb_project,
+                project=project,
+                tracker=tracker,
                 do_train=train,
                 do_test=test,
                 total_frames=total_frames,

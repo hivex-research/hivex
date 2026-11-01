@@ -41,6 +41,7 @@ dependencies = [
 torchrl = [
     "torchrl>=0.13,<0.14",
     "tensordict>=0.13,<0.14",
+    "trackio>=0.44.0",
 ]
 # PettingZoo ParallelEnv API required by the TorchRL wrapper.
 pettingzoo = [
