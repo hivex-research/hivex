@@ -40,6 +40,7 @@ from torchrl.objectives import QMixerLoss, SoftUpdate
 from hivex.training.baseline.torchrl import GROUP
 from hivex.training.baseline.torchrl.algorithms.common import (
     PeriodicEval,
+    checkpoint_path,
     log_test_episodes,
     rollout_returns,
 )
@@ -194,7 +195,10 @@ def run(
     env = _wrap_env(env, nvec, n_agents, group)
 
     if mode == "test":
-        qnet.load_state_dict(torch.load(Path(checkpoint_dir) / "qnet.pt", map_location=device))
+        path = checkpoint_path(checkpoint_dir, "qnet", config.get("test_checkpoint", "best"))
+        qnet.load_state_dict(torch.load(path, map_location=device))
+        if logger is not None:
+            logger({"test/checkpoint": path.name}, 0)
         returns, agent_returns, steps = rollout_returns(
             env, qnet, config, ExplorationType.MODE, group
         )
@@ -235,6 +239,7 @@ def run(
     evaluator = PeriodicEval(
         make_eval_env, qnet, config, ExplorationType.MODE, logger,
         wrap=lambda e: _wrap_env(e, nvec, n_agents, group), group=group,
+        checkpoint=(qnet, run_dir, "qnet"),
     )
     evaluator.maybe(0)
 

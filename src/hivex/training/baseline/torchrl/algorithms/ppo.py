@@ -69,7 +69,8 @@ def ppo_family_train(
     env = make_env()
     policy, critic = _build_modules(env, config, device, centralized)
     evaluator = PeriodicEval(
-        make_eval_env, policy, config, ExplorationType.DETERMINISTIC, logger
+        make_eval_env, policy, config, ExplorationType.DETERMINISTIC, logger,
+        checkpoint=(policy, run_dir, "policy"),
     )
     evaluator.maybe(0)
 
@@ -174,7 +175,9 @@ def ppo_family_evaluate(
     torch.manual_seed(seed)
     env = make_env()
     policy, _ = _build_modules(env, config, device, centralized)
-    load_policy(policy, checkpoint_dir)
+    path = load_policy(policy, checkpoint_dir, config.get("test_checkpoint", "best"))
+    if logger is not None:
+        logger({"test/checkpoint": path.name}, 0)
 
     # DETERMINISTIC: argmax for discrete heads and the deterministic sample of TanhNormal for
     # continuous ones (MODE has no analytical form for TanhNormal, which hybrid environments use)

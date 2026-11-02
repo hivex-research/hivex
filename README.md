@@ -134,8 +134,15 @@ They reuse the same Unity binaries as the ML-Agents baseline (see step 1–2 abo
   stopped. `--force` reruns everything.
 - **Learning curves.** During training a second player (its own port and seed) evaluates the
   greedy policy for `eval_episodes` episodes every `eval_interval` frames and at frame 0,
-  logged as `eval/*` in `metrics.jsonl`. The test phase evaluates the final policy on the
-  test seed (`test/*`).
+  logged as `eval/*` in `metrics.jsonl`. The evaluation with the best mean return also saves
+  the policy as `policy_best.pt` (`qnet_best.pt`) next to the final `policy.pt`, with the
+  frame and return in `best.json`. The test phase evaluates the best checkpoint on the test
+  seed (`test/*`, with `test/checkpoint` naming the file); `test_checkpoint: final` in the
+  algorithm config evaluates the final one instead. The budget probe showed why: OPC PPO
+  peaked at 1017 and ended at 637, AWS PPO at 33 and -305.
+- **Training budget per environment.** `total_frames` in an experiment config (an int, or a
+  mapping of algorithm to int with an optional `default`) replaces the algorithm config's 1M
+  for that environment; `--total-frames` replaces both.
 - **Standardised evaluation.** `uv run python tools/marl_eval_export.py` collects every run
   into `results_torchrl/marl_eval.json`, the input format of
   [marl-eval](https://github.com/instadeepai/marl-eval) (interquartile means, performance

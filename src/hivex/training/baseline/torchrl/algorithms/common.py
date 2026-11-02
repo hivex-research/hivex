@@ -24,6 +24,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable, Optional, List, Tuple
 
+import json
+
 import torch
 from torchrl.envs.utils import ExplorationType, set_exploration_type
 import torch.distributions as D
@@ -265,9 +267,22 @@ def save_policy(policy: torch.nn.Module, run_dir: Path) -> Path:
     return path
 
 
-def load_policy(policy: torch.nn.Module, checkpoint_dir: Path) -> None:
-    path = Path(checkpoint_dir) / "policy.pt"
+def checkpoint_path(checkpoint_dir: Path, name: str, which: str) -> Path:
+    """``<name>_best.pt`` (the checkpoint with the best periodic-eval return) when
+    ``which`` is ``best`` and it exists, else ``<name>.pt`` (the final one)."""
+    checkpoint_dir = Path(checkpoint_dir)
+    if which not in ("best", "final"):
+        raise ValueError(f"test_checkpoint must be 'best' or 'final', got {which!r}")
+    best = checkpoint_dir / f"{name}_best.pt"
+    if which == "best" and best.exists():
+        return best
+    return checkpoint_dir / f"{name}.pt"
+
+
+def load_policy(policy: torch.nn.Module, checkpoint_dir: Path, which: str = "best") -> Path:
+    path = checkpoint_path(checkpoint_dir, "policy", which)
     policy.load_state_dict(torch.load(path, map_location="cpu"))
+    return path
 
 
 # --------------------------------------------------------------- evaluation
@@ -317,14 +332,23 @@ class PeriodicEval:
     the collector's episodes are untouched. Logs the episode returns as lists under
     ``eval/``: the learning curves the marl-eval export is built from. Disabled when
     ``eval_interval`` is 0 or no evaluation environment or logger is given.
+
+    With ``checkpoint=(module, run_dir, name)`` the evaluation with the best mean return
+    also saves ``module``'s state to ``run_dir/<name>_best.pt`` and records it in
+    ``run_dir/best.json``: a policy can collapse after its best point (OPC PPO fell from
+    1017 to 637, AWS PPO from 33 to -305 within the 1M-frame budget probe), and the test
+    phase evaluates this checkpoint unless ``test_checkpoint: final`` is configured.
     """
 
     def __init__(self, make_eval_env: Optional[Callable], policy, config: dict, exploration,
-                 logger: Optional[Callable], wrap: Optional[Callable] = None, group: str = GROUP):
+                 logger: Optional[Callable], wrap: Optional[Callable] = None, group: str = GROUP,
+                 checkpoint: Optional[tuple] = None):
         self.interval = int(config.get("eval_interval", 0) or 0)
         self.enabled = self.interval > 0 and make_eval_env is not None and logger is not None
         self.make_eval_env, self.policy, self.config = make_eval_env, policy, config
         self.exploration, self.logger, self.wrap, self.group = exploration, logger, wrap, group
+        self.checkpoint = checkpoint
+        self.best: Optional[dict] = None
         self.env = None
         self.next_at = 0
 
@@ -340,16 +364,24 @@ class PeriodicEval:
         returns, agent_returns, steps = rollout_returns(
             self.env, self.policy, self.config, self.exploration, self.group
         )
+        return_mean = sum(returns) / len(returns)
         self.logger(
             {
                 "eval/returns": returns,
                 "eval/agent_returns": agent_returns,
                 "eval/episode_steps": steps,
-                "eval/return_mean": sum(returns) / len(returns),
+                "eval/return_mean": return_mean,
                 "eval/agent_return_mean": sum(agent_returns) / len(agent_returns),
             },
             frames,
         )
+        if self.checkpoint is not None and (self.best is None or return_mean > self.best["eval/return_mean"]):
+            module, run_dir, name = self.checkpoint
+            run_dir = Path(run_dir)
+            run_dir.mkdir(parents=True, exist_ok=True)
+            torch.save(module.state_dict(), run_dir / f"{name}_best.pt")
+            self.best = {"frames": frames, "eval/return_mean": return_mean, "checkpoint": f"{name}_best.pt"}
+            (run_dir / "best.json").write_text(json.dumps(self.best, indent=1), encoding="utf-8")
 
     def close(self) -> None:
         if self.env is not None:

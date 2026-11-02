@@ -163,8 +163,8 @@ def run_pipeline(
     reruns everything.
 
     Args:
-        total_frames: Overrides the algorithm config's ``total_frames``. Useful
-            for a short smoke run before committing to a full sweep.
+        total_frames: Overrides the ``total_frames`` of the experiment and algorithm
+            configs. Useful for a short smoke run before committing to a full sweep.
         force: Rerun runs that already have a ``done.json``.
         project: Experiment-tracker project (see :func:`make_logger`); ``None`` writes
             only ``metrics.jsonl``.
@@ -180,6 +180,14 @@ def run_pipeline(
             Path(__file__).parent / "configs" / "algorithms" / f"{algorithm}.yaml"
         )
     algo_cfg = load_yaml(algorithm_config)
+    # the training budget is an environment property (tools/budget_probe.py): the experiment's
+    # `total_frames` (an int, or a mapping algorithm -> int with an optional `default`) replaces
+    # the algorithm config's; --total-frames replaces both
+    budget = exp.get("total_frames")
+    if isinstance(budget, dict):
+        budget = budget.get(algorithm, budget.get("default"))
+    if budget is not None:
+        algo_cfg["total_frames"] = int(budget)
     if total_frames is not None:
         algo_cfg["total_frames"] = total_frames
     # episode length is an environment property: evaluate whole episodes
