@@ -124,9 +124,11 @@ def launch(envs, device="cpu", max_new=None, stagger=20):
 
 
 def alive(pid):
+    """Whether ``pid`` is a live Python process (a pid can be reused by another program)."""
     if os.name == "nt":
-        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
-        return str(pid) in out
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
+        rows = [l.strip('"').split('","') for l in out.splitlines() if l.startswith('"')]
+        return any(r[1] == str(pid) and "python" in r[0].lower() for r in rows)
     try:
         os.kill(pid, 0)
         return True

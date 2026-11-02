@@ -177,6 +177,13 @@ def stop(envs):
     PIDS.write_text(json.dumps(pids, indent=1))
 
 
+def shard_key(key):
+    """``"Env:algo:i/n"`` -> ``(env, algo, i, n)``."""
+    env, algo, shard = key.split(":")
+    i, n = shard.split("/")
+    return env, algo, int(i), int(n)
+
+
 def pending(envs, pids):
     """Shards of ``envs`` neither running nor finished."""
     keys = []
@@ -195,11 +202,12 @@ def watch(envs, slots=9, shards=None, interval=600):
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     while True:
         probe_pids = json.loads(budget_probe.PIDS.read_text()) if budget_probe.PIDS.exists() else {}
-        probe_alive = sum(alive(pid) for pid in probe_pids.values())
+        # a finished pair's pid may have been reused by another python process
+        probe_alive = sum(alive(pid) for key, pid in probe_pids.items() if not budget_probe.finished(*key.split(":")))
         probe_left = [f"{e}:{a}" for e in ENVS for a in algorithms_for(e)
                       if not budget_probe.finished(e, a) and not (f"{e}:{a}" in probe_pids and alive(probe_pids[f"{e}:{a}"]))]
         pids = load_pids()
-        sweep_alive = sum(alive(v["pid"]) for v in pids.values())
+        sweep_alive = sum(alive(v["pid"]) for k, v in pids.items() if not shard_finished(*shard_key(k)))
         left = pending(envs, pids)
         free = slots - probe_alive - sweep_alive
         print(f"{time.strftime('%m-%d %H:%M')} probe {probe_alive} alive {len(probe_left)} to start, "
