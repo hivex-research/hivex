@@ -6,6 +6,10 @@ environment:
   name: OceanPlasticCollection
   version: 1.0.0
 seed: 5000
+# Budget probe (tools/budget_probe.py, 1M frames): PPO and MAPPO peak around 500k and fall back
+# (the test phase takes the best-eval checkpoint), HAPPO was still climbing on the main task at
+# 1M and QMIX needs 700k-850k, so the full 1M stays.
+total_frames: 1000000
 train_run_count: 3
 test_run_count: 3
 # 2000-step episodes (tasks 0, 2) with a decision every 5 steps: 400 decisions; tasks 1 and 3

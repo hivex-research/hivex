@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import itertools
 from pathlib import Path
-from typing import Callable, Dict, Iterator, List, Optional
+from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
 import yaml
 from tqdm import tqdm
@@ -66,6 +66,21 @@ def run_name(experiment_name: str, params: Dict[str, float], run_id: int, mode: 
 
 
 DONE_FILE = "done.json"
+
+WORKER_IDS = 100
+"""Worker ids (ports above ``base_port``) one pipeline process cycles through. A run takes
+two (its training and its evaluation player); the ids wrap after 50 runs, when the players
+that last used them have been closed for hours, so a process never leaves its port block."""
+
+
+def parse_shard(shard: Optional[str]) -> Optional[Tuple[int, int]]:
+    """``"2/5"`` -> ``(2, 5)``: shard 2 of 5 (0-based); ``None`` -> ``None``."""
+    if not shard:
+        return None
+    index, count = (int(x) for x in shard.split("/"))
+    if not 0 <= index < count:
+        raise ValueError(f"shard must be i/n with 0 <= i < n, got {shard!r}")
+    return index, count
 
 
 def is_done(run_dir: Path) -> bool:
@@ -155,6 +170,7 @@ def run_pipeline(
     do_test: bool = True,
     total_frames: Optional[int] = None,
     force: bool = False,
+    shard: Optional[Tuple[int, int]] = None,
 ) -> None:
     """Run the full train/test grid for one algorithm on one environment.
 
@@ -163,6 +179,9 @@ def run_pipeline(
     reruns everything.
 
     Args:
+        shard: ``(i, n)`` takes every n-th run of the grid starting at the i-th, so n
+            processes (each on its own ``base_port``) share one sweep; the test phase of a
+            shard evaluates the runs the same shard trained. ``None`` runs the whole grid.
         total_frames: Overrides the ``total_frames`` of the experiment and algorithm
             configs. Useful for a short smoke run before committing to a full sweep.
         force: Rerun runs that already have a ``done.json``.
@@ -214,6 +233,14 @@ def run_pipeline(
     permutations = list(iter_grid(grid))
     tracker_group = f"{algorithm}:{experiment_name}"
 
+    def runs(run_count):
+        # run_id outermost: the first seed of every permutation finishes before the second
+        # starts, so a partial sweep still covers the grid
+        items = [(run_id, params) for run_id in range(run_count) for params in permutations]
+        if shard is not None:
+            items = items[shard[0]::shard[1]]
+        return items
+
     def logger_for(name, params, run_dir):
         config = {"algorithm": algorithm, "experiment": experiment_name, **algo_cfg, **params}
         # the tracker run name carries the algorithm: the results folder does, the run name alone
@@ -221,90 +248,88 @@ def run_pipeline(
         return make_logger(project, f"{algorithm}_{name}", config, run_dir, tracker=tracker, group=tracker_group)
 
     if do_train:
-        for run_id in range(train_run_count):
-            for params in tqdm(permutations, desc=f"{algorithm}:{experiment_name}:train"):
-                name = run_name(experiment_name, params, run_id, "train")
-                run_dir = algo_results / "train" / name
-                if is_done(run_dir) and not force:
-                    continue
-                run_dir.mkdir(parents=True, exist_ok=True)
+        for run_id, params in tqdm(runs(train_run_count), desc=f"{algorithm}:{experiment_name}:train"):
+            name = run_name(experiment_name, params, run_id, "train")
+            run_dir = algo_results / "train" / name
+            if is_done(run_dir) and not force:
+                continue
+            run_dir.mkdir(parents=True, exist_ok=True)
 
-                current_worker = worker_id
-                worker_id += 2
+            current_worker = worker_id
+            worker_id = (worker_id + 2) % WORKER_IDS
 
-                def env_fn(current_worker=current_worker, params=params, offset=0, seed_offset=0):
-                    return make_env(
-                        env_path=env_path,
-                        worker_id=current_worker + offset,
-                        base_port=base_port,
-                        no_graphics=no_graphics,
-                        seed=seed + run_id + seed_offset,
-                        env_parameters=params,
-                        device=device,
-                        add_state=algo_cfg.get("requires_state", False),
-                    )
-
-                logger = logger_for(name, params, run_dir)
-                trainer(
-                    make_env=env_fn,
-                    config=algo_cfg,
+            def env_fn(current_worker=current_worker, params=params, offset=0, seed_offset=0):
+                return make_env(
+                    env_path=env_path,
+                    worker_id=current_worker + offset,
+                    base_port=base_port,
+                    no_graphics=no_graphics,
+                    seed=seed + run_id + seed_offset,
+                    env_parameters=params,
                     device=device,
-                    run_dir=run_dir,
-                    mode="train",
-                    checkpoint_dir=None,
-                    logger=logger,
-                    seed=seed + run_id,
-                    # the evaluation player: its own port, its own seed (neither the
-                    # training nor the test seed)
-                    make_eval_env=lambda env_fn=env_fn: env_fn(offset=1, seed_offset=500),
+                    add_state=algo_cfg.get("requires_state", False),
                 )
-                if logger is not None:
-                    logger.finish()
-                mark_done(run_dir, {"mode": "train", "params": params, "run_id": run_id,
-                                    "seed": seed + run_id, "total_frames": algo_cfg["total_frames"]})
+
+            logger = logger_for(name, params, run_dir)
+            trainer(
+                make_env=env_fn,
+                config=algo_cfg,
+                device=device,
+                run_dir=run_dir,
+                mode="train",
+                checkpoint_dir=None,
+                logger=logger,
+                seed=seed + run_id,
+                # the evaluation player: its own port, its own seed (neither the
+                # training nor the test seed)
+                make_eval_env=lambda env_fn=env_fn: env_fn(offset=1, seed_offset=500),
+            )
+            if logger is not None:
+                logger.finish()
+            mark_done(run_dir, {"mode": "train", "params": params, "run_id": run_id,
+                                "seed": seed + run_id, "total_frames": algo_cfg["total_frames"]})
 
     if do_test:
-        for run_id in range(test_run_count):
-            for params in tqdm(permutations, desc=f"{algorithm}:{experiment_name}:test"):
-                train_dir = algo_results / "train" / run_name(
-                    experiment_name, params, run_id, "train"
-                )
-                name = run_name(experiment_name, params, run_id, "test")
-                run_dir = algo_results / "test" / name
-                if is_done(run_dir) and not force:
-                    continue
-                if not is_done(train_dir):
-                    print(f"[hivex] {name}: no finished training run at {train_dir}, skipped")
-                    continue
-                run_dir.mkdir(parents=True, exist_ok=True)
+        for run_id, params in tqdm(runs(test_run_count), desc=f"{algorithm}:{experiment_name}:test"):
+            train_dir = algo_results / "train" / run_name(
+                experiment_name, params, run_id, "train"
+            )
+            name = run_name(experiment_name, params, run_id, "test")
+            run_dir = algo_results / "test" / name
+            if is_done(run_dir) and not force:
+                continue
+            if not is_done(train_dir):
+                print(f"[hivex] {name}: no finished training run at {train_dir}, skipped")
+                continue
+            run_dir.mkdir(parents=True, exist_ok=True)
 
-                current_worker = worker_id
-                worker_id += 2
+            current_worker = worker_id
+            worker_id = (worker_id + 2) % WORKER_IDS
 
-                def env_fn(current_worker=current_worker, params=params):
-                    return make_env(
-                        env_path=env_path,
-                        worker_id=current_worker,
-                        base_port=base_port,
-                        no_graphics=no_graphics,
-                        seed=seed + 1000 + run_id,
-                        env_parameters=params,
-                        device=device,
-                        add_state=algo_cfg.get("requires_state", False),
-                    )
-
-                logger = logger_for(name, params, run_dir)
-                trainer(
-                    make_env=env_fn,
-                    config=algo_cfg,
-                    device=device,
-                    run_dir=run_dir,
-                    mode="test",
-                    checkpoint_dir=train_dir,
-                    logger=logger,
+            def env_fn(current_worker=current_worker, params=params):
+                return make_env(
+                    env_path=env_path,
+                    worker_id=current_worker,
+                    base_port=base_port,
+                    no_graphics=no_graphics,
                     seed=seed + 1000 + run_id,
+                    env_parameters=params,
+                    device=device,
+                    add_state=algo_cfg.get("requires_state", False),
                 )
-                if logger is not None:
-                    logger.finish()
-                mark_done(run_dir, {"mode": "test", "params": params, "run_id": run_id,
-                                    "seed": seed + 1000 + run_id, "checkpoint": str(train_dir)})
+
+            logger = logger_for(name, params, run_dir)
+            trainer(
+                make_env=env_fn,
+                config=algo_cfg,
+                device=device,
+                run_dir=run_dir,
+                mode="test",
+                checkpoint_dir=train_dir,
+                logger=logger,
+                seed=seed + 1000 + run_id,
+            )
+            if logger is not None:
+                logger.finish()
+            mark_done(run_dir, {"mode": "test", "params": params, "run_id": run_id,
+                                "seed": seed + 1000 + run_id, "checkpoint": str(train_dir)})

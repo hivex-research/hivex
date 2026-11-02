@@ -6,6 +6,10 @@ environment:
   name: WindFarmControl
   version: 1.0.0
 seed: 5000
+# Budget probe (tools/budget_probe.py, pattern 0, 1M frames): PPO, MAPPO and HAPPO reach 90% of
+# their gain by 100k-400k frames on every task and only drift afterwards; QMIX stays at a third of
+# their return however long it trains. 600k leaves margin for the other eight patterns.
+total_frames: 600000
 train_run_count: 3
 test_run_count: 3
 # 2000-step episodes with a decision every 5 steps (400 decisions); evaluate whole episodes

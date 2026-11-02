@@ -33,7 +33,7 @@ import torch
 import typer
 
 from hivex.training.baseline.torchrl.algorithms import available_algorithms
-from hivex.training.baseline.torchrl.train_test_pipeline import run_pipeline
+from hivex.training.baseline.torchrl.train_test_pipeline import parse_shard, run_pipeline
 
 CONFIG_DIR = Path(__file__).parent / "configs"
 EXPERIMENTS_DIR = CONFIG_DIR / "experiments"
@@ -79,6 +79,9 @@ def main(
     force: bool = typer.Option(
         False, "--force", help="Rerun runs that already finished (have a done.json); by default they are skipped."
     ),
+    shard: Optional[str] = typer.Option(
+        None, help="i/n: run every n-th run of the grid starting at the i-th (0-based), so n processes on different --base-port share one sweep (tools/sweep.py)."
+    ),
 ) -> None:
     """Run the train/test grid for each (algorithm, environment) pair."""
     if device == "auto":
@@ -115,6 +118,7 @@ def main(
                 do_test=test,
                 total_frames=total_frames,
                 force=force,
+                shard=parse_shard(shard),
             )
             # Offset the base port per pairing so successive/parallel runs are safe.
             port_offset += 100

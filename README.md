@@ -219,6 +219,31 @@ plus 36 players on one card that also drives the desktop ran out of memory. Abou
 concurrent jobs saturate a 32-core machine; an AerialWildfireSuppression player needs
 about 4 GB of RAM, the others well under 1 GB.
 
+### Running the sweep
+
+Every algorithm on every task/difficulty permutation, three seeds: 116 permutations across the
+five environments, 324 training runs for WindFarmControl alone. One `hivex-baselines` process
+works through a grid run by run, so `tools/sweep.py` splits each algorithm/environment pair into
+shards of about ten runs (`--shard i/n`: every n-th run from the i-th; the test phase of a shard
+evaluates the runs it trained) and starts one detached process per shard, each on its own port
+block:
+
+```shell
+uv run python tools/sweep.py launch [Env ...] [--max N] [--shards N]   # start up to N shards, 20 s apart
+uv run python tools/sweep.py status [Env ...]                          # runs finished, shards alive, latest eval
+uv run python tools/sweep.py stop [Env ...]
+uv run python tools/sweep.py watch [Env ...] [--slots 9]                # keep the slots filled until done
+```
+
+`launch` skips shards that are running or whose runs all finished, so it is called again as
+shards finish; `--max` keeps the machine at the nine or so processes it can carry. `watch`
+does that by itself every ten minutes, filling free slots with budget-probe pairs still to run
+and then sweep shards in the order the environments are given. Results
+land in the usual `results_torchrl/<algorithm>/<Env>/` folders, the trackio project is
+`hivex-<Env>`. Until the 1.0.0 players are released the processes train against the aligned
+builds in `ml_agents/dev_environments` (`HIVEX_ENVIRONMENTS_DIR`, set by the launcher unless
+it is already set).
+
 To try different hyperparameters without touching the shipped configs, copy one
 and point at it:
 
