@@ -122,6 +122,7 @@ def _train(
     n_minibatches = max(1, config["frames_per_batch"] // config["minibatch_size"])
 
     frames = 0
+    skipped = 0
     for data in collector:
         with torch.no_grad():
             gae(data)
@@ -155,6 +156,11 @@ def _train(
                         -torch.min(surr1, surr2).mean()
                         - entropy_coef * entropy[:, agent].mean()
                     )
+                    if not torch.isfinite(loss_agent):
+                        # an overflowing ratio (or factor) would write NaN into the policy;
+                        # this agent's update on this minibatch is dropped and counted
+                        skipped += 1
+                        continue
 
                     actor_optim.zero_grad()
                     loss_agent.backward()
@@ -192,6 +198,7 @@ def _train(
                 last = {
                     "train/actor_loss": actor_loss_val / n_agents,
                     "train/critic_loss": critic_loss.item(),
+                    "train/skipped_updates": skipped,
                 }
 
         frames += config["frames_per_batch"]

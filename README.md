@@ -263,7 +263,14 @@ results_torchrl/<algorithm>/<environment>/{train,test}/<environment>_<params>_ru
 ### Algorithm / environment support
 
 QMIX requires discrete actions, so it only applies to the three discrete
-environments. The others are continuous or hybrid (continuous + discrete).
+environments. The others are continuous or hybrid (continuous + discrete). The PPO family's
+policy is a squashed normal (`TanhNormal`, location bounded to +-5 before the squashing,
+standard deviation floored at 1e-3) over continuous actions, independent categoricals over
+discrete branches, and both at once over a hybrid action (`HybridDistribution`); the first
+baseline modelled the discrete branches of a hybrid action as continuous values rounded by
+the player, which drove them into the tanh saturation and six budget-probe runs into NaN. An
+update whose loss is not finite is dropped and counted (`train/skipped_minibatches`,
+`train/skipped_updates`).
 
 | Environment                | Agents | Action space                       | PPO / MAPPO / HAPPO | QMIX |
 | -------------------------- | ------ | ---------------------------------- | :-----------------: | :--: |

@@ -52,6 +52,13 @@ from hivex.training.baseline.torchrl import GROUP
 CONTINUOUS_SPECS = (Bounded, UnboundedContinuous)
 DISCRETE_SPECS = (Categorical, MultiCategorical, OneHot)
 
+# Floor of the squashed normal's standard deviation. The log-probability of an action is
+# recomputed in the loss from atanh(action), and near the tanh bounds that inversion is only
+# accurate to ~3e-4 in float32: with the default floor of 1e-4 the error reaches dozens of nats
+# and the importance ratios overflow (the budget probe lost six AerialWildfireSuppression and
+# DroneBasedReforestation runs to NaN); at 1e-3 it stays below 0.05 nats.
+SCALE_LB = 1e-3
+
 
 class MultiBranchCategorical(D.Distribution):
     """Independent categoricals over the branches of a ``MultiDiscrete`` action.
@@ -107,6 +114,86 @@ class MultiBranchCategorical(D.Distribution):
         return torch.stack([cat.entropy() for cat in self._cats], dim=-1).sum(-1)
 
 
+class HybridDistribution(D.Distribution):
+    """A hybrid action: a squashed normal over the continuous dimensions and independent
+    categoricals over the discrete branches, both in one flat vector.
+
+    The PettingZoo wrapper exposes a hybrid Unity action space as one ``Box`` whose first
+    ``continuous_dim`` entries are the continuous actions in [-1, 1] and whose remaining
+    entries are the discrete branches as floats in [0, b-1], rounded on the Unity side.
+    Treating the discrete entries as continuous (the first baseline did) drives their location
+    into the tanh saturation whenever a branch should be chosen deterministically, where the
+    log-probabilities are numerically meaningless; here they are categoricals. ``log_prob``
+    and ``entropy`` sum over both parts, the categoricals' entropy analytically and the squashed
+    normal's by one reparameterised sample as torchrl's losses estimate it.
+    """
+
+    arg_constraints: dict = {}
+    has_rsample = False
+
+    def __init__(self, loc, scale, logits, nvec, low, high, validate_args=None):
+        self.continuous = TanhNormal(loc, scale, low=low, high=high, tanh_loc=True)
+        self.discrete = MultiBranchCategorical(logits, nvec)
+        self.continuous_dim = loc.shape[-1]
+        super().__init__(
+            batch_shape=loc.shape[:-1],
+            event_shape=torch.Size([self.continuous_dim + len(self.discrete.nvec)]),
+            validate_args=validate_args,
+        )
+
+    @staticmethod
+    def _join(continuous: torch.Tensor, discrete: torch.Tensor) -> torch.Tensor:
+        return torch.cat([continuous, discrete.to(continuous.dtype)], dim=-1)
+
+    def sample(self, sample_shape=torch.Size()):
+        return self._join(self.continuous.sample(sample_shape), self.discrete.sample(sample_shape))
+
+    @property
+    def deterministic_sample(self) -> torch.Tensor:
+        return self._join(self.continuous.deterministic_sample, self.discrete.mode)
+
+    @property
+    def mode(self) -> torch.Tensor:
+        return self.deterministic_sample
+
+    def log_prob(self, value: torch.Tensor) -> torch.Tensor:
+        c = self.continuous_dim
+        return self.continuous.log_prob(value[..., :c]) + self.discrete.log_prob(value[..., c:].round().long())
+
+    def entropy(self) -> torch.Tensor:
+        return self.discrete.entropy() - self.continuous.log_prob(self.continuous.rsample())
+
+
+def hybrid_layout(spec) -> Optional[Tuple[int, List[int]]]:
+    """``(continuous_dim, nvec)`` when a continuous spec is the wrapper's hybrid ``Box``
+    (continuous entries bounded [-1, 1], then discrete branches bounded [0, b-1]), else ``None``."""
+    if not isinstance(spec, Bounded):
+        return None
+    low = spec.space.low.reshape(-1, spec.shape[-1])[0]
+    high = spec.space.high.reshape(-1, spec.shape[-1])[0]
+    discrete = (low == 0) & (high >= 1)
+    if not bool(discrete.any()):
+        return None
+    c = int(spec.shape[-1] - discrete.sum())
+    if bool(discrete[:c].any()) or not bool(discrete[c:].all()):
+        raise ValueError(f"hybrid action bounds must be continuous then discrete, got low {low.tolist()} high {high.tolist()}")
+    return c, [int(h) + 1 for h in high[c:]]
+
+
+class HybridParamExtractor(torch.nn.Module):
+    """Split a backbone output into ``(loc, scale)`` for the continuous actions and the
+    logits of the discrete branches."""
+
+    def __init__(self, continuous_dim: int):
+        super().__init__()
+        self.continuous_dim = continuous_dim
+        self.normal = NormalParamExtractor(scale_lb=SCALE_LB)
+
+    def forward(self, x: torch.Tensor):
+        loc, scale = self.normal(x[..., : 2 * self.continuous_dim])
+        return loc, scale, x[..., 2 * self.continuous_dim :]
+
+
 # --------------------------------------------------------------------- specs
 def group_obs_dim(env, group: str = GROUP) -> Tuple[int, int]:
     """Return ``(n_agents, obs_dim)`` for a group's observation spec."""
@@ -157,8 +244,10 @@ def build_policy(
 ) -> ProbabilisticActor:
     """Build a shared-parameter per-agent stochastic policy.
 
-    Continuous action spaces use a ``TanhNormal``; discrete (``MultiDiscrete``)
-    spaces use :class:`MultiBranchCategorical`.
+    Continuous action spaces use a ``TanhNormal`` (``tanh_loc``: the location is bounded to
+    +-5 before the squashing, so an action cannot be pushed into the saturation where its
+    log-probability is lost to float32); hybrid ones :class:`HybridDistribution`; discrete
+    (``MultiDiscrete``) spaces :class:`MultiBranchCategorical`.
     """
     n_agents, obs_dim = group_obs_dim(env, group)
     action_spec = group_action_spec(env, group)
@@ -167,9 +256,27 @@ def build_policy(
 
     if action_is_continuous(action_spec):
         action_dim = action_spec.shape[-1]
+        layout = hybrid_layout(action_spec)
+        if layout is None:
+            n_outputs, extractor = 2 * action_dim, NormalParamExtractor(scale_lb=SCALE_LB)
+            out_keys = [(group, "loc"), (group, "scale")]
+            in_keys = {"loc": (group, "loc"), "scale": (group, "scale")}
+            distribution_class = TanhNormal
+            distribution_kwargs = {"low": action_spec.space.low, "high": action_spec.space.high, "tanh_loc": True}
+        else:
+            c, nvec = layout
+            n_outputs, extractor = 2 * c + sum(nvec), HybridParamExtractor(c)
+            out_keys = [(group, "loc"), (group, "scale"), (group, "logits")]
+            in_keys = {"loc": (group, "loc"), "scale": (group, "scale"), "logits": (group, "logits")}
+            distribution_class = HybridDistribution
+            distribution_kwargs = {
+                "nvec": nvec,
+                "low": action_spec.space.low[..., :c],
+                "high": action_spec.space.high[..., :c],
+            }
         backbone = MultiAgentMLP(
             n_agent_inputs=obs_dim,
-            n_agent_outputs=2 * action_dim,
+            n_agent_outputs=n_outputs,
             n_agents=n_agents,
             centralized=False,
             share_params=share_params,
@@ -178,22 +285,18 @@ def build_policy(
             num_cells=num_cells,
             activation_class=torch.nn.Tanh,
         )
-        net = torch.nn.Sequential(backbone, NormalParamExtractor())
         module = TensorDictModule(
-            net,
+            torch.nn.Sequential(backbone, extractor),
             in_keys=[(group, "observation")],
-            out_keys=[(group, "loc"), (group, "scale")],
+            out_keys=out_keys,
         )
         return ProbabilisticActor(
             module=module,
             spec=env.full_action_spec[group, "action"],
-            in_keys=[(group, "loc"), (group, "scale")],
+            in_keys=in_keys,
             out_keys=[(group, "action")],
-            distribution_class=TanhNormal,
-            distribution_kwargs={
-                "low": action_spec.space.low,
-                "high": action_spec.space.high,
-            },
+            distribution_class=distribution_class,
+            distribution_kwargs=distribution_kwargs,
             return_log_prob=True,
             log_prob_key=(group, "sample_log_prob"),
         )

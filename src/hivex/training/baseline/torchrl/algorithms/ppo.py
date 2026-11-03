@@ -114,6 +114,7 @@ def ppo_family_train(
 
     n_minibatches = max(1, config["frames_per_batch"] // config["minibatch_size"])
     frames = 0
+    skipped = 0
     for data in collector:
         with torch.no_grad():
             gae(
@@ -133,6 +134,12 @@ def ppo_family_train(
                     + loss_vals["loss_critic"]
                     + loss_vals["loss_entropy"]
                 )
+                if not torch.isfinite(loss):
+                    # one overflowing importance ratio would otherwise write NaN into every
+                    # parameter; the minibatch is dropped and counted instead
+                    skipped += 1
+                    optim.zero_grad()
+                    continue
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(
                     loss_module.parameters(), config["max_grad_norm"]
@@ -151,6 +158,7 @@ def ppo_family_train(
                     "train/loss_objective": last_losses["loss_objective"].item(),
                     "train/loss_critic": last_losses["loss_critic"].item(),
                     "train/loss_entropy": last_losses["loss_entropy"].item(),
+                    "train/skipped_minibatches": skipped,
                 },
                 frames,
             )
