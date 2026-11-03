@@ -140,9 +140,11 @@ They reuse the same Unity binaries as the ML-Agents baseline (see step 1–2 abo
   seed (`test/*`, with `test/checkpoint` naming the file); `test_checkpoint: final` in the
   algorithm config evaluates the final one instead. The budget probe showed why: OPC PPO
   peaked at 1017 and ended at 637, AWS PPO at 33 and -305.
-- **Training budget per environment.** `total_frames` in an experiment config (an int, or a
-  mapping of algorithm to int with an optional `default`) replaces the algorithm config's 1M
-  for that environment; `--total-frames` replaces both.
+- **Training budget per environment, task and algorithm.** `total_frames` in an experiment
+  config replaces the algorithm config's 1M: an int for every run, or a mapping with any of
+  `default`, `<algorithm>: int` and `tasks: {<task>: int | {default, <algorithm>}}`, the most
+  specific entry winning. `tools/budget_probe.py budgets Env [--write]` derives the mapping
+  from the probe curves. `--total-frames` replaces everything.
 - **Standardised evaluation.** `uv run python tools/marl_eval_export.py` collects every run
   into `results_torchrl/marl_eval.json`, the input format of
   [marl-eval](https://github.com/instadeepai/marl-eval) (interquartile means, performance
@@ -212,7 +214,14 @@ curves in trackio (project `hivex-budget`) show where each pair stops improving:
 uv run python tools/budget_probe.py launch [Env ...] [--max N]   # start (CPU, 20 s apart)
 uv run python tools/budget_probe.py status                        # processes, finished runs, latest eval
 uv run python tools/budget_probe.py stop
+uv run python tools/budget_probe.py budgets [Env ...] [--write]  # the budgets the curves imply
 ```
+
+`budgets` reads each task/algorithm curve and takes the first evaluation at 90% of the gain
+from the first evaluation to the best one, times 1.5 for the difficulty levels or patterns the
+probe did not run, rounded up to 100k, at least 300k and at most the probe's 1M; a curve whose
+best point is its last one, or that never gained, keeps 1M. `--write` puts the mapping into the
+experiment config as `total_frames`.
 
 Processes train on the CPU by default: the policies are small MLPs, and 18 CUDA contexts
 plus 36 players on one card that also drives the desktop ran out of memory. About nine

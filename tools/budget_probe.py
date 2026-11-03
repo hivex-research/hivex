@@ -5,6 +5,8 @@
                                                            # start one detached process per (algorithm, env)
     uv run python tools/budget_probe.py status             # processes alive, runs finished, latest eval
     uv run python tools/budget_probe.py stop               # kill the launched processes
+    uv run python tools/budget_probe.py budgets [Env ...] [--write]
+                                                           # the budget each task/algorithm curve implies
 
 The algorithm configs carry total_frames = 1M, a number written with the first TorchRL config
 and never calibrated. Before the full grid (116 subsets x 3 seeds x 4 algorithms) this probe
@@ -21,12 +23,16 @@ so 18 of them do not oversubscribe the cores. `--max N` starts at most N new pro
 `launch` skips the ones running or finished.
 """
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import time
-import yaml
+from datetime import date
 from pathlib import Path
+
+import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 TORCHRL = REPO / "src/hivex/training/baseline/torchrl"
@@ -161,6 +167,82 @@ def status():
         print(f"{len(rows)} Unity players, {mb} MB working set in total")
 
 
+PROBE_FRAMES = 1_000_000
+GAIN_FRACTION = 0.9  # the budget is where the curve has made this share of its gain...
+MARGIN = 1.5  # ...times this, for the difficulty levels / patterns the probe did not run
+ROUND_TO = 100_000
+MIN_BUDGET = 300_000  # a curve of at least seven evaluations, and room beyond one eval point
+
+
+def curve(path):
+    """``[(frames, eval return mean)]`` of a run's metrics.jsonl."""
+    pts = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        if "eval/return_mean" in r:
+            pts.append((r["step"], r["eval/return_mean"]))
+    return sorted(pts)
+
+
+def budget_from_curve(pts):
+    """``(budget, frames_at_90%, peak_frames, first, peak, last)``: the probe budget when the
+    curve never gained or is still climbing at its end, else ``MARGIN`` times the first
+    evaluation at ``GAIN_FRACTION`` of the gain, rounded up to ``ROUND_TO`` and capped."""
+    f0, r0 = pts[0]
+    fp, rp = max(pts, key=lambda p: p[1])
+    gain = rp - r0
+    if gain <= 0 or fp == pts[-1][0]:
+        return PROBE_FRAMES, None, fp, r0, rp, pts[-1][1]
+    f90 = next(f for f, r in pts if r >= r0 + GAIN_FRACTION * gain)
+    budget = min(PROBE_FRAMES, max(MIN_BUDGET, int(math.ceil(MARGIN * f90 / ROUND_TO) * ROUND_TO)))
+    return budget, f90, fp, r0, rp, pts[-1][1]
+
+
+def budgets(envs, write=False):
+    for env in envs:
+        exp = yaml.safe_load((TORCHRL / f"configs/experiments/{env}_budget.yaml").read_text(encoding="utf-8"))
+        tasks = exp["environment_parameters"]["task"]
+        table = {}
+        print(f"== {env}")
+        for algo in algorithms_for(env):
+            train = REPO / "results_torchrl" / algo / f"{env}_budget" / "train"
+            for task in tasks:
+                runs = [r for r in train.glob(f"*_task_{task}_*") if (r / "done.json").exists()] if train.exists() else []
+                if not runs:
+                    print(f"  {algo:5} task {task}: no finished run")
+                    continue
+                pts = curve(runs[0] / "metrics.jsonl")
+                budget, f90, fp, r0, rp, last = budget_from_curve(pts)
+                table.setdefault(task, {})[algo] = budget
+                why = f"90% of gain at {f90 // 1000}k" if f90 else ("no gain" if rp <= r0 else "still climbing at the end")
+                print(f"  {algo:5} task {task}: {budget // 1000:5}k   first {r0:8.1f}  peak {rp:8.1f} @{fp // 1000:4}k  last {last:8.1f}   {why}")
+        if not table:
+            continue
+        spec = {"default": PROBE_FRAMES, "tasks": {t: dict(sorted(a.items())) for t, a in sorted(table.items())}}
+        block = yaml.dump({"total_frames": spec}, default_flow_style=None, sort_keys=False)
+        print(block)
+        if write:
+            write_budget(env, block)
+
+
+def write_budget(env, block):
+    """Put ``block`` (a ``total_frames`` YAML mapping) into the experiment config after
+    ``seed``, replacing a previous one and its probe comment."""
+    path = TORCHRL / f"configs/experiments/{env}.yaml"
+    s = path.read_text(encoding="utf-8")
+    # a previous total_frames block: the comment lines directly above it, the key and its
+    # indented continuation
+    s = re.sub(r"(?:^#[^\n]*\n)*^total_frames:[^\n]*\n(?:^[ \t]+[^\n]*\n)*", "", s, flags=re.M)
+    header = (f"# Budgets from the probe curves (tools/budget_probe.py budgets, {date.today()}): {int(MARGIN * 100)}% of the\n"
+              f"# frames where each task/algorithm curve made {int(GAIN_FRACTION * 100)}% of its gain, rounded up to {ROUND_TO // 1000}k; 1M where\n"
+              f"# it was still climbing, at least {MIN_BUDGET // 1000}k. The probe ran one difficulty level / pattern, one seed.\n")
+    m = re.search(r"^seed:[^\n]*\n", s, flags=re.M)
+    assert m, f"no seed line in {path}"
+    s = s[: m.end()] + header + block + s[m.end():]
+    path.write_text(s, encoding="utf-8")
+    print(f"written to {path.relative_to(REPO)}")
+
+
 def stop():
     pids = json.loads(PIDS.read_text()) if PIDS.exists() else {}
     for key, pid in pids.items():
@@ -188,5 +270,10 @@ if __name__ == "__main__":
         status()
     elif mode == "stop":
         stop()
+    elif mode == "budgets":
+        args = sys.argv[2:]
+        write = "--write" in args
+        envs = [a for a in args if a != "--write"]
+        budgets(envs or list(ENVS), write=write)
     else:
         sys.exit(__doc__)

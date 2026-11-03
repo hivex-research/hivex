@@ -67,6 +67,32 @@ def run_name(experiment_name: str, params: Dict[str, float], run_id: int, mode: 
 
 DONE_FILE = "done.json"
 
+
+def resolve_budget(spec, algorithm: str, task=None) -> Optional[int]:
+    """The ``total_frames`` an experiment config sets for one run.
+
+    ``spec`` is the experiment's ``total_frames``: an int for every run, or a mapping with
+    any of ``default``, ``<algorithm>: int`` and ``tasks: {<task>: int | {default, <algorithm>}}``.
+    The most specific entry wins: the task's algorithm entry, the task's default, the
+    algorithm's entry, the default. ``None`` when nothing applies (the algorithm config's
+    value stands). The budgets come from the probe curves: ``tools/budget_probe.py budgets``.
+    """
+    if spec is None:
+        return None
+    if not isinstance(spec, dict):
+        return int(spec)
+    per_task = spec.get("tasks", {}).get(task) if task is not None else None
+    for level in (per_task, spec):
+        if level is None:
+            continue
+        if not isinstance(level, dict):
+            return int(level)
+        if algorithm in level:
+            return int(level[algorithm])
+        if "default" in level:
+            return int(level["default"])
+    return None
+
 WORKER_IDS = 100
 """Worker ids (ports above ``base_port``) one pipeline process cycles through. A run takes
 two (its training and its evaluation player); the ids wrap after 50 runs, when the players
@@ -199,16 +225,19 @@ def run_pipeline(
             Path(__file__).parent / "configs" / "algorithms" / f"{algorithm}.yaml"
         )
     algo_cfg = load_yaml(algorithm_config)
-    # the training budget is an environment property (tools/budget_probe.py): the experiment's
-    # `total_frames` (an int, or a mapping algorithm -> int with an optional `default`) replaces
-    # the algorithm config's; --total-frames replaces both
-    budget = exp.get("total_frames")
-    if isinstance(budget, dict):
-        budget = budget.get(algorithm, budget.get("default"))
-    if budget is not None:
-        algo_cfg["total_frames"] = int(budget)
-    if total_frames is not None:
-        algo_cfg["total_frames"] = total_frames
+    # the training budget is a property of the environment, task and algorithm, read off the
+    # probe curves (tools/budget_probe.py budgets): the experiment's `total_frames` replaces the
+    # algorithm config's per run (see resolve_budget); --total-frames replaces both
+    budget_spec = exp.get("total_frames")
+
+    def run_config(params: Dict[str, float]) -> dict:
+        cfg = dict(algo_cfg)
+        budget = resolve_budget(budget_spec, algorithm, params.get("task"))
+        if budget is not None:
+            cfg["total_frames"] = budget
+        if total_frames is not None:
+            cfg["total_frames"] = total_frames
+        return cfg
     # episode length is an environment property: evaluate whole episodes
     if "eval_max_steps" in exp:
         algo_cfg["eval_max_steps"] = exp["eval_max_steps"]
@@ -241,8 +270,8 @@ def run_pipeline(
             items = items[shard[0]::shard[1]]
         return items
 
-    def logger_for(name, params, run_dir):
-        config = {"algorithm": algorithm, "experiment": experiment_name, **algo_cfg, **params}
+    def logger_for(name, params, run_dir, cfg):
+        config = {"algorithm": algorithm, "experiment": experiment_name, **cfg, **params}
         # the tracker run name carries the algorithm: the results folder does, the run name alone
         # would be the same for ppo and mappo on one task
         return make_logger(project, f"{algorithm}_{name}", config, run_dir, tracker=tracker, group=tracker_group)
@@ -270,10 +299,11 @@ def run_pipeline(
                     add_state=algo_cfg.get("requires_state", False),
                 )
 
-            logger = logger_for(name, params, run_dir)
+            run_cfg = run_config(params)
+            logger = logger_for(name, params, run_dir, run_cfg)
             trainer(
                 make_env=env_fn,
-                config=algo_cfg,
+                config=run_cfg,
                 device=device,
                 run_dir=run_dir,
                 mode="train",
@@ -287,7 +317,7 @@ def run_pipeline(
             if logger is not None:
                 logger.finish()
             mark_done(run_dir, {"mode": "train", "params": params, "run_id": run_id,
-                                "seed": seed + run_id, "total_frames": algo_cfg["total_frames"]})
+                                "seed": seed + run_id, "total_frames": run_cfg["total_frames"]})
 
     if do_test:
         for run_id, params in tqdm(runs(test_run_count), desc=f"{algorithm}:{experiment_name}:test"):
@@ -318,10 +348,11 @@ def run_pipeline(
                     add_state=algo_cfg.get("requires_state", False),
                 )
 
-            logger = logger_for(name, params, run_dir)
+            run_cfg = run_config(params)
+            logger = logger_for(name, params, run_dir, run_cfg)
             trainer(
                 make_env=env_fn,
-                config=algo_cfg,
+                config=run_cfg,
                 device=device,
                 run_dir=run_dir,
                 mode="test",
