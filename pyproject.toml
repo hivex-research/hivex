@@ -33,6 +33,7 @@ dependencies = [
     "tqdm",
     "typer>=0.9",
     "pyyaml",
+    "pandas>=2.3.3",
 ]
 
 [project.optional-dependencies]

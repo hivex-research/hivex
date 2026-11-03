@@ -24,6 +24,7 @@ so every algorithm shares it.
 from __future__ import annotations
 
 import itertools
+import shutil
 from pathlib import Path
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
@@ -66,6 +67,13 @@ def run_name(experiment_name: str, params: Dict[str, float], run_id: int, mode: 
 
 
 DONE_FILE = "done.json"
+
+
+def clear_partial(run_dir: Path) -> None:
+    """Remove what a killed run left behind: it restarts from scratch, and the logger would
+    otherwise append the new curve to the old partial metrics.jsonl."""
+    if run_dir.exists() and not (run_dir / DONE_FILE).exists():
+        shutil.rmtree(run_dir)
 
 
 def resolve_budget(spec, algorithm: str, task=None) -> Optional[int]:
@@ -282,6 +290,7 @@ def run_pipeline(
             run_dir = algo_results / "train" / name
             if is_done(run_dir) and not force:
                 continue
+            clear_partial(run_dir)
             run_dir.mkdir(parents=True, exist_ok=True)
 
             current_worker = worker_id
@@ -331,6 +340,7 @@ def run_pipeline(
             if not is_done(train_dir):
                 print(f"[hivex] {name}: no finished training run at {train_dir}, skipped")
                 continue
+            clear_partial(run_dir)
             run_dir.mkdir(parents=True, exist_ok=True)
 
             current_worker = worker_id

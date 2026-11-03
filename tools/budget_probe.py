@@ -98,7 +98,8 @@ def launch(envs, device="cpu", max_new=None, stagger=20):
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     pids = json.loads(PIDS.read_text()) if PIDS.exists() else {}
     flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
-    env_vars = {**os.environ, "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"}
+    env_vars = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+  # one torch thread per learner: its MLP is called on a few rows per step, more threads only spin
     started = 0
     for env in envs:
         _, _, block = ENVS[env]

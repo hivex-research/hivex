@@ -4,7 +4,7 @@
                                                      # start detached shard processes, 20 s apart
     uv run python tools/sweep.py status [Env ...]    # runs finished, shards alive, latest eval
     uv run python tools/sweep.py stop [Env ...]      # kill the launched shard processes
-    uv run python tools/sweep.py watch [Env ...] [--slots 9] [--shards N]
+    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N]
                                                      # keep that many processes busy until done
 
 One ``hivex-baselines`` process works through an experiment's grid run by run, so one process
@@ -12,7 +12,8 @@ per algorithm/environment pair would take WindFarmControl's 81 training runs abo
 This launcher splits each pair's grid into shards (``--shard i/n`` of ``run_baselines``: every
 n-th run from the i-th, the test phase following the shard's own training runs), one detached
 process per shard with its own port block, and starts at most ``--max`` new processes per call:
-about nine processes saturate a 32-core machine, so call ``launch`` again as shards finish (a
+about twenty processes (a one-thread learner and its player each) fill a 32-core machine, so
+call ``launch`` again as shards finish (a
 shard whose runs are all done, or one still running, is skipped), or leave ``watch`` running:
 every ten minutes it counts the live budget-probe and sweep processes and starts what fits
 into ``--slots``, probe pairs first (their curves set the budgets of the environments still
@@ -105,7 +106,8 @@ def launch(envs, max_new=None, shards=None, device="cpu", stagger=20):
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     pids = load_pids()
     flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
-    env_vars = {"HIVEX_ENVIRONMENTS_DIR": str(PLAYERS), **os.environ, "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"}
+    env_vars = {"HIVEX_ENVIRONMENTS_DIR": str(PLAYERS), **os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+  # one torch thread per learner: its MLP is called on a few rows per step, more threads only spin
     started = 0
     for env in envs:
         for algo in algorithms_for(env):
@@ -196,7 +198,7 @@ def pending(envs, pids):
     return keys
 
 
-def watch(envs, slots=9, shards=None, interval=600):
+def watch(envs, slots=20, shards=None, interval=600):
     """Keep ``slots`` processes busy: budget-probe pairs first, then sweep shards, rechecked
     every ``interval`` seconds, until nothing of either is left to run."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -238,7 +240,7 @@ if __name__ == "__main__":
     max_new = option(args, "--max", int, None)
     shards = option(args, "--shards", int, None)
     device = option(args, "--device", str, "cpu")
-    slots = option(args, "--slots", int, 9)
+    slots = option(args, "--slots", int, 20)
     envs = args or list(ENVS)
     unknown = [e for e in envs if e not in ENVS]
     if unknown:

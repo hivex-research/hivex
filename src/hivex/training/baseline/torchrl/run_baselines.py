@@ -82,11 +82,15 @@ def main(
     shard: Optional[str] = typer.Option(
         None, help="i/n: run every n-th run of the grid starting at the i-th (0-based), so n processes on different --base-port share one sweep (tools/sweep.py)."
     ),
+    threads: int = typer.Option(
+        1, help="Torch CPU threads per process. The policies are small MLPs called on a handful of observations per step; on 4 threads such a call spends its time in OpenMP spin-waits, and a learner burns three cores for the work of a third of one."
+    ),
 ) -> None:
     """Run the train/test grid for each (algorithm, environment) pair."""
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
-    typer.echo(f"device: {device}")
+    torch.set_num_threads(threads)
+    typer.echo(f"device: {device}, torch threads: {threads}")
     port_offset = 0
     for algo in algorithm:
         if algo.lower() not in available_algorithms():

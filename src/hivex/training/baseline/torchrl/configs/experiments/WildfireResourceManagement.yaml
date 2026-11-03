@@ -11,6 +11,11 @@ test_run_count: 3
 # 300-decision episodes (one decision per step), all nine towers end together
 eval_max_steps: 300
 environment_parameters:
+  # The player's physics step is one simulated second with a decision every step, so at its
+  # default time scale of 20 it waits for the clock: 20 decisions per second, 15 h per 1M
+  # frames. At 100 it does about 135. The simulation advances per Academy step only (the
+  # per-frame code draws the UI), so the episodes are the same at any time scale.
+  time_scale: 100
   terrain_elevation: [1, 2, 3, 4, 5]
   # Main: 0, Own Reward: 1, Team Reward: 2
   task: [0, 1, 2]

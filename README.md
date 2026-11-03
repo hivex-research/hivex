@@ -178,7 +178,7 @@ Weights & Biases with `--tracker wandb`.
 
 Useful options: `--device auto|cpu|cuda` (auto picks CUDA when available), `--base-port 5005`, `--project NAME`, `--tracker trackio|wandb`,
 `--train/--no-train`, `--test/--no-test`, `--no-graphics`,
-`--total-frames N`, `--algorithm-config PATH`, `--force`.
+`--total-frames N`, `--algorithm-config PATH`, `--force`, `--threads 1`.
 
 ### Verifying a setup before a full sweep
 
@@ -223,10 +223,18 @@ probe did not run, rounded up to 100k, at least 300k and at most the probe's 1M;
 best point is its last one, or that never gained, keeps 1M. `--write` puts the mapping into the
 experiment config as `total_frames`.
 
-Processes train on the CPU by default: the policies are small MLPs, and 18 CUDA contexts
-plus 36 players on one card that also drives the desktop ran out of memory. About nine
-concurrent jobs saturate a 32-core machine; an AerialWildfireSuppression player needs
-about 4 GB of RAM, the others well under 1 GB.
+Processes train on the CPU with one torch thread each (`--threads`): the policies are small
+MLPs called on a handful of observations per step, which a GPU or a second thread only slows
+down (on a loaded machine a 4-thread learner spent three cores spinning in OpenMP and ran at
+half the speed of a 1-thread one), and 18 CUDA contexts plus 36 players on one card that also
+drives the desktop ran out of memory. A learner and its player take about a core and a half
+together, so about twenty concurrent jobs fill a 32-core machine; a learner holds 1-2 GB of
+RAM, an AerialWildfireSuppression player about 4 GB, the other players well under 1 GB.
+
+The players run at Unity time scale 20 unless the experiment passes `time_scale` as an
+environment parameter. WildfireResourceManagement steps its physics once per simulated
+second, so at 20 it is bound by the clock (20 decisions per second) and its experiment sets
+100; the other players simulate faster than the clock already.
 
 ### Running the sweep
 
@@ -241,11 +249,11 @@ block:
 uv run python tools/sweep.py launch [Env ...] [--max N] [--shards N]   # start up to N shards, 20 s apart
 uv run python tools/sweep.py status [Env ...]                          # runs finished, shards alive, latest eval
 uv run python tools/sweep.py stop [Env ...]
-uv run python tools/sweep.py watch [Env ...] [--slots 9]                # keep the slots filled until done
+uv run python tools/sweep.py watch [Env ...] [--slots 20]               # keep the slots filled until done
 ```
 
 `launch` skips shards that are running or whose runs all finished, so it is called again as
-shards finish; `--max` keeps the machine at the nine or so processes it can carry. `watch`
+shards finish; `--max` keeps the machine at the twenty or so processes it can carry. `watch`
 does that by itself every ten minutes, filling free slots with budget-probe pairs still to run
 and then sweep shards in the order the environments are given. Results
 land in the usual `results_torchrl/<algorithm>/<Env>/` folders, the trackio project is
