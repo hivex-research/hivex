@@ -77,7 +77,8 @@ def _train(
     policy = build_policy(env, config, device, share_params=False)
     critic = build_critic(env, config, device, centralized=True)
     evaluator = PeriodicEval(
-        make_eval_env, policy, config, ExplorationType.DETERMINISTIC, logger, group=group
+        make_eval_env, policy, config, ExplorationType.DETERMINISTIC, logger, group=group,
+        checkpoint=(policy, run_dir, "policy"),
     )
     evaluator.maybe(0)
 
