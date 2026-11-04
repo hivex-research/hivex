@@ -13,3 +13,5 @@ environment_parameters:
   - 0
   - 1
   - 2
+  # the player is clock-bound at its default time scale of 20 (see WildfireResourceManagement.yaml)
+  time_scale: 100
