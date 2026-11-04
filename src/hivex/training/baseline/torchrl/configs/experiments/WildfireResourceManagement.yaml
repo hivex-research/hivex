@@ -6,6 +6,15 @@ environment:
   name: WildfireResourceManagement
   version: 1.0.0
 seed: 5000
+# Budgets from the probe curves (tools/budget_probe.py budgets, 2026-11-04): 150% of the
+# frames where each task/algorithm curve made 90% of its gain, rounded up to 100k; 1M where
+# it was still climbing, at least 300k. The probe ran one difficulty level / pattern, one seed.
+total_frames:
+  default: 1000000
+  tasks:
+    0: {happo: 600000, mappo: 700000, ppo: 1000000, qmix: 800000}
+    1: {happo: 1000000, mappo: 1000000, ppo: 900000, qmix: 700000}
+    2: {happo: 1000000, mappo: 500000, ppo: 1000000, qmix: 1000000}
 train_run_count: 3
 test_run_count: 3
 # 300-decision episodes (one decision per step), all nine towers end together
