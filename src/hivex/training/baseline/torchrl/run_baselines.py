@@ -28,6 +28,7 @@ instances never collide)::
 
 import os
 import sys
+import traceback
 from pathlib import Path
 from typing import List, Optional
 
@@ -139,7 +140,8 @@ def cli() -> None:
         app()
     except SystemExit:
         raise
-    except BaseException:  # typer has already printed the traceback
+    except BaseException:  # typer has usually printed the traceback; print it plainly as well
+        traceback.print_exc()
         sys.stdout.flush()
         sys.stderr.flush()
         os._exit(1)

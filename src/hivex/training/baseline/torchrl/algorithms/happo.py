@@ -32,7 +32,6 @@ from pathlib import Path
 from typing import Callable, Optional
 
 import torch
-from tensordict import TensorDict
 from torchrl.collectors import Collector
 from torchrl.data.replay_buffers import ReplayBuffer, SamplerWithoutReplacement
 from torchrl.data.replay_buffers.storages import LazyTensorStorage
@@ -49,10 +48,10 @@ from torchrl.envs.utils import ExplorationType
 from hivex.training.baseline.torchrl.algorithms.ppo import ppo_family_evaluate
 
 
-def _agent_dist(policy, obs, group):
-    """Return the joint action distribution for a batch of observations."""
-    obs_td = TensorDict({(group, "observation"): obs}, batch_size=obs.shape[:1])
-    return policy.get_dist(obs_td)
+def _agent_dist(policy, inputs):
+    """Return the joint action distribution for a batch of policy inputs (a tensordict holding
+    the policy's ``in_keys``: the vector observation and, with a camera, the pixels)."""
+    return policy.get_dist(inputs)
 
 
 def _entropy(dist, action):
@@ -133,17 +132,17 @@ def _train(
         for _ in range(config["num_epochs"]):
             for _ in range(n_minibatches):
                 sub = buffer.sample()
-                obs = sub.get((group, "observation"))
+                inputs = sub.select(*policy.in_keys)
                 action = sub.get((group, "action"))
                 old_logp = sub.get((group, "sample_log_prob"))
                 advantage = sub.get((group, "advantage"))
                 advantage = (advantage - advantage.mean()) / (advantage.std() + 1e-8)
 
                 # Sequential per-agent update with accumulated ratio factor M.
-                factor = torch.ones(obs.shape[0], 1, device=device)
+                factor = torch.ones(sub.batch_size[0], 1, device=device)
                 actor_loss_val = 0.0
                 for agent in torch.randperm(n_agents).tolist():
-                    dist = _agent_dist(policy, obs, group)
+                    dist = _agent_dist(policy, inputs)
                     new_logp = dist.log_prob(action)
                     entropy = _entropy(dist, action)
 
@@ -174,7 +173,7 @@ def _train(
                     # Recompute this agent's ratio with the updated policy and
                     # fold it into the factor for the remaining agents.
                     with torch.no_grad():
-                        updated_logp = _agent_dist(policy, obs, group).log_prob(
+                        updated_logp = _agent_dist(policy, inputs).log_prob(
                             action
                         )
                         ratio_new = torch.exp(
@@ -183,11 +182,7 @@ def _train(
                         factor = (factor * ratio_new).detach()
 
                 # Centralized critic update.
-                value = critic(
-                    TensorDict(
-                        {(group, "observation"): obs}, batch_size=obs.shape[:1]
-                    )
-                ).get((group, "state_value"))
+                value = critic(sub.select(*critic.in_keys)).get((group, "state_value"))
                 critic_loss = (
                     (value - sub.get((group, "value_target"))) ** 2
                 ).mean()

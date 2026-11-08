@@ -20,6 +20,8 @@ into ``--slots``, probe pairs first (their curves set the budgets of the environ
 waiting), then sweep shards in the order the environments are given. Results land where a single
 process would put them, ``results_torchrl/<algo>/<Env>/{train,test}/<run>/``; the trackio
 project is ``hivex-<Env>``; shard logs and pids are in ``results_torchrl/sweep/``.
+``Env`` is an experiment config stem: an environment name or a variant such as
+``AerialWildfireSuppression_camera`` (its config and results carry that name).
 
 The experiment configs name the 1.0.0 release players, which do not exist before the sweep is
 done, so the processes train against the aligned builds in ``ml_agents/dev_environments``
@@ -37,7 +39,7 @@ from pathlib import Path
 import yaml
 
 import budget_probe
-from budget_probe import ENVS, algorithms_for, alive
+from budget_probe import ENVS, algorithms_for, alive, env_of
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
@@ -206,7 +208,7 @@ def watch(envs, slots=20, shards=None, interval=600):
         probe_pids = json.loads(budget_probe.PIDS.read_text()) if budget_probe.PIDS.exists() else {}
         # a finished pair's pid may have been reused by another python process
         probe_alive = sum(alive(pid) for key, pid in probe_pids.items() if not budget_probe.finished(*key.split(":")))
-        probe_left = [f"{e}:{a}" for e in ENVS for a in algorithms_for(e)
+        probe_left = [f"{e}:{a}" for e in envs for a in algorithms_for(e)
                       if not budget_probe.finished(e, a) and not (f"{e}:{a}" in probe_pids and alive(probe_pids[f"{e}:{a}"]))]
         pids = load_pids()
         sweep_alive = sum(alive(v["pid"]) for k, v in pids.items() if not shard_finished(*shard_key(k)))
@@ -242,9 +244,17 @@ if __name__ == "__main__":
     device = option(args, "--device", str, "cpu")
     slots = option(args, "--slots", int, 20)
     envs = args or list(ENVS)
-    unknown = [e for e in envs if e not in ENVS]
+    unknown = []
+    for e in envs:
+        try:
+            env_of(e)
+        except KeyError:
+            unknown.append(e)
+        if not (TORCHRL / f"configs/experiments/{e}.yaml").exists():
+            unknown.append(e)
     if unknown:
-        sys.exit(f"unknown environment(s) {unknown}; known: {', '.join(ENVS)}")
+        sys.exit(f"unknown experiment(s) {unknown}: need configs/experiments/<name>.yaml with an "
+                 f"environment prefix from {', '.join(ENVS)}")
     if mode == "launch":
         launch(envs, max_new=max_new, shards=shards, device=device)
     elif mode == "status":

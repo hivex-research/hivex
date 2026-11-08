@@ -1,0 +1,22 @@
+# HIVEX DroneBasedReforestation: TorchRL main baseline with the camera on.
+# The vector-only runs (DroneBasedReforestation.yaml, visual_observations 0) are the ablation.
+experiment_name: DroneBasedReforestation_camera
+# The player comes from the hivex-environments release DroneBasedReforestation-v1.0.0 (see hivex/environments.py);
+# env_path: <local player> would be used instead.
+environment:
+  name: DroneBasedReforestation
+  version: 1.0.0
+seed: 5000
+train_run_count: 3
+test_run_count: 3
+# 2000-step episodes, a decision every 5 steps: 400 decisions per episode
+eval_max_steps: 400
+environment_parameters:
+  terrain_elevation: [1, 2, 3, 4, 5]
+  # Main: 0, No Battery: 1, Survey: 2, Return Home: 3, Find Site: 4
+  task: [0, 1, 2, 3, 4]
+  # The drones' two 32x32 RGB cameras (survey map, downward world view) are observations:
+  # envs.SplitPixels stacks them along the channels for the convolutional encoder
+  # (algorithms.common.PixelEncoder); the players render in batch mode. 0 would be the
+  # vector-only ablation.
+  visual_observations: 1

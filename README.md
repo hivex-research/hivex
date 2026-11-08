@@ -101,11 +101,12 @@ matter for training:
 
 - The planes' cameras are observations, so with them the player needs graphics in batch mode
   (`no_graphics: false`, `env_args: ["-batchmode"]` in the ML-Agents configs); under
-  `--no-graphics` the image is blank. Set `visual_observations: 0` to drop the camera (the
-  TorchRL baseline does, its policies are MLPs) and run the player with `-nographics`: a
-  player that renders in batch mode draws its 160k tree particles every frame for nobody and
-  grows by about 25 MB per step (20 GB in an hour on the short sub-task episodes). The TorchRL
-  pipeline passes `-nographics` by itself unless an experiment observes through cameras.
+  `--no-graphics` the image is blank. The TorchRL main baseline keeps the camera (a
+  convolutional encoder in front of the MLP, see below); `visual_observations: 0` drops it for
+  the vector-only ablation and lets the player run with `-nographics`, which the TorchRL
+  pipeline passes by itself whenever no camera is observed. A rendering player's memory
+  depends on the quality level it is sent: 3-5 GB at the build's own setting, about 0.7 GB at
+  the ML-Agents trainer defaults the pipeline sends (`envs.GRAPHICS_ENGINE_CONFIG`).
 - Planes decide every 5 steps (`decision_period`); `max_steps`, `summary_freq` and test
   lengths count decisions. An episode is 3000 steps, 600 decisions per plane.
 - The return is one quarter the plane's own extinguished trees and three quarters the forest
@@ -145,6 +146,16 @@ They reuse the same Unity binaries as the ML-Agents baseline (see step 1–2 abo
   `default`, `<algorithm>: int` and `tasks: {<task>: int | {default, <algorithm>}}`, the most
   specific entry winning. `tools/budget_probe.py budgets Env [--write]` derives the mapping
   from the probe curves. `--total-frames` replaces everything.
+- **Camera observations.** On AerialWildfireSuppression and DroneBasedReforestation the
+  agents also see through cameras. The main baseline experiments
+  (`AerialWildfireSuppression_camera.yaml`, `DroneBasedReforestation_camera.yaml`) keep them:
+  the wrapper's flat observation is split into the vector part and a uint8 image
+  (`envs.SplitPixels`; several cameras of one agent are stacked along the channels), a small
+  convolutional encoder (`algorithms.common.PixelEncoder`, three strided 3x3 convolutions and
+  a linear layer to `pixel_features`, default 64) feeds the MLP next to the vector, actor and
+  critic each with their own encoder, and the players render in batch mode. The experiments
+  with `visual_observations: 0` (`AerialWildfireSuppression.yaml`, `DroneBasedReforestation.yaml`)
+  are the vector-only ablation and keep the plain MLP.
 - **Standardised evaluation.** `uv run python tools/marl_eval_export.py` collects every run
   into `results_torchrl/marl_eval.json`, the input format of
   [marl-eval](https://github.com/instadeepai/marl-eval) (interquartile means, performance

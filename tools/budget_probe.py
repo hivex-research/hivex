@@ -53,12 +53,29 @@ ALGORITHMS = ["ppo", "mappo", "happo", "qmix"]
 DISCRETE = {"OceanPlasticCollection", "WildfireResourceManagement", "WindFarmControl"}  # QMIX
 
 
+def env_of(experiment):
+    """The environment of an experiment config stem: ``AerialWildfireSuppression_camera`` ->
+    ``AerialWildfireSuppression``. The tools take experiment stems wherever they say env."""
+    for env in ENVS:
+        if experiment == env or experiment.startswith(env + "_"):
+            return env
+    raise KeyError(f"{experiment}: no known environment prefix ({', '.join(ENVS)})")
+
+
+def port_block(experiment):
+    """Base port of an experiment's probe pairs: the environment's block, 2000 higher for a
+    variant experiment so it can probe next to the base one."""
+    env = env_of(experiment)
+    return ENVS[env][2] + (0 if experiment == env else 2000)
+
+
 def algorithms_for(env):
-    return [a for a in ALGORITHMS if a != "qmix" or env in DISCRETE]
+    return [a for a in ALGORITHMS if a != "qmix" or env_of(env) in DISCRETE]
 
 
-def write_configs():
-    for env, (exe, level, _) in ENVS.items():
+def write_configs(experiments=None):
+    for env in experiments or list(ENVS):
+        exe, level, _ = ENVS[env_of(env)]
         exp = yaml.safe_load((TORCHRL / f"configs/experiments/{env}.yaml").read_text(encoding="utf-8"))
         params = exp["environment_parameters"]
         tasks = params["task"]
@@ -102,7 +119,7 @@ def launch(envs, device="cpu", max_new=None, stagger=20):
   # one torch thread per learner: its MLP is called on a few rows per step, more threads only spin
     started = 0
     for env in envs:
-        _, _, block = ENVS[env]
+        block = port_block(env)
         for i, algo in enumerate(algorithms_for(env)):
             key = f"{env}:{algo}"
             if key in pids and alive(pids[key]):
@@ -143,9 +160,9 @@ def alive(pid):
         return False
 
 
-def status():
+def status(envs=None):
     pids = json.loads(PIDS.read_text()) if PIDS.exists() else {}
-    for env in ENVS:
+    for env in envs or list(ENVS):
         n = n_tasks(env)
         for algo in algorithms_for(env):
             key = f"{env}:{algo}"
@@ -258,17 +275,17 @@ def stop():
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "status"
     if mode == "configs":
-        write_configs()
+        write_configs(sys.argv[2:] or None)
     elif mode == "launch":
         args = sys.argv[2:]
         device = args.pop(args.index("--device") + 1) if "--device" in args else "cpu"
         args = [a for a in args if a != "--device"]
         max_new = int(args.pop(args.index("--max") + 1)) if "--max" in args else None
         args = [a for a in args if a != "--max"]
-        write_configs()
+        write_configs(args or None)
         launch(args or list(ENVS), device=device, max_new=max_new)
     elif mode == "status":
-        status()
+        status(sys.argv[2:] or None)
     elif mode == "stop":
         stop()
     elif mode == "budgets":

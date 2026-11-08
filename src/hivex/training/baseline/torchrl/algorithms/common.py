@@ -196,9 +196,101 @@ class HybridParamExtractor(torch.nn.Module):
 
 # --------------------------------------------------------------------- specs
 def group_obs_dim(env, group: str = GROUP) -> Tuple[int, int]:
-    """Return ``(n_agents, obs_dim)`` for a group's observation spec."""
+    """Return ``(n_agents, obs_dim)`` for a group's (vector) observation spec."""
     spec = env.observation_spec[group, "observation"]
     return spec.shape[-2], spec.shape[-1]
+
+
+def pixel_shape(env, group: str = GROUP) -> Optional[Tuple[int, int, int]]:
+    """``(C, H, W)`` of the camera observation (``envs.SplitPixels``), None without a camera."""
+    group_spec = env.observation_spec[group]
+    if "pixels" not in group_spec.keys():
+        return None
+    return tuple(int(s) for s in group_spec["pixels"].shape[-3:])
+
+
+class PixelEncoder(torch.nn.Module):
+    """Convolutional encoder of the per-agent camera image.
+
+    ``(*batch, n_agents, C, H, W)`` uint8 -> ``(*batch, n_agents, out_features)``. Three strided
+    3x3 convolutions and a linear layer, sized for the 32-42 pixel HIVEX cameras. One network for
+    every agent when ``share_params`` (like the MLP behind it), one per agent otherwise (HAPPO).
+    """
+
+    def __init__(self, in_shape: Tuple[int, int, int], n_agents: int, out_features: int = 64,
+                 share_params: bool = True, device=None):
+        super().__init__()
+        self.n_agents = n_agents
+        self.share_params = share_params
+        self.out_features = out_features
+        self.nets = torch.nn.ModuleList(
+            [self._make(in_shape, out_features) for _ in range(1 if share_params else n_agents)]
+        ).to(device)
+
+    @staticmethod
+    def _make(in_shape, out_features):
+        channels, height, width = in_shape
+        conv = torch.nn.Sequential(
+            torch.nn.Conv2d(channels, 16, 3, stride=2), torch.nn.ReLU(),
+            torch.nn.Conv2d(16, 32, 3, stride=2), torch.nn.ReLU(),
+            torch.nn.Conv2d(32, 32, 3, stride=2), torch.nn.ReLU(),
+            torch.nn.Flatten(),
+        )
+        with torch.no_grad():
+            flat = conv(torch.zeros(1, channels, height, width)).shape[-1]
+        return torch.nn.Sequential(conv, torch.nn.Linear(flat, out_features), torch.nn.ReLU())
+
+    def forward(self, pixels: torch.Tensor) -> torch.Tensor:
+        batch = pixels.shape[:-4]
+        x = pixels.reshape(-1, *pixels.shape[-4:]).float() / 255.0  # (B, n_agents, C, H, W)
+        if self.share_params:
+            features = self.nets[0](x.flatten(0, 1)).unflatten(0, (x.shape[0], self.n_agents))
+        else:
+            features = torch.stack([net(x[:, i]) for i, net in enumerate(self.nets)], dim=1)
+        return features.reshape(*batch, self.n_agents, self.out_features)
+
+
+class EncodedBackbone(torch.nn.Module):
+    """Image features (``PixelEncoder``) concatenated with the vector observation, then the
+    multi-agent MLP and an optional head (the distribution-parameter extractor)."""
+
+    def __init__(self, encoder: PixelEncoder, mlp: torch.nn.Module, head: Optional[torch.nn.Module] = None):
+        super().__init__()
+        self.encoder = encoder
+        self.mlp = mlp
+        self.head = head if head is not None else torch.nn.Identity()
+
+    def forward(self, pixels: torch.Tensor, observation: torch.Tensor) -> torch.Tensor:
+        return self.head(self.mlp(torch.cat([self.encoder(pixels), observation], dim=-1)))
+
+
+def build_backbone(env, config: dict, device: str, group: str, n_outputs: int, *,
+                   share_params: bool, centralized: bool = False, head=None):
+    """The network in front of the distribution or value head and its observation keys.
+
+    Without a camera: the ``MultiAgentMLP`` on ``(group, "observation")`` (``head`` appended in
+    a ``Sequential``). With one: the MLP reads the vector observation plus ``pixel_features``
+    (config, default 64) encoder features of ``(group, "pixels")``.
+    """
+    n_agents, obs_dim = group_obs_dim(env, group)
+    shape = pixel_shape(env, group)
+    features = int(config.get("pixel_features", 64)) if shape else 0
+    mlp = MultiAgentMLP(
+        n_agent_inputs=obs_dim + features,
+        n_agent_outputs=n_outputs,
+        n_agents=n_agents,
+        centralized=centralized,
+        share_params=share_params,
+        device=device,
+        depth=config["num_layers"],
+        num_cells=config["num_cells"],
+        activation_class=torch.nn.Tanh,
+    )
+    if shape is None:
+        net = mlp if head is None else torch.nn.Sequential(mlp, head)
+        return net, [(group, "observation")]
+    encoder = PixelEncoder(shape, n_agents, features, share_params=share_params, device=device)
+    return EncodedBackbone(encoder, mlp, head), [(group, "pixels"), (group, "observation")]
 
 
 def group_action_spec(env, group: str = GROUP):
@@ -249,10 +341,7 @@ def build_policy(
     log-probability is lost to float32); hybrid ones :class:`HybridDistribution`; discrete
     (``MultiDiscrete``) spaces :class:`MultiBranchCategorical`.
     """
-    n_agents, obs_dim = group_obs_dim(env, group)
     action_spec = group_action_spec(env, group)
-    num_cells = config["num_cells"]
-    depth = config["num_layers"]
 
     if action_is_continuous(action_spec):
         action_dim = action_spec.shape[-1]
@@ -274,22 +363,10 @@ def build_policy(
                 "low": action_spec.space.low[..., :c],
                 "high": action_spec.space.high[..., :c],
             }
-        backbone = MultiAgentMLP(
-            n_agent_inputs=obs_dim,
-            n_agent_outputs=n_outputs,
-            n_agents=n_agents,
-            centralized=False,
-            share_params=share_params,
-            device=device,
-            depth=depth,
-            num_cells=num_cells,
-            activation_class=torch.nn.Tanh,
+        net, obs_keys = build_backbone(
+            env, config, device, group, n_outputs, share_params=share_params, head=extractor
         )
-        module = TensorDictModule(
-            torch.nn.Sequential(backbone, extractor),
-            in_keys=[(group, "observation")],
-            out_keys=out_keys,
-        )
+        module = TensorDictModule(net, in_keys=obs_keys, out_keys=out_keys)
         return ProbabilisticActor(
             module=module,
             spec=env.full_action_spec[group, "action"],
@@ -303,22 +380,8 @@ def build_policy(
 
     # Discrete (MultiDiscrete) action space.
     nvec = discrete_nvec(action_spec)
-    backbone = MultiAgentMLP(
-        n_agent_inputs=obs_dim,
-        n_agent_outputs=sum(nvec),
-        n_agents=n_agents,
-        centralized=False,
-        share_params=share_params,
-        device=device,
-        depth=depth,
-        num_cells=num_cells,
-        activation_class=torch.nn.Tanh,
-    )
-    module = TensorDictModule(
-        backbone,
-        in_keys=[(group, "observation")],
-        out_keys=[(group, "logits")],
-    )
+    net, obs_keys = build_backbone(env, config, device, group, sum(nvec), share_params=share_params)
+    module = TensorDictModule(net, in_keys=obs_keys, out_keys=[(group, "logits")])
     return ProbabilisticActor(
         module=module,
         spec=env.full_action_spec[group, "action"],
@@ -343,21 +406,12 @@ def build_critic(
     ``centralized=True`` (MAPPO/HAPPO) makes each agent's value a function of the
     concatenation of every agent's observation; ``False`` (IPPO) keeps it local.
     """
-    n_agents, obs_dim = group_obs_dim(env, group)
-    critic_net = MultiAgentMLP(
-        n_agent_inputs=obs_dim,
-        n_agent_outputs=1,
-        n_agents=n_agents,
-        centralized=centralized,
-        share_params=True,
-        device=device,
-        depth=config["num_layers"],
-        num_cells=config["num_cells"],
-        activation_class=torch.nn.Tanh,
+    critic_net, obs_keys = build_backbone(
+        env, config, device, group, 1, share_params=True, centralized=centralized
     )
     return ValueOperator(
         module=critic_net,
-        in_keys=[(group, "observation")],
+        in_keys=obs_keys,
         out_keys=[(group, "state_value")],
     )
 

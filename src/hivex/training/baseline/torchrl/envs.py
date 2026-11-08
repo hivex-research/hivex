@@ -15,13 +15,16 @@
 """TorchRL environment factory for HIVEX Unity environments.
 
 Wraps the HIVEX PettingZoo ``ParallelEnv`` in ``torchrl.envs.PettingZooWrapper``
-and adds the transforms the MARL algorithms need (episode-reward tracking and,
-for centralized value/mixer methods, a global ``state`` built from the agents'
-observations).
+and adds the transforms the MARL algorithms need: the camera image as its own uint8
+``pixels`` tensor when an experiment observes through cameras (``SplitPixels``),
+episode-reward tracking and, for centralized value/mixer methods, a global ``state``
+built from the agents' vector observations.
 """
 
-from typing import Dict, Optional
+from typing import Dict, Optional, Sequence
 
+import numpy as np
+import torch
 from mlagents_envs.side_channel.engine_configuration_channel import (
     EngineConfigurationChannel,
 )
@@ -31,11 +34,19 @@ from mlagents_envs.side_channel.environment_parameters_channel import (
 from mlagents_envs.side_channel.stats_side_channel import StatsSideChannel
 from mlagents_envs.environment import UnityEnvironment
 
-from torchrl.data import Unbounded
+from torchrl.data import Bounded, Unbounded
 from torchrl.envs import Compose, PettingZooWrapper, RewardSum, TransformedEnv
 from torchrl.envs.transforms import Transform
 
+from hivex.environments import needs_graphics
 from hivex.training.baseline.torchrl import GROUP
+
+# Engine settings for a player that renders (camera experiments), sent over the engine
+# configuration channel like the ML-Agents trainer does: a small display and a fixed capture
+# rate; the quality level decides what the player keeps in memory (an AerialWildfireSuppression
+# player takes 3-5 GB at its built-in quality, about 0.7 GB at level 0, see README). The time
+# scale stays with the player's ``time_scale`` environment parameter.
+GRAPHICS_ENGINE_CONFIG = dict(width=84, height=84, quality_level=5, target_frame_rate=-1, capture_frame_rate=60)
 from hivex.training.framework_wrappers.unity_pettingzoo.unity_parallel_env_wrapper import (
     HivexParallelEnvWrapper,
 )
@@ -71,6 +82,71 @@ class AgentObsToState(Transform):
         observation_spec["state"] = Unbounded(
             shape=(*observation_spec.shape, n_agents * obs_dim),
             device=observation_spec.device,
+        )
+        return observation_spec
+
+
+class SplitPixels(Transform):
+    """Split the wrapper's flat observation into the camera image(s) and the vector.
+
+    ``HivexParallelEnvWrapper`` concatenates the visual observations (flattened, float32 in
+    [0, 1], ``(H, W, C)`` each) in front of the vector observation. This transform keeps the
+    vector under ``(group, "observation")`` and writes the image as ``(group, "pixels")``,
+    uint8 in ``(n_agents, C, H, W)``: a quarter of the float32 memory in the collector and the
+    replay buffer, and the layout the convolutional encoder expects
+    (``algorithms.common.PixelEncoder``). Several cameras of one agent must share height and
+    width; they are stacked along the channels (DroneBasedReforestation's two 32x32 RGB views
+    become 6 channels).
+    """
+
+    def __init__(self, vis_shapes: Sequence[Sequence[int]], vec_size: int, group: str = GROUP):
+        self.group = group
+        self.vis_shapes = [tuple(int(s) for s in shape) for shape in vis_shapes]
+        if not self.vis_shapes:
+            raise ValueError("no camera observation")
+        # ML-Agents 4 sends camera images channel-first, (C, H, W); older players sent (H, W, C).
+        # A HIVEX camera has 1, 3 or 4 channels and at least 16 pixels a side.
+        self.channel_first = [shape[0] <= 4 < shape[-1] for shape in self.vis_shapes]
+        chw = [shape if first else (shape[2], shape[0], shape[1])
+               for shape, first in zip(self.vis_shapes, self.channel_first)]
+        if len({shape[1:] for shape in chw}) != 1:
+            raise NotImplementedError(f"cameras of different sizes: {self.vis_shapes}")
+        self.height, self.width = chw[0][1:]
+        self.channels = sum(shape[0] for shape in chw)
+        self.vis_sizes = [int(np.prod(shape)) for shape in self.vis_shapes]
+        self.vec_size = int(vec_size)
+        super().__init__(
+            in_keys=[(group, "observation")], out_keys=[(group, "observation"), (group, "pixels")]
+        )
+
+    def _call(self, tensordict):
+        flat = tensordict.get((self.group, "observation"))
+        images, start = [], 0
+        for shape, size, first in zip(self.vis_shapes, self.vis_sizes, self.channel_first):
+            image = flat[..., start : start + size].reshape(*flat.shape[:-1], *shape)
+            images.append(image if first else image.movedim(-1, -3))  # (..., C, H, W)
+            start += size
+        pixels = (torch.cat(images, dim=-3).clamp(0, 1) * 255).round().to(torch.uint8)
+        tensordict.set((self.group, "pixels"), pixels)
+        tensordict.set((self.group, "observation"), flat[..., start:])
+        return tensordict
+
+    forward = _call
+
+    def _reset(self, tensordict, tensordict_reset):
+        return self._call(tensordict_reset)
+
+    def transform_observation_spec(self, observation_spec):
+        spec = observation_spec[self.group, "observation"]
+        observation_spec[self.group, "observation"] = Unbounded(
+            shape=(*spec.shape[:-1], self.vec_size), device=spec.device, dtype=spec.dtype
+        )
+        observation_spec[self.group, "pixels"] = Bounded(
+            low=0,
+            high=255,
+            shape=(*spec.shape[:-1], self.channels, self.height, self.width),
+            dtype=torch.uint8,
+            device=spec.device,
         )
         return observation_spec
 
@@ -111,6 +187,8 @@ def make_unity_env(
         # every HIVEX player runs in batch mode: no window; the graphics device only for cameras
         additional_args=["-batchmode"],
     )
+    if not no_graphics:
+        engine_channel.set_configuration_parameters(**GRAPHICS_ENGINE_CONFIG)
     for key, value in (env_parameters or {}).items():
         params_channel.set_float_parameter(key, float(value))
 
@@ -153,13 +231,19 @@ def make_env(
         seed=seed,
     )
 
-    transforms = [
+    transforms = []
+    # Camera experiments (``visual_observations`` not 0 on a camera environment) get the image
+    # as its own uint8 tensor for the convolutional encoder. Otherwise the flat observation is
+    # left as the wrapper builds it, so vector-only experiments keep the policies they had.
+    if pz_env.vis_obs_shapes and needs_graphics(env_path, env_parameters):
+        transforms.append(SplitPixels(pz_env.vis_obs_shapes, pz_env.vec_obs_size, group=group))
+    if add_state:
+        transforms.append(AgentObsToState(group=group))
+    transforms.append(
         RewardSum(
             in_keys=[(group, "reward")],
             out_keys=[(group, "episode_reward")],
         )
-    ]
-    if add_state:
-        transforms.insert(0, AgentObsToState(group=group))
+    )
 
     return TransformedEnv(env, Compose(*transforms))
