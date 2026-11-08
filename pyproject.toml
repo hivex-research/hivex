@@ -69,7 +69,7 @@ Homepage = "https://github.com/philippds/hivex"
 Repository = "https://github.com/philippds/hivex"
 
 [project.scripts]
-hivex-baselines = "hivex.training.baseline.torchrl.run_baselines:app"
+hivex-baselines = "hivex.training.baseline.torchrl.run_baselines:cli"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hivex"]

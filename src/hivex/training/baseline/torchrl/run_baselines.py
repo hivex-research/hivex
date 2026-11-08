@@ -26,6 +26,8 @@ instances never collide)::
     hivex-baselines -a ppo -a mappo -e WindFarmControl -e OceanPlasticCollection
 """
 
+import os
+import sys
 from pathlib import Path
 from typing import List, Optional
 
@@ -128,5 +130,20 @@ def main(
             port_offset += 100
 
 
+def cli() -> None:
+    """Entry point. A failed run must end the process: the Unity gRPC server threads are not
+    daemon threads, so after an uncaught exception the interpreter would wait for them at
+    exit forever and the dead process would keep its machine slot (seen twice in the sweep,
+    out-of-memory errors in 2026-11)."""
+    try:
+        app()
+    except SystemExit:
+        raise
+    except BaseException:  # typer has already printed the traceback
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(1)
+
+
 if __name__ == "__main__":
-    app()
+    cli()
