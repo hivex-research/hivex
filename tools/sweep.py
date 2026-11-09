@@ -17,7 +17,8 @@ call ``launch`` again as shards finish (a
 shard whose runs are all done, or one still running, is skipped), or leave ``watch`` running:
 every ten minutes it counts the live budget-probe and sweep processes and starts what fits
 into ``--slots``, probe pairs first (their curves set the budgets of the environments still
-waiting), then sweep shards in the order the environments are given, and only as far as the
+waiting), then sweep shards in the order the environments are given (an experiment whose config
+has no ``total_frames`` yet waits for its probe), and only as far as the
 commit charge allows (``--reserve-gb`` headroom kept, ``--per-process-gb`` per new process).
 Results land where a single
 process would put them, ``results_torchrl/<algo>/<Env>/{train,test}/<run>/``; the trackio
@@ -58,6 +59,13 @@ RUNS_PER_SHARD = 10  # default shard size: about a day of work at 600k-1M frames
 
 def experiment(env):
     return yaml.safe_load((TORCHRL / f"configs/experiments/{env}.yaml").read_text(encoding="utf-8"))
+
+
+def budgeted(env):
+    """Whether an experiment's config carries its training budget (``total_frames``). Sweep
+    shards wait for it: the budget probe writes it from its curves, and a run trained at the
+    default budget before that would fix its cell at a value the probe never chose."""
+    return experiment(env).get("total_frames") is not None
 
 
 def runs_of(env, mode):
@@ -114,6 +122,9 @@ def launch(envs, max_new=None, shards=None, device="cpu", stagger=20):
   # one torch thread per learner: its MLP is called on a few rows per step, more threads only spin
     started = 0
     for env in envs:
+        if not budgeted(env):
+            print(f"{env}: no total_frames in its config yet (budget probe pending), shards not started")
+            continue
         for algo in algorithms_for(env):
             n = shards_for(env, algo, pids, shards)
             for i in range(n):
@@ -194,6 +205,8 @@ def pending(envs, pids):
     """Shards of ``envs`` neither running nor finished."""
     keys = []
     for env in envs:
+        if not budgeted(env):
+            continue
         for algo in algorithms_for(env):
             n = shards_for(env, algo, pids, None)
             keys += [f"{env}:{algo}:{i}/{n}" for i in range(n)
