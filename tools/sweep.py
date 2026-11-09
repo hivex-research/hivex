@@ -4,7 +4,7 @@
                                                      # start detached shard processes, 20 s apart
     uv run python tools/sweep.py status [Env ...]    # runs finished, shards alive, latest eval
     uv run python tools/sweep.py stop [Env ...]      # kill the launched shard processes
-    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N]
+    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N] [--reserve-gb 12] [--per-process-gb 10]
                                                      # keep that many processes busy until done
 
 One ``hivex-baselines`` process works through an experiment's grid run by run, so one process
@@ -17,7 +17,9 @@ call ``launch`` again as shards finish (a
 shard whose runs are all done, or one still running, is skipped), or leave ``watch`` running:
 every ten minutes it counts the live budget-probe and sweep processes and starts what fits
 into ``--slots``, probe pairs first (their curves set the budgets of the environments still
-waiting), then sweep shards in the order the environments are given. Results land where a single
+waiting), then sweep shards in the order the environments are given, and only as far as the
+commit charge allows (``--reserve-gb`` headroom kept, ``--per-process-gb`` per new process).
+Results land where a single
 process would put them, ``results_torchrl/<algo>/<Env>/{train,test}/<run>/``; the trackio
 project is ``hivex-<Env>``; shard logs and pids are in ``results_torchrl/sweep/``.
 ``Env`` is an experiment config stem: an environment name or a variant such as
@@ -200,9 +202,38 @@ def pending(envs, pids):
     return keys
 
 
-def watch(envs, slots=20, shards=None, interval=600):
+def commit_headroom_gb():
+    """Commit charge still available (physical memory plus page file), in GB; None off Windows."""
+    if os.name != "nt":
+        return None
+    import ctypes
+
+    class MemoryStatus(ctypes.Structure):
+        _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong)] + [
+            (name, ctypes.c_ulonglong) for name in ("ullTotalPhys", "ullAvailPhys", "ullTotalPageFile",
+                                                    "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual",
+                                                    "ullAvailExtendedVirtual")]
+
+    status = MemoryStatus()
+    status.dwLength = ctypes.sizeof(MemoryStatus)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return status.ullAvailPageFile / 2**30
+
+
+def memory_allows(reserve_gb, per_process_gb):
+    """How many processes may start now without pushing the commit charge into the reserve.
+    A vector-only AerialWildfireSuppression learner grows to about 9 GB (its policy sees the
+    blank camera pixels), and out-of-memory kills cost finished training (2026-11)."""
+    headroom = commit_headroom_gb()
+    if headroom is None:
+        return None
+    return max(0, int((headroom - reserve_gb) // per_process_gb))
+
+
+def watch(envs, slots=20, shards=None, interval=600, reserve_gb=12.0, per_process_gb=10.0):
     """Keep ``slots`` processes busy: budget-probe pairs first, then sweep shards, rechecked
-    every ``interval`` seconds, until nothing of either is left to run."""
+    every ``interval`` seconds, until nothing of either is left to run. New processes start
+    only while the commit charge leaves ``reserve_gb`` plus ``per_process_gb`` per new process."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     while True:
         probe_pids = json.loads(budget_probe.PIDS.read_text()) if budget_probe.PIDS.exists() else {}
@@ -214,8 +245,13 @@ def watch(envs, slots=20, shards=None, interval=600):
         sweep_alive = sum(alive(v["pid"]) for k, v in pids.items() if not shard_finished(*shard_key(k)))
         left = pending(envs, pids)
         free = slots - probe_alive - sweep_alive
+        allowed = memory_allows(reserve_gb, per_process_gb)
+        note = ""
+        if allowed is not None and free > allowed:
+            note = f" (memory allows {allowed}, {commit_headroom_gb():.0f} GB commit headroom)"
+            free = allowed
         print(f"{time.strftime('%m-%d %H:%M')} probe {probe_alive} alive {len(probe_left)} to start, "
-              f"sweep {sweep_alive} alive {len(left)} to start, {max(free, 0)} free", flush=True)
+              f"sweep {sweep_alive} alive {len(left)} to start, {max(free, 0)} free{note}", flush=True)
         if free > 0 and probe_left:
             budget_probe.launch(list(dict.fromkeys(k.split(":")[0] for k in probe_left)), max_new=free)
             free -= min(free, len(probe_left))
@@ -243,6 +279,8 @@ if __name__ == "__main__":
     shards = option(args, "--shards", int, None)
     device = option(args, "--device", str, "cpu")
     slots = option(args, "--slots", int, 20)
+    reserve_gb = option(args, "--reserve-gb", float, 12.0)
+    per_process_gb = option(args, "--per-process-gb", float, 10.0)
     envs = args or list(ENVS)
     unknown = []
     for e in envs:
@@ -262,6 +300,6 @@ if __name__ == "__main__":
     elif mode == "stop":
         stop(envs)
     elif mode == "watch":
-        watch(envs, slots=slots, shards=shards)
+        watch(envs, slots=slots, shards=shards, reserve_gb=reserve_gb, per_process_gb=per_process_gb)
     else:
         sys.exit(__doc__)
