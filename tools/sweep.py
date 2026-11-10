@@ -4,7 +4,7 @@
                                                      # start detached shard processes, 20 s apart
     uv run python tools/sweep.py status [Env ...]    # runs finished, shards alive, latest eval
     uv run python tools/sweep.py stop [Env ...]      # kill the launched shard processes
-    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N] [--reserve-gb 12] [--per-process-gb 10] [--reserve-ram-gb 6] [--per-process-ram-gb 3]
+    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N] [--reserve-gb 12] [--per-process-gb 6] [--reserve-ram-gb 6] [--per-process-ram-gb 3]
                                                      # keep that many processes busy until done
 
 One ``hivex-baselines`` process works through an experiment's grid run by run, so one process
@@ -253,7 +253,7 @@ def memory_allows(reserve_gb, per_process_gb, reserve_ram_gb, per_process_ram_gb
                       int((ram - reserve_ram_gb) // per_process_ram_gb)))
 
 
-def watch(envs, slots=20, shards=None, interval=600, reserve_gb=12.0, per_process_gb=10.0,
+def watch(envs, slots=20, shards=None, interval=600, reserve_gb=12.0, per_process_gb=6.0,
           reserve_ram_gb=6.0, per_process_ram_gb=3.0):
     """Keep ``slots`` processes busy: budget-probe pairs first, then sweep shards, rechecked
     every ``interval`` seconds, until nothing of either is left to run. New processes start
@@ -306,7 +306,7 @@ if __name__ == "__main__":
     device = option(args, "--device", str, "cpu")
     slots = option(args, "--slots", int, 20)
     reserve_gb = option(args, "--reserve-gb", float, 12.0)
-    per_process_gb = option(args, "--per-process-gb", float, 10.0)
+    per_process_gb = option(args, "--per-process-gb", float, 6.0)
     reserve_ram_gb = option(args, "--reserve-ram-gb", float, 6.0)
     per_process_ram_gb = option(args, "--per-process-ram-gb", float, 3.0)
     envs = args or list(ENVS)

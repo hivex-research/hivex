@@ -239,8 +239,12 @@ MLPs called on a handful of observations per step, which a GPU or a second threa
 down (on a loaded machine a 4-thread learner spent three cores spinning in OpenMP and ran at
 half the speed of a 1-thread one), and 18 CUDA contexts plus 36 players on one card that also
 drives the desktop ran out of memory. A learner and its player take about a core and a half
-together, so about twenty concurrent jobs fill a 32-core machine; a learner holds 1-2 GB of
-RAM, an AerialWildfireSuppression player about 4 GB, the other players well under 1 GB.
+together, so about twenty concurrent jobs fill a 32-core machine. A learner keeps 1-4 GB of
+tensors live, but torch's CPU allocator on Windows (mimalloc) holds on to the pages it frees,
+and a learner left to itself grows to 8-10 GB of commit over hours; the launchers therefore
+start every learner with `MIMALLOC_PURGE_DELAY=0`, which keeps an AerialWildfireSuppression
+camera learner at about 3.5 GB. Its players take about 1 GB each with the engine settings the
+pipeline sends; a vector-only AerialWildfireSuppression player about 0.3 GB.
 
 The players run at Unity time scale 20 unless the experiment passes `time_scale` as an
 environment parameter. WildfireResourceManagement steps its physics once per simulated
@@ -266,7 +270,11 @@ uv run python tools/sweep.py watch [Env ...] [--slots 20]               # keep t
 `launch` skips shards that are running or whose runs all finished, so it is called again as
 shards finish; `--max` keeps the machine at the twenty or so processes it can carry. `watch`
 does that by itself every ten minutes, filling free slots with budget-probe pairs still to run
-and then sweep shards in the order the environments are given. Results
+and then sweep shards in the order the environments are given; an experiment whose config
+has no `total_frames` yet waits for its probe, and new processes start only while the commit
+charge and the free physical memory leave a reserve (`--reserve-gb 12 --per-process-gb 6
+--reserve-ram-gb 6 --per-process-ram-gb 3`), since learners that page against each other run
+at half speed and ones that hit the commit limit die. Results
 land in the usual `results_torchrl/<algorithm>/<Env>/` folders, the trackio project is
 `hivex-<Env>`. Until the 1.0.0 players are released the processes train against the aligned
 builds in `ml_agents/dev_environments` (`HIVEX_ENVIRONMENTS_DIR`, set by the launcher unless
