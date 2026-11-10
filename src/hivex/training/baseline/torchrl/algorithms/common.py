@@ -240,14 +240,26 @@ class PixelEncoder(torch.nn.Module):
             flat = conv(torch.zeros(1, channels, height, width)).shape[-1]
         return torch.nn.Sequential(conv, torch.nn.Linear(flat, out_features), torch.nn.ReLU())
 
+    # Frames per chunk when no gradient is needed (the value pass over a whole collector batch,
+    # the rollouts). The first convolution's activations of a 6000-frame AerialWildfireSuppression
+    # batch are 0.5 GB and the float copy of the images 0.4 GB; on Windows the process never gives
+    # such blocks back, and twenty learners share one machine (see README, memory).
+    NO_GRAD_CHUNK = 512
+
     def forward(self, pixels: torch.Tensor) -> torch.Tensor:
         batch = pixels.shape[:-4]
-        x = pixels.reshape(-1, *pixels.shape[-4:]).float() / 255.0  # (B, n_agents, C, H, W)
-        if self.share_params:
-            features = self.nets[0](x.flatten(0, 1)).unflatten(0, (x.shape[0], self.n_agents))
+        x = pixels.reshape(-1, *pixels.shape[-4:])  # (B, n_agents, C, H, W) uint8
+        if not torch.is_grad_enabled() and x.shape[0] > self.NO_GRAD_CHUNK:
+            features = torch.cat([self._encode(chunk) for chunk in x.split(self.NO_GRAD_CHUNK)])
         else:
-            features = torch.stack([net(x[:, i]) for i, net in enumerate(self.nets)], dim=1)
+            features = self._encode(x)
         return features.reshape(*batch, self.n_agents, self.out_features)
+
+    def _encode(self, x: torch.Tensor) -> torch.Tensor:
+        x = x.float() / 255.0
+        if self.share_params:
+            return self.nets[0](x.flatten(0, 1)).unflatten(0, (x.shape[0], self.n_agents))
+        return torch.stack([net(x[:, i]) for i, net in enumerate(self.nets)], dim=1)
 
 
 class EncodedBackbone(torch.nn.Module):

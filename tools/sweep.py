@@ -4,7 +4,7 @@
                                                      # start detached shard processes, 20 s apart
     uv run python tools/sweep.py status [Env ...]    # runs finished, shards alive, latest eval
     uv run python tools/sweep.py stop [Env ...]      # kill the launched shard processes
-    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N] [--reserve-gb 12] [--per-process-gb 10]
+    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N] [--reserve-gb 12] [--per-process-gb 10] [--reserve-ram-gb 6] [--per-process-ram-gb 3]
                                                      # keep that many processes busy until done
 
 One ``hivex-baselines`` process works through an experiment's grid run by run, so one process
@@ -19,7 +19,8 @@ every ten minutes it counts the live budget-probe and sweep processes and starts
 into ``--slots``, probe pairs first (their curves set the budgets of the environments still
 waiting), then sweep shards in the order the environments are given (an experiment whose config
 has no ``total_frames`` yet waits for its probe), and only as far as the
-commit charge allows (``--reserve-gb`` headroom kept, ``--per-process-gb`` per new process).
+commit charge and the free physical memory allow (``--reserve-gb``/``--reserve-ram-gb`` kept,
+``--per-process-gb``/``--per-process-ram-gb`` per new process).
 Results land where a single
 process would put them, ``results_torchrl/<algo>/<Env>/{train,test}/<run>/``; the trackio
 project is ``hivex-<Env>``; shard logs and pids are in ``results_torchrl/sweep/``.
@@ -230,23 +231,29 @@ def commit_headroom_gb():
     status = MemoryStatus()
     status.dwLength = ctypes.sizeof(MemoryStatus)
     ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
-    return status.ullAvailPageFile / 2**30
+    return status.ullAvailPageFile / 2**30, status.ullAvailPhys / 2**30
 
 
-def memory_allows(reserve_gb, per_process_gb):
-    """How many processes may start now without pushing the commit charge into the reserve.
-    A vector-only AerialWildfireSuppression learner grows to about 9 GB (its policy sees the
-    blank camera pixels), and out-of-memory kills cost finished training (2026-11)."""
+def memory_allows(reserve_gb, per_process_gb, reserve_ram_gb, per_process_ram_gb):
+    """How many processes may start now without pushing the commit charge or the free physical
+    memory into their reserves. A learner's commit grows to 8-9 GB over hours (the Windows heap
+    keeps what torch frees), its touched memory is 1-4 GB; past the physical memory the learners
+    page against each other at half speed (2026-11-10: 15 learners, 28k page-ins/s), past the
+    commit limit they die, and out-of-memory kills cost finished training (2026-11)."""
     headroom = commit_headroom_gb()
     if headroom is None:
         return None
-    return max(0, int((headroom - reserve_gb) // per_process_gb))
+    commit, ram = headroom
+    return max(0, min(int((commit - reserve_gb) // per_process_gb),
+                      int((ram - reserve_ram_gb) // per_process_ram_gb)))
 
 
-def watch(envs, slots=20, shards=None, interval=600, reserve_gb=12.0, per_process_gb=10.0):
+def watch(envs, slots=20, shards=None, interval=600, reserve_gb=12.0, per_process_gb=10.0,
+          reserve_ram_gb=6.0, per_process_ram_gb=3.0):
     """Keep ``slots`` processes busy: budget-probe pairs first, then sweep shards, rechecked
     every ``interval`` seconds, until nothing of either is left to run. New processes start
-    only while the commit charge leaves ``reserve_gb`` plus ``per_process_gb`` per new process."""
+    only while the commit charge leaves ``reserve_gb`` plus ``per_process_gb`` per new process
+    and the free physical memory ``reserve_ram_gb`` plus ``per_process_ram_gb``."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     while True:
         probe_pids = json.loads(budget_probe.PIDS.read_text()) if budget_probe.PIDS.exists() else {}
@@ -258,10 +265,11 @@ def watch(envs, slots=20, shards=None, interval=600, reserve_gb=12.0, per_proces
         sweep_alive = sum(alive(v["pid"]) for k, v in pids.items() if not shard_finished(*shard_key(k)))
         left = pending(envs, pids)
         free = slots - probe_alive - sweep_alive
-        allowed = memory_allows(reserve_gb, per_process_gb)
+        allowed = memory_allows(reserve_gb, per_process_gb, reserve_ram_gb, per_process_ram_gb)
         note = ""
         if allowed is not None and free > allowed:
-            note = f" (memory allows {allowed}, {commit_headroom_gb():.0f} GB commit headroom)"
+            commit, ram = commit_headroom_gb()
+            note = f" (memory allows {allowed}: {commit:.0f} GB commit headroom, {ram:.1f} GB RAM free)"
             free = allowed
         print(f"{time.strftime('%m-%d %H:%M')} probe {probe_alive} alive {len(probe_left)} to start, "
               f"sweep {sweep_alive} alive {len(left)} to start, {max(free, 0)} free{note}", flush=True)
@@ -294,6 +302,8 @@ if __name__ == "__main__":
     slots = option(args, "--slots", int, 20)
     reserve_gb = option(args, "--reserve-gb", float, 12.0)
     per_process_gb = option(args, "--per-process-gb", float, 10.0)
+    reserve_ram_gb = option(args, "--reserve-ram-gb", float, 6.0)
+    per_process_ram_gb = option(args, "--per-process-ram-gb", float, 3.0)
     envs = args or list(ENVS)
     unknown = []
     for e in envs:
@@ -313,6 +323,7 @@ if __name__ == "__main__":
     elif mode == "stop":
         stop(envs)
     elif mode == "watch":
-        watch(envs, slots=slots, shards=shards, reserve_gb=reserve_gb, per_process_gb=per_process_gb)
+        watch(envs, slots=slots, shards=shards, reserve_gb=reserve_gb, per_process_gb=per_process_gb,
+              reserve_ram_gb=reserve_ram_gb, per_process_ram_gb=per_process_ram_gb)
     else:
         sys.exit(__doc__)
