@@ -115,7 +115,12 @@ def launch(envs, device="cpu", max_new=None, stagger=20):
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     pids = json.loads(PIDS.read_text()) if PIDS.exists() else {}
     flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
-    env_vars = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+    # torch's CPU allocator on Windows is mimalloc, which keeps the pages it frees committed: a
+    # learner holding 1-4 GB of live tensors grows to 8-10 GB over hours and twenty of them exceed the
+    # machine's commit limit. Purging freed pages at once (MIMALLOC_PURGE_DELAY=0) cut the retained
+    # memory of an allocate-and-free test from 5.8 GB to 2.7 GB (2026-11-10).
+    env_vars = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+                "MIMALLOC_PURGE_DELAY": "0"}
   # one torch thread per learner: its MLP is called on a few rows per step, more threads only spin
     started = 0
     for env in envs:
