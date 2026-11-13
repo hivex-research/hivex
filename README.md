@@ -272,9 +272,11 @@ shards finish; `--max` keeps the machine at the twenty or so processes it can ca
 does that by itself every ten minutes, filling free slots with budget-probe pairs still to run
 and then sweep shards in the order the environments are given; an experiment whose config
 has no `total_frames` yet waits for its probe, and new processes start only while the commit
-charge and the free physical memory leave a reserve (`--reserve-gb 12 --per-process-gb 6
+charge and the free physical memory leave a reserve (`--reserve-gb 24 --per-process-gb 6
 --reserve-ram-gb 6 --per-process-ram-gb 3`), since learners that page against each other run
-at half speed and ones that hit the commit limit die. Results
+at half speed and ones that hit the commit limit die; the commit reserve must also cover
+whatever else gets started on the machine while the sweep runs (a game taking 11 GB of commit
+killed six learners on 2026-11-12 with a 12 GB reserve). Results
 land in the usual `results_torchrl/<algorithm>/<Env>/` folders, the trackio project is
 `hivex-<Env>`. Until the 1.0.0 players are released the processes train against the aligned
 builds in `ml_agents/dev_environments` (`HIVEX_ENVIRONMENTS_DIR`, set by the launcher unless

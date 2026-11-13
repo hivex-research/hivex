@@ -4,7 +4,7 @@
                                                      # start detached shard processes, 20 s apart
     uv run python tools/sweep.py status [Env ...]    # runs finished, shards alive, latest eval
     uv run python tools/sweep.py stop [Env ...]      # kill the launched shard processes
-    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N] [--reserve-gb 12] [--per-process-gb 6] [--reserve-ram-gb 6] [--per-process-ram-gb 3]
+    uv run python tools/sweep.py watch [Env ...] [--slots 20] [--shards N] [--reserve-gb 24] [--per-process-gb 6] [--reserve-ram-gb 6] [--per-process-ram-gb 3]
                                                      # keep that many processes busy until done
 
 One ``hivex-baselines`` process works through an experiment's grid run by run, so one process
@@ -244,7 +244,10 @@ def memory_allows(reserve_gb, per_process_gb, reserve_ram_gb, per_process_ram_gb
     memory into their reserves. A learner's commit grows to 8-9 GB over hours (the Windows heap
     keeps what torch frees), its touched memory is 1-4 GB; past the physical memory the learners
     page against each other at half speed (2026-11-10: 15 learners, 28k page-ins/s), past the
-    commit limit they die, and out-of-memory kills cost finished training (2026-11)."""
+    commit limit they die, and out-of-memory kills cost the current run (2026-11). The commit
+    reserve has to cover the growth of the learners already running plus whatever else the
+    user starts on the machine: with 12 GB, six learners died on 2026-11-12 when a game took
+    11 GB of commit at once, so the default is 24 GB."""
     headroom = commit_headroom_gb()
     if headroom is None:
         return None
@@ -253,7 +256,7 @@ def memory_allows(reserve_gb, per_process_gb, reserve_ram_gb, per_process_ram_gb
                       int((ram - reserve_ram_gb) // per_process_ram_gb)))
 
 
-def watch(envs, slots=20, shards=None, interval=600, reserve_gb=12.0, per_process_gb=6.0,
+def watch(envs, slots=20, shards=None, interval=600, reserve_gb=24.0, per_process_gb=6.0,
           reserve_ram_gb=6.0, per_process_ram_gb=3.0):
     """Keep ``slots`` processes busy: budget-probe pairs first, then sweep shards, rechecked
     every ``interval`` seconds, until nothing of either is left to run. New processes start
@@ -305,7 +308,7 @@ if __name__ == "__main__":
     shards = option(args, "--shards", int, None)
     device = option(args, "--device", str, "cpu")
     slots = option(args, "--slots", int, 20)
-    reserve_gb = option(args, "--reserve-gb", float, 12.0)
+    reserve_gb = option(args, "--reserve-gb", float, 24.0)
     per_process_gb = option(args, "--per-process-gb", float, 6.0)
     reserve_ram_gb = option(args, "--reserve-ram-gb", float, 6.0)
     per_process_ram_gb = option(args, "--per-process-ram-gb", float, 3.0)
