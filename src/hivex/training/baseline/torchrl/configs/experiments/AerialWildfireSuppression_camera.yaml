@@ -7,6 +7,21 @@ environment:
   name: AerialWildfireSuppression
   version: 1.0.0
 seed: 5000
+# Budgets from the probe curves (tools/budget_probe.py budgets, 2026-11-20): 150% of the
+# frames where each task/algorithm curve made 90% of its gain, rounded up to 100k; 1M where
+# it was still climbing, at least 300k. The probe ran one difficulty level / pattern, one seed.
+total_frames:
+  default: 1000000
+  tasks:
+    0: {happo: 600000, mappo: 300000, ppo: 300000}
+    1: {happo: 400000, mappo: 400000, ppo: 1000000}
+    2: {happo: 500000, mappo: 1000000, ppo: 1000000}
+    3: {happo: 300000, mappo: 700000, ppo: 1000000}
+    4: {happo: 1000000, mappo: 500000, ppo: 1000000}
+    5: {happo: 800000, mappo: 400000, ppo: 600000}
+    6: {happo: 300000, mappo: 300000, ppo: 300000}
+    7: {happo: 400000, mappo: 300000, ppo: 700000}
+    8: {happo: 300000, mappo: 500000, ppo: 300000}
 train_run_count: 3
 test_run_count: 3
 # 3000-step episodes with a decision every 5 steps (600 decisions); set eval_max_steps accordingly.
