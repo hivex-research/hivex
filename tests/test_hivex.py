@@ -43,7 +43,22 @@ elif platform == "win32":
 # 5 - RollerAgent w/ discrete actions, vector observations, multi-agent
 # 6 - RollerAgent w/ continous actions, vector observations, single-agent
 
-AGENT_TYPE_PARAMETERS = [0, 1, 2, 3, 4, 5, 6]
+# The test player was built with ML-Agents Unity package 2.2.1, which sends visual
+# observations height x width x channels; mlagents_envs 1.1 (ML-Agents 4) expects
+# channels first and refuses to decode them. Types 3 and 4 stay skipped until the
+# rolling-ball player is rebuilt with the current package.
+VISUAL_SKIP = pytest.mark.skip(
+    reason="the rolling-ball test player predates channel-first visual observations"
+)
+AGENT_TYPE_PARAMETERS = [
+    0,
+    1,
+    2,
+    pytest.param(3, marks=VISUAL_SKIP),
+    pytest.param(4, marks=VISUAL_SKIP),
+    5,
+    6,
+]
 
 WORKER_ID = 0
 
@@ -63,15 +78,29 @@ def initialize_unity_environment(agentType: int) -> UnityEnvironment:
         side_channels=[envParameterChannel, engineConfigChannel],
     )
 
-    unity_env.reset()
+    try:
+        unity_env.reset()
+    except Exception:
+        unity_env.close()
+        raise
 
     return unity_env
 
 
-@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
-def test_dm_env(agentType):
-    unity_env = initialize_unity_environment(agentType)
+@pytest.fixture
+def unity_env(request):
+    """A started test player for the agent type in request.param; closed on teardown,
+    also when the test fails, so no Unity process or gRPC thread outlives the test."""
+    env = initialize_unity_environment(request.param)
+    yield env
+    try:
+        env.close()
+    except Exception:
+        pass  # the wrapper closed it already
 
+
+@pytest.mark.parametrize("unity_env", AGENT_TYPE_PARAMETERS, indirect=True)
+def test_dm_env(unity_env):
     dm_env_env = HivexDmEnvWrapper(unity_env=unity_env)
     StepType = dm_env._environment.StepType
 
@@ -115,11 +144,8 @@ def test_dm_env(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
-def test_gym(agentType):
-    # dm_env_test.check_unity_dm_environment()
-    unity_env = initialize_unity_environment(agentType)
-
+@pytest.mark.parametrize("unity_env", AGENT_TYPE_PARAMETERS, indirect=True)
+def test_gym(unity_env):
     gym_env = HivexGymWrapper(unity_env=unity_env)
 
     print_per_step_results = False
@@ -159,14 +185,12 @@ def test_gym(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
-def test_pettingzoo(agentType):
-
-    unity_env = initialize_unity_environment(agentType)
+@pytest.mark.parametrize("unity_env", AGENT_TYPE_PARAMETERS, indirect=True)
+def test_pettingzoo(unity_env):
 
     parallel_env = HivexParallelEnvWrapper(unity_env=unity_env)
 
-    print_per_step_results = True
+    print_per_step_results = False
     for episode in range(2):
         tracked_agent = parallel_env.agents[0]
         done = False  # For the tracked_agent
@@ -205,10 +229,8 @@ def test_pettingzoo(agentType):
     print("Closed environment")
 
 
-@pytest.mark.parametrize("agentType", AGENT_TYPE_PARAMETERS)
-def test_stable_baselines3(agentType):
-    unity_env = initialize_unity_environment(agentType)
-
+@pytest.mark.parametrize("unity_env", AGENT_TYPE_PARAMETERS, indirect=True)
+def test_stable_baselines3(unity_env):
     vec_env = HivexVecEnvWrapper(unity_env=unity_env)
 
     print_per_step_results = False
