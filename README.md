@@ -278,9 +278,9 @@ at half speed and ones that hit the commit limit die; the commit reserve must al
 whatever else gets started on the machine while the sweep runs (a game taking 11 GB of commit
 killed six learners on 2026-11-12 with a 12 GB reserve). Results
 land in the usual `results_torchrl/<algorithm>/<Env>/` folders, the trackio project is
-`hivex-<Env>`. Until the 0.0.0 players are released the processes train against the aligned
-builds in `ml_agents/dev_environments` (`HIVEX_ENVIRONMENTS_DIR`, set by the launcher unless
-it is already set).
+`hivex-<Env>`. The launcher sets `HIVEX_ENVIRONMENTS_DIR` to the local builds in
+`ml_agents/dev_environments` unless it is already set; they are the same code as the 0.0.0
+releases, so the sweep does not download players.
 
 To try different hyperparameters without touching the shipped configs, copy one
 and point at it:
@@ -337,11 +337,10 @@ update whose loss is not finite is dropped and counted (`train/skipped_minibatch
 If you use hivex in your work, please cite:
 
 ```bibtex
-@inproceedings{siedler_hivex_2024,
-    title={HIVEX: A High-Impact Environment Suite for Multi-Agent Research},
-    author={Philipp D. Siedler},
-    year={2024},
-    journal={},
-    organization={}
+@inproceedings{siedler_hivex_2026,
+    title={{HIVEX}: A Multi-Agent Environment Suite for Simulated Ecological Challenges},
+    author={Siedler, Philipp Dominic},
+    booktitle={NeurIPS 2026 Workshop on Trustworthy AI for Good},
+    year={2026}
 }
 ```
