@@ -8,7 +8,9 @@ over the ten greedy test episodes of one training run; the number the paper repo
 mean +- standard deviation over the three training seeds:
 
   <env>_summary.tex      task x algorithm, averaged over the terrain levels or layout patterns
-                         (std over seeds of the level-averaged return)
+                         (std over seeds of the level-averaged return); the best algorithm per
+                         task in bold (ties at the printed precision all bold), likewise in the
+                         camera tables (per observation set) and the ranks table
   <env>_<algo>.tex       task x level for one algorithm (appendix)
   <env>_camera.tex       vector-only against camera experiments (DBR, AWS)
   ranks.tex              per environment: mean rank and wins of each algorithm over all
@@ -115,6 +117,16 @@ def digits_for(env):
     return 0 if env == "OceanPlasticCollection" else 1
 
 
+def bold_best(entries, digits, higher=True):
+    """entries: list of (text, mean or None). Wraps the best mean (ties at the printed
+    precision included) in \\textbf; returns the texts."""
+    vals = [round(m, digits) for _, m in entries if m is not None]
+    if not vals:
+        return [t for t, _ in entries]
+    best = max(vals) if higher else min(vals)
+    return [f"\\textbf{{{t}}}" if m is not None and round(m, digits) == best else t for t, m in entries]
+
+
 def level_average(exp_cells, task, levels):
     """Per seed, the mean over levels of the cell return; only seeds present in every level."""
     per_seed = defaultdict(list)
@@ -144,20 +156,20 @@ def summary_table(env, cfg, cells, exp=None, label_suffix=""):
     lines.append("Task & " + " & ".join(ALGO_NAME[a] for a in algos) + " \\\\")
     lines.append("\\midrule")
     for t, tname in cfg["tasks"].items():
-        row = [f"{t + 1}. {tname}"]
+        entries = []
         for a in algos:
             full, partial = level_average(cells[exp][a], t, levels)
             n_cells = sum(1 for l in levels if cells[exp][a].get((t, l)))
             if len(full) >= 2:
-                txt = ms(list(full.values()), d)
+                txt, mean = ms(list(full.values()), d), st.mean(full.values())
             elif partial:
-                txt = ms(list(partial.values()), d) + "$^{*}$"
+                txt, mean = ms(list(partial.values()), d) + "$^{*}$", st.mean(partial.values())
             else:
-                txt = "--"
+                txt, mean = "--", None
             if n_cells < len(levels):
                 txt += f"$^{{({n_cells}/{len(levels)})}}$"
-            row.append(txt)
-        lines.append(" & ".join(row) + " \\\\")
+            entries.append((txt, mean))
+        lines.append(" & ".join([f"{t + 1}. {tname}"] + bold_best(entries, d)) + " \\\\")
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
     write(OUT / f"{cfg['short']}{label_suffix}_summary.tex", "\n".join(lines) + "\n")
@@ -196,18 +208,20 @@ def camera_table(env, cfg, cells):
     for t, tname in cfg["tasks"].items():
         row = [f"{t + 1}. {tname}"]
         for exp in (env, cam):
+            entries = []
             for a in algos:
                 full, partial = level_average(cells.get(exp, {}).get(a, {}), t, levels)
                 n_cells = sum(1 for l in levels if cells.get(exp, {}).get(a, {}).get((t, l)))
                 if len(full) >= 2:
-                    txt = ms(list(full.values()), d)
+                    txt, mean = ms(list(full.values()), d), st.mean(full.values())
                 elif partial:
-                    txt = ms(list(partial.values()), d) + "$^{*}$"
+                    txt, mean = ms(list(partial.values()), d) + "$^{*}$", st.mean(partial.values())
                 else:
-                    txt = "--"
+                    txt, mean = "--", None
                 if 0 < n_cells < len(levels):
                     txt += f"$^{{({n_cells}/{len(levels)})}}$"
-                row.append(txt)
+                entries.append((txt, mean))
+            row += bold_best(entries, d)  # best algorithm per observation set
         lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     write(OUT / f"{cfg['short']}_camera.tex", "\n".join(lines) + "\n")
@@ -232,13 +246,13 @@ def ranks_table(cells):
                 rank_sum[a] += i + 1
             wins[order[0]] += 1
         stats[env] = (len(keys), {a: (rank_sum[a] / len(keys) if keys else None, wins[a]) for a in algos})
-        row = [cfg["title"], str(len(keys))]
+        entries = []
         for a in ALGOS:
             if a in algos and keys:
-                row.append(f"{rank_sum[a] / len(keys):.2f} ({wins[a]})")
+                entries.append((f"{rank_sum[a] / len(keys):.2f} ({wins[a]})", rank_sum[a] / len(keys)))
             else:
-                row.append("--")
-        lines.append(" & ".join(row) + " \\\\")
+                entries.append(("--", None))
+        lines.append(" & ".join([cfg["title"], str(len(keys))] + bold_best(entries, 2, higher=False)) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     write(OUT / "ranks.tex", "\n".join(lines) + "\n")
     return stats
