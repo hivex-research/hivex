@@ -12,7 +12,7 @@ The algorithm configs carry total_frames = 1M, a number written with the first T
 and never calibrated. Before the full grid (116 subsets x 3 seeds x 4 algorithms) this probe
 trains every task once, at one difficulty level, with the shipped budget, so the eval/* curves
 in trackio (project hivex-budget) show where each algorithm/task pair stops improving and the
-budget can be cut to that. Players: the aligned builds in ml_agents/dev_environments (no 1.0.0
+budget can be cut to that. Players: the aligned builds in ml_agents/dev_environments (no 0.0.0
 release exists yet). One process per (algorithm, environment), 18 in all, each with its own
 port range; results in results_torchrl/<algo>/<Env>_budget, logs in results_torchrl/budget_probe.
 

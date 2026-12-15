@@ -33,13 +33,13 @@ engine_settings:
   # batch mode (no window); -nographics is never used, it would blank the cameras.
   no_graphics: false
 
-# The player comes from the hivex-environments release OceanPlasticCollection-v1.0.0, fetched into
+# The player comes from the hivex-environments release OceanPlasticCollection-v0.0.0, fetched into
 # ~/.hivex/environments on first use. A local build is used instead when env_settings
 # has env_path (a leading slash means relative to the ml_agents folder) or when
 # HIVEX_ENVIRONMENTS_DIR holds a Hivex_OceanPlasticCollection_<os> folder.
 environment:
   name: OceanPlasticCollection
-  version: 1.0.0
+  version: 0.0.0
 
 env_settings:
   env_args: ["-batchmode"]

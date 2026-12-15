@@ -77,13 +77,13 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
    ```yaml
    environment:
      name: DroneBasedReforestation
-     version: 1.0.0
+     version: 0.0.0
    ```
 
    The player is downloaded into `~/.hivex/environments/` the first time it is used, so nothing has to be fetched by hand. To get it ahead of time, or to check which file is used:
 
    ```shell
-   python -m hivex.environments DroneBasedReforestation 1.0.0
+   python -m hivex.environments DroneBasedReforestation 0.0.0
    ```
 
 2. To train against a player you built yourself, either point `HIVEX_ENVIRONMENTS_DIR` at a folder holding `Hivex_<Name>_win` / `Hivex_<Name>_linux` build folders, or set `env_settings.env_path` in the config (a leading slash means relative to `src/hivex/training/baseline/ml_agents`). Both take precedence over the download. Runs record the player they used in their `configuration.yaml` as `env_path`, and the version is part of that path.
@@ -278,7 +278,7 @@ at half speed and ones that hit the commit limit die; the commit reserve must al
 whatever else gets started on the machine while the sweep runs (a game taking 11 GB of commit
 killed six learners on 2026-11-12 with a 12 GB reserve). Results
 land in the usual `results_torchrl/<algorithm>/<Env>/` folders, the trackio project is
-`hivex-<Env>`. Until the 1.0.0 players are released the processes train against the aligned
+`hivex-<Env>`. Until the 0.0.0 players are released the processes train against the aligned
 builds in `ml_agents/dev_environments` (`HIVEX_ENVIRONMENTS_DIR`, set by the launcher unless
 it is already set).
 

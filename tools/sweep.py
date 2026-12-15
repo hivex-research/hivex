@@ -27,7 +27,7 @@ project is ``hivex-<Env>``; shard logs and pids are in ``results_torchrl/sweep/`
 ``Env`` is an experiment config stem: an environment name or a variant such as
 ``AerialWildfireSuppression_camera`` (its config and results carry that name).
 
-The experiment configs name the 1.0.0 release players, which do not exist before the sweep is
+The experiment configs name the 0.0.0 release players, which do not exist before the sweep is
 done, so the processes train against the aligned builds in ``ml_agents/dev_environments``
 through ``HIVEX_ENVIRONMENTS_DIR`` unless that variable is already set. Training budgets come
 from the experiment configs (``total_frames``, calibrated with tools/budget_probe.py).
