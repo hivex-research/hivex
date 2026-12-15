@@ -1,7 +1,7 @@
 # HIVEX AerialWildfireSuppression: TorchRL main baseline with the camera on.
 # The vector-only runs (AerialWildfireSuppression.yaml, visual_observations 0) are the ablation.
 experiment_name: AerialWildfireSuppression_camera
-# The player comes from the hivex-environments release AerialWildfireSuppression-v1.0.0 (see hivex/environments.py);
+# The player comes from the hivex-environments release AerialWildfireSuppression-v0.0.0 (see hivex/environments.py);
 # env_path: <local player> would be used instead.
 environment:
   name: AerialWildfireSuppression

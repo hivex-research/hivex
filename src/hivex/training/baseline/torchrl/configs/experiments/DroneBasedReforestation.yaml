@@ -2,7 +2,7 @@
 # The TorchRL policies are MLPs; the wrapper would flatten the two 32x32x3 cameras (survey map, downward world view) into the vector
 # input, so the camera is off here and the 205-value vector observation is used.
 experiment_name: DroneBasedReforestation
-# The player comes from the hivex-environments release DroneBasedReforestation-v1.0.0 (see hivex/environments.py);
+# The player comes from the hivex-environments release DroneBasedReforestation-v0.0.0 (see hivex/environments.py);
 # env_path: <local player> would be used instead.
 environment:
   name: DroneBasedReforestation

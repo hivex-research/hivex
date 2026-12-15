@@ -1,6 +1,6 @@
 # HIVEX WindFarmControl — TorchRL baseline experiment.
 experiment_name: WindFarmControl
-# The player comes from the hivex-environments release WindFarmControl-v1.0.0 (see hivex/environments.py);
+# The player comes from the hivex-environments release WindFarmControl-v0.0.0 (see hivex/environments.py);
 # env_path: <local player> would be used instead.
 environment:
   name: WindFarmControl

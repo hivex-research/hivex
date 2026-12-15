@@ -1,7 +1,7 @@
 # HIVEX WindFarmControl - independent (IPPO) vs centralized-critic (MAPPO) learning
 # on the wake-heavy layouts, for the "is it multi-agent?" comparison.
 experiment_name: WindFarmControl_coordination
-# The player comes from the hivex-environments release WindFarmControl-v1.0.0 (see hivex/environments.py);
+# The player comes from the hivex-environments release WindFarmControl-v0.0.0 (see hivex/environments.py);
 # env_path: <local player> would be used instead.
 environment:
   name: WindFarmControl

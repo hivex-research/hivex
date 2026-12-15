@@ -1,6 +1,6 @@
 # HIVEX AerialWildfireSuppression — TorchRL baseline experiment.
 experiment_name: AerialWildfireSuppression
-# The player comes from the hivex-environments release AerialWildfireSuppression-v1.0.0 (see hivex/environments.py);
+# The player comes from the hivex-environments release AerialWildfireSuppression-v0.0.0 (see hivex/environments.py);
 # env_path: <local player> would be used instead.
 environment:
   name: AerialWildfireSuppression

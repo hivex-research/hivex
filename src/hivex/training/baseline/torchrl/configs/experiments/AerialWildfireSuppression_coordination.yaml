@@ -2,7 +2,7 @@
 # Camera off: the TorchRL policies are MLPs and the wrapper would flatten the image into the
 # vector input; the 90-value vector observation alone is used (tools/aws/run_coordination.py).
 experiment_name: AerialWildfireSuppression_coordination
-# The player comes from the hivex-environments release AerialWildfireSuppression-v1.0.0 (see hivex/environments.py);
+# The player comes from the hivex-environments release AerialWildfireSuppression-v0.0.0 (see hivex/environments.py);
 # env_path: <local player> would be used instead.
 environment:
   name: AerialWildfireSuppression
