@@ -24,7 +24,7 @@ jobs:
 
       - name: Sync environment (Python 3.10 + all extras)
         run: >-
-          uv sync --python 3.10
+          uv sync --python 3.10.12
           --extra torchrl --extra pettingzoo --extra test
           --extra dm_env --extra stable_baselines3
 
@@ -35,7 +35,7 @@ jobs:
           chmod -R 755 tests/environments/hivex_test_env_rolling_ball_headless_linux/UnityPlayer.so
 
       - name: Run framework wrapper tests
-        run: uv run --python 3.10 pytest tests/test_hivex.py -v
+        run: uv run --python 3.10.12 pytest tests/test_hivex.py -v
 
       - name: Run TorchRL baseline tests
-        run: uv run --python 3.10 pytest tests/test_torchrl_baselines.py -v
+        run: uv run --python 3.10.12 pytest tests/test_torchrl_baselines.py -v
