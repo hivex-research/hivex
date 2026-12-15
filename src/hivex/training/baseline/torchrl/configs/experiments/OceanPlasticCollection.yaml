@@ -4,7 +4,7 @@ experiment_name: OceanPlasticCollection
 # env_path: <local player> would be used instead.
 environment:
   name: OceanPlasticCollection
-  version: 1.0.0
+  version: 0.0.0
 seed: 5000
 # Budget probe (tools/budget_probe.py, 1M frames): PPO and MAPPO peak around 500k and fall back
 # (the test phase takes the best-eval checkpoint), HAPPO was still climbing on the main task at

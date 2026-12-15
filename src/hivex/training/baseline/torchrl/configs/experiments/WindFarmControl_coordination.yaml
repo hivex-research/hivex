@@ -5,7 +5,7 @@ experiment_name: WindFarmControl_coordination
 # env_path: <local player> would be used instead.
 environment:
   name: WindFarmControl
-  version: 1.0.0
+  version: 0.0.0
 seed: 5000
 train_run_count: 3
 test_run_count: 3

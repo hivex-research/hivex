@@ -6,7 +6,7 @@
 
 # HIVEX
 
-_Multi-Agent Reinforcement Learning environment suite with a focus on real-world, climate related domains._
+_A Multi-Agent Environment Suite for Simulated Ecological Challenges_
 
 ## About
 
@@ -16,15 +16,19 @@ The motivation of the hivex suite is to provide advanced reinforcement learning 
 
 ## Available Environments
 
-| Thumbnail                                                                                                                                                                                                             | Title                        | Domain                                               | Env Name                                  |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------- | ----------------------------------------- |
-| <a href="url"><img src="https://github.com/hivex-research/hivex/master/docs/images/WindFarmControl_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Wind Farm Control"></a>                       | Wind Farm Control            | Distributed Energy Grids                             | <code>"WindFarmControl"</code>            |
-| <a href="url"><img src="https://github.com/hivex-research/hivex/master/docs/images/WildfireResourceManagement_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Wildfire Resource Management"></a> | Wildfire Resource Management | Catastrophe Management                               | <code>"WildfireResourceManagement"</code> |
-| <a href="url"><img src="https://github.com/hivex-research/hivex/master/docs/images/DroneBasedReforestation_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Drone-Based Reforestation"></a>       | Drone-Based Reforestation    | Autonomous Nature Preservation                       | <code>"DroneBasedReforestation"</code>    |
-| <a href="url"><img src="https://github.com/hivex-research/hivex/master/docs/images/OceanPlasticCollection_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Ocean Plastic Collection"></a>         | Ocean Plastic Collection     | Autonomous oceans<br>and marine systems preservation | <code>"OceanPlasticCollection"</code>     |
-| <a href="url"><img src="https://github.com/hivex-research/hivex/master/docs/images/AerialWildfireSuppression_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Aerial Wildfire Suppression"></a>   | Aerial Wildfire Suppression  | Catastrophe<br>Management                            | <code>"AerialWildFireSuppression"</code>  |
+Five cooperative multi-agent environments built in Unity with ML-Agents. Agents: the default count, in brackets the range of the agent-count study. Each environment's tasks, rewards and parameters are documented on its page in [hivex-environments](https://github.com/hivex-research/hivex-environments).
 
-<br>
+| Thumbnail | Environment | Name | Agents | Tasks | Levels / patterns | Observations | Actions | Episode (decisions) |
+|---|---|---|---|---|---|---|---|---|
+| <a href="https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_WindFarmControl/"><img src="docs/images/WindFarmControl_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Wind Farm Control"></a> | [Wind Farm Control](https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_WindFarmControl/) | `WindFarmControl` | 8 turbines (1–16) | 3 | 9 patterns | vector 31 | 3 discrete (yaw) | 2000 steps (400) |
+| <a href="https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_WildfireResourceManagement/"><img src="docs/images/WildfireResourceManagement_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Wildfire Resource Management"></a> | [Wildfire Resource Management](https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_WildfireResourceManagement/) | `WildfireResourceManagement` | 9 towers | 3 | 5 levels | vector 35 | 4 × 3 discrete, masked | 300 (300) |
+| <a href="https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_DroneBasedReforestation/"><img src="docs/images/DroneBasedReforestation_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Drone-Based Reforestation"></a> | [Drone-Based Reforestation](https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_DroneBasedReforestation/) | `DroneBasedReforestation` | 3 drones (1–9) | 5 | 5 levels | vector 207, two 32 × 32 cameras | 2 continuous, drop | 2000 steps (400) |
+| <a href="https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_OceanPlasticCollection/"><img src="docs/images/OceanPlasticCollection_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Ocean Plastic Collection"></a> | [Ocean Plastic Collection](https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_OceanPlasticCollection/) | `OceanPlasticCollection` | 3 vessels (1–6) | 4 | – | vector 20, 25 × 25 × 2 grid | 2 discrete | 2000 steps (400) |
+| <a href="https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_AerialWildfireSuppression/"><img src="docs/images/AerialWildfireSuppression_thumb.jpg" height="auto" width="300" style="border-radius:10px" alt="Aerial Wildfire Suppression"></a> | [Aerial Wildfire Suppression](https://github.com/hivex-research/hivex-environments/tree/main/environments/Hivex_AerialWildfireSuppression/) | `AerialWildfireSuppression` | 3 planes (1–12) | 9 | 5 levels | vector 90, 42 × 42 camera | 1 continuous, drop | 3000 steps (600) |
+
+- Players: the [releases](https://github.com/hivex-research/hivex-environments/releases) of hivex-environments, one per environment and version; version `0.0.0` is the suite the paper reports on
+- Baseline results: [hivex-results](https://github.com/hivex-research/hivex-results); trained policies: [hivex-checkpoints](https://huggingface.co/hivex-research/hivex-checkpoints) on Hugging Face
+- Paper: _HIVEX: A Multi-Agent Environment Suite for Simulated Ecological Challenges_, NeurIPS 2026 Workshop on Trustworthy AI for Good
 
 ## Installation
 

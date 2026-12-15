@@ -5,7 +5,7 @@ experiment_name: AerialWildfireSuppression_camera
 # env_path: <local player> would be used instead.
 environment:
   name: AerialWildfireSuppression
-  version: 1.0.0
+  version: 0.0.0
 seed: 5000
 # Budgets from the probe curves (tools/budget_probe.py budgets, 2026-11-20): 150% of the
 # frames where each task/algorithm curve made 90% of its gain, rounded up to 100k; 1M where
